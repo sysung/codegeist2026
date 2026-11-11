@@ -27,7 +27,7 @@ Use the focused [PR 2 implementation and verification plan](../pr2-ci-cd/tasks.m
 
 ### Implementation
 
-- [ ] 2.1 Add GitHub Actions pull-request checks using Node.js 22, a committed dependency lockfile, `npm ci`, `npm test`, and `npm run build`. Verify the checks run for PR 2 targeting PR 1 and that a failed check fails the workflow.
+- [x] 2.1 Add GitHub Actions pull-request checks using Node.js 22, a committed dependency lockfile, `npm ci`, `npm test`, and `npm run build`. Verify the checks run for PR 2 targeting PR 1 and that a failed check fails the workflow.
 - [x] 2.2 Add manual deployment restricted to `main`, dependent on successful checks for the same commit. Use `forge-development` with the `FORGE_APP_ID` variable and `FORGE_EMAIL` and `FORGE_API_TOKEN` secrets. Validate and inject the registered app ID into the run's manifest, run Forge lint, and deploy non-interactively to Forge development. Verify workflow syntax and that automatic PR runs cannot start the deploy job.
 - [x] 2.3 Document environment setup, app registration, the manual trigger, deployment evidence, and failure recovery. Preserve manual initial installs and permission-changing upgrades for Jira and Confluence. Verify the guide explains the default-branch prerequisite and the existing local Forge deployment procedure for a pre-merge live check.
 

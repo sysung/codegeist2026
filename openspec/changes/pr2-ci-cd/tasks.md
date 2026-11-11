@@ -18,7 +18,7 @@ Use the [design](design.md) as the architecture sketch and the [delivery spec](s
 ## 3. Pre-merge integration and stacked PR evidence
 
 - [x] 3.1 Run the complete local check sequence on Node.js 22, including clean dependency installation, `npm test`, `npm run build`, actionlint, and `git diff --check`. Record results against the candidate commit. Read back helper fixtures and workflow gates, confirm the existing lockfile is consistent, `dist` stays ignored, and the tracked manifest retains its placeholder. Link the delivery guide from README and verify its local links.
-- [ ] 3.2 Open PR 2 targeting `codex/decision-relay-pr1`. Observe hosted verification on the tested PR merge SHA and the skipped deploy job. Exercise a controlled failing test/build revision or fixture and record a failed check, then restore the intended source and observe the final revision green. Include run links, tested SHA, and the final stack base in PR evidence.
+- [x] 3.2 Open PR 2 targeting `codex/decision-relay-pr1`. Observe hosted verification on the tested PR merge SHA and the skipped deploy job. Exercise a controlled failing test/build revision or fixture and record a failed check, then restore the intended source and observe the final revision green. Include run links, tested SHA, and the final stack base in PR evidence.
 - [x] 3.3 If a live pre-merge check is needed, follow the existing local Forge procedure from the PR branch, using the registered app and coordinating access to the shared development target. Record actual Forge lint/deploy and installed-app observations under their own commit and viewer roles. State any missing credentials/site or unperformed live check explicitly in the PR evidence, and identify the first hosted dispatch as post-merge verification.
 
 ## 4. Post-merge hosted deployment and live evidence
@@ -33,6 +33,11 @@ These checks require the workflow on `main` and a configured registered app. Kee
 ## Evidence record
 
 For each check record its tier, candidate or tested merge SHA, command or Actions run URL, run attempt, expected outcome, observed outcome, and any blocker. Deployment evidence also identifies target environment, stage reached, and available Forge version/output. Use synthetic values for local boundary tests and sanitized content for live observations. Keep unobserved hosted behavior pending.
+
+- Local candidate `8b66fde5fccdbb280a29871c2f717d4c49c63c49` passed a clean Node.js 22 install, all 10 tests, the build, actionlint, and strict OpenSpec validation. Deployment-step fixtures covered missing configuration, settings/lint failures, approval errors, unconfirmed publication, and success. These fixtures used dummy values and stubbed Forge commands.
+- Hosted PR validation targeted PR 1 at `5b987d253d403f033148a1aa29dd719a41a723bb`. The temporary failing test on merge commit `39eb8a1e97d2b3fcfb91c271b6b443a63e6a5f02` failed verification and skipped deploy. [Failure run](https://github.com/sysung/codegeist2026/actions/runs/42941708047)
+- After fixture removal, merge commit `c72781b507abcc4f5fe22865d5a5bff1f04a7c22` passed install, tests, and build with deploy skipped. [Restored run](https://github.com/sysung/codegeist2026/actions/runs/42941881253)
+- The optional pre-merge live deployment was not exercised. Hosted publication and site checks require the workflow on `main` and a configured `forge-development` environment. GitHub returned no configured deployment environments.
 
 ## Workflow follow-up
 
