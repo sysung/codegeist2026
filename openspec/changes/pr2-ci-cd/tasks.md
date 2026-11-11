@@ -1,0 +1,40 @@
+# PR 2 implementation and verification tasks
+
+Use the [design](design.md) as the architecture sketch and the [delivery spec](specs/development-delivery/spec.md) as the behavior contract. This focused checklist owns detailed PR 2 execution. The [parent checklist](../decision-relay-poc/tasks.md) tracks its position in the four-PR stack. Completion of planning does not complete any implementation or hosted verification task below.
+
+## 1. Deployment configuration boundary
+
+- [x] 1.1 Start the PR 2 branch from `codex/decision-relay-pr1`, carrying the approved planning changes. Read back the branch ancestry and diff to verify PR 1 is the parent and comparison/Rovo implementation is outside the patch. Reuse the existing committed lockfile and Node.js 22 scripts.
+- [x] 1.2 Implement `.github/scripts/prepare-forge-deploy.mjs` as the design's single CLI boundary. Verify with temporary manifests that a valid full `FORGE_APP_ID` ARI changes only the known app ID scalar, every other byte is preserved, and missing, blank, padded, malformed, bare-UUID, all-zero, and exact tracked-placeholder IDs fail before writing. Verify missing/blank credentials and absent, duplicate, ambiguous, or unexpected app ID layouts also fail unchanged. Keep dummy credential values absent from diagnostics. Add these observable CLI regressions to `test/prepare-forge-deploy.test.js` and run them through `npm test`.
+- [x] 1.3 Create `docs/PR2_DELIVERY.md` with the full ARI format, registered-app setup, `forge-development` variable/secrets, and main-only environment branch policy. Explain runner-only identity injection and link the existing local registration/install guide. Read back the setting names against the helper and confirm the committed manifest still contains the placeholder.
+
+## 2. Pull-request checks and manual publication
+
+- [x] 2.1 Add `.github/workflows/delivery.yml` with unfiltered `pull_request` and manual dispatch triggers, read-only contents permission, Node.js 22, `npm ci`, `npm test`, and `npm run build`. Resolve compatible action versions to verified digests and use exact event SHA checkout with a HEAD assertion. Validate with actionlint and the repository commands, and confirm the verify job requests no deployment environment or Forge secrets. Inspect existing required-check names before choosing labels or proposing protection changes.
+- [x] 2.2 Add a deploy job gated by successful same-run verification, manual dispatch, and `refs/heads/main`. Give non-main manual runs a clear eligibility failure. Bind only deploy to `forge-development`, use job-level concurrency with cancellation disabled, and install dependencies from a fresh checkout of the same SHA before exposing credentials. Verify the graph and event/ref cases with static review and controlled fixtures. Extend the guide with PR and manual-run instructions and the default-branch bootstrap constraint.
+- [x] 2.3 Add manifest preparation, runner-local Forge analytics configuration, explicit development lint, and non-interactive development deployment in a fail-fast credential-bearing step. Verify commands and options against the locked Forge CLI. Use controlled stubs to prove configuration/lint errors prevent publication, deploy errors fail the run, approval requirements surface for manual handling, and no install/upgrade operation is automatically invoked. Document the exact commands and manual administrator steps alongside the workflow.
+- [x] 2.4 Add sanitized run evidence for checked SHA, run URL/attempt, target, failure stage, whether publication began, and confirmed or uncertain result. Verify successful and failing command fixtures preserve the original exit status and exclude dummy secrets, and that only observed successful Forge output produces a confirmed publication. Document inspection before retry, possible duplicate versions, pending-run replacement, and coordination with local deployment.
+
+## 3. Pre-merge integration and stacked PR evidence
+
+- [x] 3.1 Run the complete local check sequence on Node.js 22, including clean dependency installation, `npm test`, `npm run build`, actionlint, and `git diff --check`. Record results against the candidate commit. Read back helper fixtures and workflow gates, confirm the existing lockfile is consistent, `dist` stays ignored, and the tracked manifest retains its placeholder. Link the delivery guide from README and verify its local links.
+- [ ] 3.2 Open PR 2 targeting `codex/decision-relay-pr1`. Observe hosted verification on the tested PR merge SHA and the skipped deploy job. Exercise a controlled failing test/build revision or fixture and record a failed check, then restore the intended source and observe the final revision green. Include run links, tested SHA, and the final stack base in PR evidence.
+- [x] 3.3 If a live pre-merge check is needed, follow the existing local Forge procedure from the PR branch, using the registered app and coordinating access to the shared development target. Record actual Forge lint/deploy and installed-app observations under their own commit and viewer roles. State any missing credentials/site or unperformed live check explicitly in the PR evidence, and identify the first hosted dispatch as post-merge verification.
+
+## 4. Post-merge hosted deployment and live evidence
+
+These checks require the workflow on `main` and a configured registered app. Keep them pending until observed. Stack landing follows the parent's merge order and requires the user's merge authorization at execution time.
+
+- [ ] 4.1 Configure and read back the `forge-development` setting names and main-only deployment policy without exposing secret values. Manually dispatch from `main`, record the immutable selected SHA and run URL/attempt, and observe passing same-run npm checks, explicit development Forge lint, and actual publication. Assert both checkouts match the captured SHA even if main advances, and record the intentional app ID substitution separately. Retain sanitized Forge output/version evidence and distinguish confirmed publication from installation.
+- [ ] 4.2 Exercise a non-main dispatch with the reviewed workflow after the default-branch prerequisite is satisfied. Observe the eligibility failure, skipped deploy, and absence of development environment access. Verify failure gating from controlled checks/stubs and label that evidence as simulated where applicable. Confirm invalid configuration diagnostics through exhaustive local fixtures, without changing operational credentials merely to collect negative cases.
+- [ ] 4.3 Verify deployment coordination from observed job timing or a controlled scheduler exercise. Confirm deploy jobs cannot overlap and a new request preserves the active publication. Record pending-job replacement accurately. Walk through the recovery guide using an observed uncertain outcome when available or a labeled tabletop scenario, check Forge history before deciding to retry, and retain the decision and actual result. Keep the source SHA of every attempt explicit.
+- [ ] 4.4 After publication, perform any required manual Jira/Confluence install or permission upgrade and run the relevant `docs/PR1_VERIFICATION.md` live checks. Record the installed candidate, authorized decision display and restricted-viewer outcome. Update the parent PR 2 summary tasks only when their corresponding implementation and observed evidence are complete.
+
+## Evidence record
+
+For each check record its tier, candidate or tested merge SHA, command or Actions run URL, run attempt, expected outcome, observed outcome, and any blocker. Deployment evidence also identifies target environment, stage reached, and available Forge version/output. Use synthetic values for local boundary tests and sanitized content for live observations. Keep unobserved hosted behavior pending.
+
+## Workflow follow-up
+
+- Retarget each child after its parent lands and rebase after a squash merge as described in the parent stack plan.
+- Sync the delivery delta and archive this focused change after implementation and required verification are complete.

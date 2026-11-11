@@ -23,6 +23,16 @@ This is a greenfield Forge app. See [the proposal](proposal.md) for motivation a
 4. **Resolve in Jira or Confluence.** The panel shows the exact passages and text equivalents for the focused relationship view. It offers source links and a copyable handoff to the decision owner. Recheck reads both sources again and only the newest request may update the panel. App-driven approval and notification would duplicate the team's review workflow.
 5. **Verify the actual Rovo identity before enabling the action.** Validate an explicit issue reference within the trusted installation and use the same viewer-scoped check. A caller-supplied identity or elevated app identity would bypass the evidence access boundary. [Forge Rovo action](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/)
 
+## CI/CD delivery
+
+Insert CI/CD as PR 2, stacked on the Jira decision panel in PR 1. Comparison and resolution move to PR 3, followed by Rovo and the judge demo in PR 4. Keep each child based on its preceding PR while review is in progress, then land and retarget in order.
+
+Use GitHub Actions with Node.js 22 to run `npm ci`, `npm test`, and `npm run build` automatically on pull requests, including pull requests targeting a parent branch in the stack. Commit the dependency lockfile so CI can install reproducibly. A manual deployment run on `main` must pass the checks for the same commit before publishing to Forge development.
+
+Use the GitHub environment `forge-development` for the registered app ID variable `FORGE_APP_ID` and the secrets `FORGE_EMAIL` and `FORGE_API_TOKEN`. Validate the app ID and inject it into the run's manifest before Forge lint and deployment. This lets deployment use the registered app while the repository retains its placeholder. Scope the credentials to the deployment job. Use Forge CLI environment authentication and non-interactive deployment to the explicit `development` target. Record the commit and deployment outcome in the run evidence. [Forge CI/CD guide](https://developer.atlassian.com/platform/forge/set-up-cicd/)
+
+GitHub requires the manual workflow to exist on the default branch before `workflow_dispatch` can run. Verify automatic checks on the stacked PR, then perform the first GitHub Actions deployment after the workflow reaches `main`. For a live check before merge, follow the existing local Forge deployment procedure from the PR branch. Initial Jira and Confluence installs and permission-changing upgrades remain manual site-admin steps. [GitHub workflow dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+
 ## Caller usage
 - **Jira panel.** On open, call `relay.check(viewer, issue)` using the issue identity from the resolver context. Render the outcome and cited evidence, or an unavailable message. PR 1 renders just the source-backed decision before the comparator is added.
 - **Recheck.** After a source edit, call the same operation again. Clear the old verdict while checking and let only the newest request update the panel.

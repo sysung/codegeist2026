@@ -7,8 +7,9 @@ Engineers can start Jira work without seeing the accepted architecture decision 
 ## What Changes
 
 - PR 1 shows the explicitly accepted decision for one enrolled Jira component in a Forge issue panel.
-- PR 2 adds evidence-backed conflict, clarification and aligned results, a review handoff, and a recheck after source edits. This is the core PoC milestone.
-- PR 3 adds a read-only Rovo lookup of the same result and a reproducible judge installation. Release of the agent action depends on verified viewer-scoped access.
+- PR 2 adds automatic pull-request tests and builds, plus manual deployment from `main` to Forge development using the `forge-development` GitHub environment.
+- PR 3 adds evidence-backed conflict, clarification and aligned results, a review handoff, and a recheck after source edits. This is the core PoC milestone.
+- PR 4 adds a read-only Rovo lookup of the same result and a reproducible judge installation. Release of the agent action depends on verified viewer-scoped access.
 - Demonstrate one real Jira–Confluence case and compare the normal workflow with the app in a small engineer pilot.
 
 ## Capabilities

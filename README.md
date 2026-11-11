@@ -14,6 +14,8 @@ For example, if the Payments API requires an idempotency key for retries, a tick
 
 Follow the [PR 1 setup and verification guide](docs/PR1_VERIFICATION.md) to install the source-backed decision panel on a development site.
 
+See the [delivery guide](docs/PR2_DELIVERY.md) for pull-request checks and Forge development deployment.
+
 ## First milestone
 
 Demonstrate the workflow for one component using a real Jira–Confluence case. Run a small comparison with engineers to see whether they find the applicable decision, choose the right next step, and do so faster with the app. Include aligned work to check whether the app creates unnecessary review.
