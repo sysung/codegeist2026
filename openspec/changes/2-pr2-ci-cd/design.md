@@ -6,7 +6,7 @@ See the [proposal](proposal.md) for motivation and the [delivery spec](specs/dev
 
 The runtime flow is panel invocation, resolver binding to trusted Forge context, `relay.check`, viewer-scoped Jira/Confluence reads, and result rendering. Delivery wraps those entry points. Existing product permission and installation checks remain evidence in the broader PoC plan.
 
-GitHub repository metadata confirms the default branch is `main`. PR 2 will target `codex/decision-relay-pr1`. The parent [stack plan](../decision-relay-poc/tasks.md) puts comparison in PR 3 and Rovo/demo in PR 4.
+GitHub repository metadata confirms the default branch is `main`. PR 2 will target `codex/decision-relay-pr1`. The parent [stack plan](../1-decision-relay-poc/tasks.md) puts comparison in PR 3 and Rovo/demo in PR 4.
 
 ## Goals / Non-Goals
 
@@ -20,7 +20,7 @@ After the workflow reaches `main`, a maintainer configures GitHub environment `f
 
 The maintainer selects **Decision Relay delivery**, chooses `main`, and runs the workflow. It verifies the dispatch commit, then publishes that source revision with the configured app ID. The Actions summary and Forge output supply the deployment evidence.
 
-For a live check before merge, follow the local Forge procedure in `docs/PR1_VERIFICATION.md` from the PR branch. Initial Jira and Confluence installations and permission-changing upgrades are manual administrator actions. Manual hosted dispatch becomes available once the workflow exists on the default branch. [GitHub event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
+For a live check before merge, follow the local Forge procedure in `openspec/changes/1-decision-relay-poc/PR1_VERIFICATION.md` from the PR branch. Initial Jira and Confluence installations and permission-changing upgrades are manual administrator actions. Manual hosted dispatch becomes available once the workflow exists on the default branch. [GitHub event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
 
 ## Shape
 
@@ -29,7 +29,7 @@ For a live check before merge, follow the local Forge procedure in `docs/PR1_VER
 | `.github/workflows/delivery.yml` | PR/manual events, exact checkout, validation sequence, deploy dependency, environment, concurrency, and outcome summary |
 | `.github/scripts/prepare-forge-deploy.mjs` | Validate deployment inputs and replace the known manifest app ID in the runner workspace |
 | `test/prepare-forge-deploy.test.js` | Exercise that CLI with dummy inputs and temporary manifests through the existing Node test runner |
-| `docs/PR2_DELIVERY.md` | Environment setup, trigger, bootstrap, manual installation, evidence, and recovery |
+| `openspec/changes/2-pr2-ci-cd/PR2_DELIVERY.md` | Environment setup, trigger, bootstrap, manual installation, evidence, and recovery |
 | `README.md` | Link contributors to the delivery guide |
 
 Actions' event, ref, SHA, job result, and environment bindings are the core data structures. There is one hosted verification sequence and one publication path. The helper has one CLI entry point and private internals. No new product classes or deployment state service are needed.
@@ -197,4 +197,4 @@ Use local fixtures and static assertions for exhaustive negative cases. Capture 
 
 ## Next implementation step
 
-Apply `pr2-ci-cd` to build the bounded manifest-preparation helper and its CLI regression checks, then add the workflow and guide against this sketch.
+Apply `2-pr2-ci-cd` to build the bounded manifest-preparation helper and its CLI regression checks, then add the workflow and guide against this sketch.

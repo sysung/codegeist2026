@@ -4,20 +4,32 @@ Use a development site with Jira and Confluence on the same Atlassian site. Use 
 
 ## 1. Build and install
 
-From the repository root with Node.js 22:
+Install the Forge CLI globally under a [supported Node.js version](https://developer.atlassian.com/platform/forge/changelog/). From the repository root, run:
 
 ```sh
 npm ci
 npm test
 npm run build
-npx forge login
-npx forge register "Decision Relay"
-npm run lint:forge
-npx forge deploy -e development
-npx forge install -e development
+forge --version
+forge login
+forge register "Decision Relay"
+forge lint
+forge deploy -e development
+forge install -e development
 ```
 
-Run registration once for a new development app. It replaces the placeholder ID in `manifest.yml`. If you already have a registered Decision Relay app, use its app ID. Choose the development site and install into Jira first. Run `npx forge install -e development` again, select the same site, and select Confluence. Complete any user consent prompts when opening the app. [Forge registration](https://developer.atlassian.com/platform/forge/cli-reference/register/) · [Same-site installation](https://developer.atlassian.com/platform/forge/migrating-a-forge-app-to-support-multiple-atlassian-apps/)
+Run registration once for a new development app. It replaces the placeholder ID in `manifest.yml`. If you already have a registered Decision Relay app, use its app ID. Choose the development site and install into Jira first. Run `forge install -e development` again, select the same site, and select Confluence. Complete any user consent prompts when opening the app. [Forge registration](https://developer.atlassian.com/platform/forge/cli-reference/register/) · [Same-site installation](https://developer.atlassian.com/platform/forge/migrating-a-forge-app-to-support-multiple-atlassian-apps/)
+
+### Check what Forge deployed and what the site installed
+
+From the repository root, with the registered app ID in your local manifest:
+
+```sh
+forge version list -e development
+forge install list
+```
+
+The first command lists the app's development major versions. The second lists the sites and products where the app is installed and their installed major version. If it reports no installations, install the app before testing the panel. For the installed major and minor version, open **Developer Console → Decision Relay → Monitor → Installations**. For publication history, use **Build → Deployments**. The npm version in `package.json` describes the local package. Forge assigns its own versions. [Forge app versions](https://developer.atlassian.com/platform/forge/versions/)
 
 ## 2. Create and enroll a decision
 

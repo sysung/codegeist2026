@@ -10,7 +10,7 @@ Decision Relay currently relies on local commands for validation and deployment.
 - Add manual deployment from `main` to Forge development after checks pass for the same commit.
 - Configure the registered app identity and Atlassian credentials through the `forge-development` GitHub environment, with app ID injection confined to the deployment workspace.
 - Document setup, failure recovery, deployment evidence, manual installation and permission upgrades, and local pre-merge live checks.
-- Deliver this as PR 2 based on `codex/decision-relay-pr1`. The broader [delivery plan](../decision-relay-poc/tasks.md) assigns comparison work to PR 3 and Rovo/demo work to PR 4.
+- Deliver this as PR 2 based on `codex/decision-relay-pr1`. The broader [delivery plan](../1-decision-relay-poc/tasks.md) assigns comparison work to PR 3 and Rovo/demo work to PR 4.
 
 ## Capabilities
 

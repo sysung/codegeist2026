@@ -23,7 +23,7 @@ Verify each PR at its own commit and record the build, setup, viewer role, sourc
 
 **Business value.** Contributors get automatic validation, and a maintainer can publish a checked commit to the development installation.
 
-Use the focused [PR 2 implementation and verification plan](../pr2-ci-cd/tasks.md) for execution details and evidence. The items below track that PR's place in the full product stack.
+Use the focused [PR 2 implementation and verification plan](../2-pr2-ci-cd/tasks.md) for execution details and evidence. The items below track that PR's place in the full product stack.
 
 ### Implementation
 

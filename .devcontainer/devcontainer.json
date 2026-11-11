@@ -1,0 +1,8 @@
+{
+  "name": "Decision Relay",
+  "image": "node:22-bookworm",
+  "mounts": [
+    "source=decision-relay-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "postCreateCommand": "npm ci"
+}
