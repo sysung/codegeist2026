@@ -1,0 +1,26 @@
+{
+  "name": "decision-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/panel.jsx src/enrollment.jsx --outdir=dist --bundle --platform=browser --external:react --external:@forge/react --external:@forge/bridge && esbuild src/index.js --outfile=dist/index.js --bundle --platform=node --packages=external",
+    "test": "node --test",
+    "lint:forge": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/react": "^12.5.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@forge/cli": "^14.2.0",
+    "esbuild": "^0.28.2"
+  }
+}

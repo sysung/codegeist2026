@@ -1,6 +1,6 @@
 # Decision Relay
 
-Decision Relay is a planned Atlassian Forge app for Codegeist 2026’s **Apps for Software Teams** category. Before an engineer starts a Jira issue, it shows the accepted architecture decisions that apply and flags acceptance criteria that could lead them to violate one.
+Decision Relay is an Atlassian Forge project for Codegeist 2026’s **Apps for Software Teams** category. Before an engineer starts a Jira issue, it shows the accepted architecture decisions that apply and flags acceptance criteria that could lead them to violate one.
 
 ## First workflow
 
@@ -10,8 +10,12 @@ Decision Relay is a planned Atlassian Forge app for Codegeist 2026’s **Apps fo
 
 For example, if the Payments API requires an idempotency key for retries, a ticket that explicitly asks for retries without a key raises a conflict. A ticket that leaves the key unspecified raises a clarification. A ticket that requires reuse of the original key shows the decision without raising an alert.
 
+## Development setup
+
+Follow the [PR 1 setup and verification guide](docs/PR1_VERIFICATION.md) to install the source-backed decision panel on a development site.
+
 ## First milestone
 
 Demonstrate the workflow for one component using a real Jira–Confluence case. Run a small comparison with engineers to see whether they find the applicable decision, choose the right next step, and do so faster with the app. Include aligned work to check whether the app creates unnecessary review.
 
-See [the decision log](docs/DECISION.md) for agreed scope and open implementation choices.
+See the [Decision Relay PoC change](openspec/changes/decision-relay-poc/proposal.md) for scope, design, and delivery. See [product decisions](docs/DECISION.md) for the principles that guide future changes.
