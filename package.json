@@ -20,6 +20,7 @@
     "react": "^18.3.1"
   },
   "devDependencies": {
+    "@colors/colors": "1.5.0",
     "@forge/cli": "^14.2.0",
     "esbuild": "^0.28.2"
   }
