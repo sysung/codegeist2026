@@ -4,6 +4,18 @@ TicketAdvisor helps a product owner decide what to do with a saved backlog story
 
 ## How a product owner reaches a decision
 
+```mermaid
+flowchart TD
+  baseline["Before opening the panel, note your intended action"] --> read["Read the findings and check the cited evidence"]
+  read --> verdict{"What does TicketAdvisor advise?"}
+  verdict -->|Go| go["Consider a small trial or refinement"]
+  verdict -->|Clarify| clarify["Compare earlier work or answer a missing question"]
+  verdict -->|No-go| stop["Check the reason to defer and when to revisit"]
+  go --> own["Owner chooses the next action and records why"]
+  clarify --> own
+  stop --> own
+```
+
 | Decision point | What to inspect | What to do with the answer |
 | --- | --- | --- |
 | Who has the problem? | A specific audience, a recent example, the current workaround and its cost | Describe the outcome for that audience. If the only evidence is a proposed solution, find a user who experiences the problem. |

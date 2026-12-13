@@ -4,6 +4,8 @@ TicketAdvisor helps a product owner decide whether a backlog Story is worth refi
 
 ## Install TicketAdvisor into Jira
 
+The Campus Commons development sandbox already runs TicketAdvisor. To see an example, open the [event-bookmark Story](https://one-atlas-rqpr.atlassian.net/secure/ViewIssue.jspa?id=66406) and choose **View app actions → TicketAdvisor**. To try your own Story there, skip to [Run your first Jira review](#run-your-first-jira-review).
+
 You need Node.js 22, npm, an Atlassian developer account and a Jira Cloud development site you administer. Use Confluence on the same site to check linked pages. The repository includes the Forge CLI. [Atlassian Forge setup](https://developer.atlassian.com/platform/forge/getting-started/)
 
 1. Check out the TicketAdvisor branch or its merged revision. From the repository root run:
@@ -28,7 +30,7 @@ You need Node.js 22, npm, an Atlassian developer account and a Jira Cloud develo
    npx forge install list
    ```
 
-4. In **Jira settings → Apps → TicketAdvisor**, save the Jira project ID, Story type ID and Backlog status ID. In another site, open a representative backlog Story and visit `/rest/api/3/issue/ISSUE-KEY?fields=project,issuetype,status` on your Jira hostname to find these IDs. If more than one field is named Acceptance Criteria, enter the desired `customfield_…` ID. In the Campus Commons sandbox the verified values are:
+4. Open **Settings → Marketplace apps → TicketAdvisor** in Jira. Enter the Jira project ID, Story type ID and Backlog status ID, then choose **Save enrollment**. Look for **Enrollment saved**. On another site, open a representative backlog Story and visit `/rest/api/3/issue/ISSUE-KEY?fields=project,issuetype,status` on your Jira hostname to find these IDs. If more than one field is named Acceptance Criteria, enter the desired `customfield_…` ID. The Campus Commons sandbox uses these values.
 
    | Setting | Value |
    | --- | --- |
@@ -41,11 +43,21 @@ You need Node.js 22, npm, an Atlassian developer account and a Jira Cloud develo
 
 1. Open the enrolled project. Select **Create**, choose **Story**, leave it in **Backlog**, and give it a summary such as **Let students add a LinkedIn profile URL**.
 2. In **Description**, write what students need and why. For example, “As a student, I want to share an optional LinkedIn URL so that classmates can find me outside Campus Commons.” Put observable behavior in **Acceptance Criteria** or under an **Acceptance criteria** heading. A partial story is enough for your first run.
-3. Save the Story. The creation trigger runs asynchronously. Open the saved issue and select **TicketAdvisor** from its apps or issue actions. On first use, Jira may ask for consent. A creation result reports **Prepared automatically when this story was saved**. An older issue or one opened before event delivery can show a fresh viewer review. Rerun after a short wait to check for the automatic result.
+3. Save the Story. Open it and choose **View app actions → TicketAdvisor** beneath the summary. On first use, Jira may ask for consent. Look for **Prepared automatically when this story was saved** beside the issue-only verdict. If you opened the panel before the creation event finished, choose **Rerun saved Story review** after a short wait.
 4. Read the verdict and the question behind each incomplete check. Open cited Jira issues and Confluence pages. Compare audience, outcome and scope before treating a candidate as a duplicate. To add decision evidence, add a same-site Confluence page link to the description or the issue’s web links. A page URL with a numeric page ID works; copying the page link from its full page view is safest.
 5. Choose your next action. You can refine or schedule the Story, clarify an assumption, reuse other work, defer it or proceed despite a warning. Save any edits and choose **Rerun saved Story review**. TicketAdvisor never changes the workflow or requires acknowledgment.
 
 ### What the checklist reads
+
+```mermaid
+flowchart TD
+  save["Author saves a backlog Story"] --> event["Jira sends the creation event"]
+  event --> auto["TicketAdvisor checks the saved Story"]
+  auto --> store["Private checklist and provisional verdict"]
+  open["Product owner opens TicketAdvisor"] --> view["Read the current Story and accessible sources"]
+  store --> panel["Jira panel shows six findings and a recommendation"]
+  view --> panel
+```
 
 The PoC recognizes a standard “As a … I want … so that …” story and named lines or rich-text headings. A field named **Acceptance Criteria** also works. Unstructured prose may contain information the rules cannot recognize. Use these labels when you want a reproducible review.
 

@@ -20,4 +20,5 @@ All eight requirements have implementation and verification tasks. The trigger h
 - [x] T001–T007 implemented and locally verified as recorded in [verification](verification.md).
 - [x] T009. Correct transient event retry behavior and discard archived pages and pages discovered only through stale source issues. Verified from the exported creation handler and resolver.
 - [x] T010. Import and run the actual server entry point in Node 22. Use the published resolver factory to support the source and built module formats.
-- [ ] T008. Observe a freshly created Story and two viewers on an installed site. The developer CLI rejected the saved API token. [Install and acceptance procedure](verification.md#reproduce-the-installed-site-check)
+- [x] T008a. Verified the creation event, six findings, advisory verdict and readable Confluence citation on a new backlog Story in Jira development. [Live Story](https://one-atlas-rqpr.atlassian.net/secure/ViewIssue.jspa?id=66406)
+- [ ] T008b. Repeat the installed-site review with a viewer who can open the Story but cannot read its linked page. [Acceptance procedure](verification.md#reproduce-the-installed-site-check)
