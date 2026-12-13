@@ -74,13 +74,13 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const audience = /\b(anyone who can [^.!?\n]+? can [^.!?\n]+)/i.exec(fields['acceptance criteria'] ?? '');
   if (audience) fields.visibility ||= audience[1];
   const origin = issueCitation(issue);
-  const prompts = {
-    need: 'Who experiences the problem, what are they trying to do, and what would improve?',
-    overlap: 'Which existing work or earlier decision could change the scope?',
-    risk: 'Compare the smallest alternative with doing nothing. What cost or risk changes the choice?',
-    validation: 'What can a reviewer observe, and how will the team tell whether it helped?',
-    bias: 'What supports the proposal? Whose experience or contrary evidence could change your mind?',
-    access: 'Who gets access, what is still uncertain, and who can resolve it?',
+  const present = {
+    need: 'Audience, need, and outcome are stated.',
+    overlap: 'Existing work and prior decisions are addressed.',
+    risk: 'Alternatives and risks are stated.',
+    validation: 'Acceptance criteria and a validation plan are stated.',
+    bias: 'Evidence and counterevidence are stated.',
+    access: 'Visibility and open questions are stated.',
   };
   const findings = checklist.map(([id, title, required]) => {
     const missing = required.filter((field) => {
@@ -90,28 +90,33 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         /^(none|no (supporting )?evidence|not available|not yet)[.!?]?$/i.test(answer);
     });
     return { id, title, state: missing.length ? 'Incomplete' : 'Review needed',
-      detail: missing.length ? `${prompts[id]} Still to verify: ${missing.join(', ')}.` : 'The story supplies these inputs. Check whether they support the proposed scope.',
+      detail: missing.length ? `Still to verify: ${missing.join(', ').toLowerCase()}.` : present[id],
       citations: origin ? [{ ...origin, passage: required.map((field) => fields[field.toLowerCase()] ? `${field}: ${fields[field.toLowerCase()]}` : '').filter(Boolean).join('\n').slice(0, 600) || 'No structured answer found in the saved story.' }] : [] };
   });
   if (issue.fields.acceptanceUnavailable && !fields['acceptance criteria']) {
     const validation = findings.find((item) => item.id === 'validation');
     validation.state = 'Unverified';
-    validation.detail += ' Jira Acceptance Criteria field discovery was unavailable; configure its field ID or retry.';
+    validation.detail += ' Jira could not find the Acceptance Criteria field.';
   }
   const overlap = findings.find((item) => item.id === 'overlap');
+  const closeMatches = [];
   for (const related of evidence.issues) {
     const candidate = namedFields(documentText(related.fields.description));
     const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
     const citation = issueCitation(related);
     if (citation) overlap.citations.push(citation);
-    overlap.detail += ` ${related.key} is ${related.fields.status?.statusCategory?.key === 'done' ? 'completed work' : 'existing work'}${exact ? ' with matching declared outcome, audience and scope; confirm reuse' : '; compare its outcome, audience and scope before calling it a duplicate'}.`;
+    if (exact) closeMatches.push(related.key);
   }
+  if (closeMatches.length) overlap.detail += ` Confirm reuse for ${closeMatches.join(', ')}.`;
+  else if (evidence.issues.length) overlap.detail += ' Check Jira matches under Sources.';
   let verifiedConflict = false;
+  let unverifiedObligation = false;
+  let hasPriorDecision = false;
   for (const page of evidence.pages) {
     const sourceText = page.text ?? page.citation.passage;
     const record = namedFields(sourceText);
+    hasPriorDecision ||= Boolean(record.decision);
     overlap.citations.push(page.citation);
-    overlap.detail += record.decision ? ` Prior decision: ${record.decision}. Status: ${record.status || 'unverified'}. Compare the rationale and changed conditions before reopening.` : ` Linked evidence at version ${page.version} is available for the owner to inspect.`;
     const labels = sourceText.toLowerCase().split('\n').map((line) => line.trim().split(':')[0]);
     const unambiguous = ['status', 'owner', 'audience', 'scope', 'not before'].every((key) => labels.filter((label) => label === key).length === 1);
     const applies = ['audience', 'scope'].every((key) => fields[key] && record[key] && fields[key].toLowerCase() === record[key].toLowerCase());
@@ -121,20 +126,20 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         verifiedConflict = true;
         const risk = findings.find((item) => item.id === 'risk');
         risk.state = 'Conflict';
-        risk.detail += ` The proposed date ${fields['proposed date']} precedes the accepted not-before date ${record['not before']} for the same declared audience and scope. Confirm this source remains authoritative before proceeding.`;
+        risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
         risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
       }
     } else if (record['not before'] || record['superseded by']) {
       overlap.state = 'Unverified';
-      overlap.detail += ' A possible obligation or replacement decision needs owner verification. No current conflict is asserted from incomplete metadata.';
+      unverifiedObligation = true;
     }
   }
+  if (unverifiedObligation) overlap.detail += ' Verify the possible obligation or replacement decision.';
+  else if (hasPriorDecision) overlap.detail += ' Review the prior decision under Sources.';
   if (!evidence.complete && !evidence.provisional) {
     overlap.state = 'Unverified';
-    overlap.detail += ' Discovery or source verification is incomplete. No absence of overlap or prior decisions is established.';
+    overlap.detail += ' Search or source checks were incomplete.';
   }
-  const access = findings.find((item) => item.id === 'access');
-  access.detail += evidence.provisional ? ' Linked-source access has not been checked in this automatic issue-only review.' : ' Linked evidence is read as the current viewer. Verify the intended audience and unresolved access assumptions.';
   const explicitStop = fields['owner recommendation']?.toLowerCase() === 'no-go';
   const unanswered = findings.find((item) => item.state === 'Incomplete' || item.state === 'Unverified');
   let recommendation = 'Go';
@@ -144,8 +149,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   if (unanswered || evidence.issues.length) {
     recommendation = 'Clarify';
     reason = evidence.issues.length
-      ? 'Compare the linked candidates with the intended audience, outcome and scope before scheduling.'
-      : unanswered.detail.split(' Linked evidence')[0];
+      ? 'Compare the audience, outcome, and scope of related work before scheduling.'
+      : 'Resolve the open checklist items before scheduling.';
   }
   if (explicitStop || verifiedConflict) {
     recommendation = 'No-go';
@@ -153,7 +158,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       ? 'The proposed date precedes a current accepted constraint for this audience and scope. Verify the cited dates and revise the proposal or defer it.'
       : 'The owner recorded No-go on the story. Confirm the reason still applies before scheduling.';
   }
-  return { kind: 'review', issueId: issue.id, revision: issue.fields.updated, recommendation, reason,
+  return { kind: 'review', issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated, recommendation, reason,
     findings, coverage: evidence.coverage,
     limits: 'Deterministic field and link checks. No semantic duplicate verdict, organization-wide search, Teamwork Graph, legal/compliance judgement, or automatic approval. Named fields do not prove the claims they contain.' };
 }
