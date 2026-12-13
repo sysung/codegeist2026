@@ -1,8 +1,23 @@
 import api, { route } from '@forge/api';
 import { documentText, issueCitation } from './advisor.js';
 
-const commonWords = new Set(['allow', 'allows', 'want', 'with', 'from', 'their', 'that', 'this', 'into', 'user', 'users', 'story', 'enable', 'should']);
+const commonWords = new Set([
+  'allow', 'allows', 'want', 'with', 'from', 'their', 'that', 'this', 'into', 'user', 'users',
+  'story', 'enable', 'should', 'student', 'students', 'classmate', 'classmates', 'campus', 'commons',
+  'support', 'make', 'show', 'view', 'open', 'feature', 'people', 'option', 'optional', 'add', 'let',
+]);
 const issueFields = 'summary,description,project,issuetype,status,updated,issuelinks';
+
+function titleTerms(summary = '') {
+  return [...new Set((summary.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [])
+    .filter((term) => !commonWords.has(term)))];
+}
+
+function hasTitleOverlap(terms, candidateTitle) {
+  const other = new Set(titleTerms(candidateTitle));
+  const shared = terms.filter((term) => other.has(term));
+  return shared.length >= 2 || (terms.length === 1 && shared.length === 1);
+}
 async function read(response) {
   if (!response?.ok) return null;
   try { return await response.json(); } catch { return null; }
@@ -76,7 +91,8 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       if (background) throw new Error('Background evidence discovery is disabled');
       let complete = true;
       const coverage = ['The standard Jira review searches up to 20 recent issues in the enrolled project. It inspects up to six candidates, four explicit issue links, and three linked Confluence pages.'];
-      const terms = [...new Set((issue.fields.summary ?? '').toLowerCase().match(/[a-z0-9]{4,}/g) ?? [])].filter((term) => !commonWords.has(term)).slice(0, 4);
+      const title = titleTerms(issue.fields.summary);
+      const terms = [...title].sort((left, right) => right.length - left.length).slice(0, 4);
       let matches = [];
       if (terms.length) {
         const jql = `project = ${settings.projectId} AND id != ${issue.id} AND (${terms.map((term) => `text ~ "${term}"`).join(' OR ')}) ORDER BY updated DESC`;
@@ -85,6 +101,11 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         else { complete = false; matches = result?.issues ?? []; }
         coverage.push(`Searched title terms: ${terms.join(', ')}. The search includes open and completed work visible to you.`);
       } else { complete = false; coverage.push('No usable search terms in the title.'); }
+      const searchCount = matches.length;
+      matches = matches.filter((candidate) => hasTitleOverlap(title, candidate.fields?.summary));
+      if (matches.length !== searchCount) {
+        coverage.push(`Screened out ${searchCount - matches.length} keyword hits without a strong title match. Graph can check differently worded work.`);
+      }
       const linkedIds = (issue.fields.issuelinks ?? []).map((link) => (link.inwardIssue ?? link.outwardIssue)?.id).filter(Boolean);
       if (linkedIds.length > 4) complete = false;
       const linkedResults = await Promise.all(linkedIds.slice(0, 4).map(readIssue));

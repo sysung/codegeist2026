@@ -22,6 +22,8 @@ A product owner opens a newly saved Jira backlog Story and sees a checklist, a p
 - FR-08. Provide project setup, Jira installation, a working example and a walkthrough for a product owner. Make unverified deployment conditions explicit.
 - FR-09. Show the owner’s most useful next action before the checklist. Group short findings by critical warning, warning, or a positive check. Use written labels alongside color, keep the reason and action with each finding, and put source links last.
 - FR-10. Use critical warnings for an owner-recorded stop or a verified applicable conflict. Use warnings for unresolved inputs, potentially relevant work or incomplete evidence. Green indicates sufficient stated information for that check. Severity comes from the review rules. The agent may tailor next steps, while the owner keeps the decision and normal Jira actions.
+- FR-11. Screen weak keyword hits before surfacing them or using evidence linked from them. Keep explicit Jira links eligible and use the on-demand Graph review to compare differently worded Stories in the enrolled project. A similarity candidate remains advisory.
+- FR-12. Ask separately for observable acceptance criteria, a pilot measure tied to the intended benefit, and a success threshold. A planned measure without a threshold remains open. The owner confirms that the chosen measure actually tests the intended benefit.
 
 ## Clarifications
 

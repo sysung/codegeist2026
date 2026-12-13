@@ -74,7 +74,7 @@ The PoC recognizes a standard “As a … I want … so that …” story and na
 | Who needs this and why? | User need, Audience, Outcome |
 | Has it been tried or delivered? | Existing work, Prior decisions, related issues and linked pages |
 | Why choose this approach? | Alternatives, Risks |
-| What would demonstrate success? | Acceptance criteria, Validation |
+| What would demonstrate success? | Acceptance criteria, Validation, Success threshold |
 | What challenges our assumptions? | Evidence, Counterevidence |
 | Who can use it and what is uncertain? | Visibility, Uncertainty |
 
@@ -82,7 +82,8 @@ The PoC recognizes a standard “As a … I want … so that …” story and na
 
 ### Evidence and troubleshooting
 
-- The creation review reads only the triggering Story and stores its result privately in Forge. The panel reads related sources as the current viewer. It searches up to four terms from the summary in the enrolled Jira project, reads up to 20 search results, considers four explicit links, inspects up to six candidates and follows up to three linked Confluence pages. A missing source or a truncated search limits the conclusion.
+- The creation review reads only the triggering Story and stores its result privately in Forge. The panel reads related sources as the current viewer. The Jira search checks up to four title terms and screens keyword hits for title overlap before reading their linked evidence. Explicit issue links bypass that screen. The optional Graph review can recover differently worded candidates from the enrolled project.
+- For a pilot, use **Validation** to name the user outcome you’ll observe and **Success threshold** to say what result would justify continuing. For a LinkedIn profile link, successful URL opening is an acceptance check. A pilot could ask whether classmates found the right person and require at least three of five participants to do so without help.
 - For a machine-checkable commitment, put **Status: Accepted**, **Owner**, **Audience**, **Scope**, and **Not before: YYYY-MM-DD** on the same current Confluence page. The Story needs the same declared Audience and Scope and a **Proposed date**. A superseded record requires owner review. Other obligations need human interpretation.
 - **No panel or no creation marker.** Check the environment and site in `npx forge install list`, confirm the three enrollment IDs, and create a new Story after saving enrollment. Check developer logs with `npx forge logs -e development`. The on-demand panel alone does not prove event delivery.
 - **Forge rejects the token.** Run `npx forge login` locally with your Atlassian developer credentials, confirm `npx forge whoami`, and retry. Jira connector access and Forge developer authentication are separate. [Forge login](https://developer.atlassian.com/platform/forge/cli-reference/login/)

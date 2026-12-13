@@ -4,7 +4,7 @@ export const checklist = [
   ['need', 'User need and outcome', ['User need', 'Outcome', 'Audience']],
   ['overlap', 'Overlap and prior decisions', ['Existing work', 'Prior decisions']],
   ['risk', 'Tradeoffs and risk', ['Alternatives', 'Risks']],
-  ['validation', 'Acceptance and validation', ['Acceptance criteria', 'Validation']],
+  ['validation', 'Acceptance and validation', ['Acceptance criteria', 'Validation', 'Success threshold']],
   ['bias', 'Bias and evidence', ['Evidence', 'Counterevidence']],
   ['access', 'Scoped access and uncertainty', ['Visibility', 'Uncertainty']],
 ];
@@ -79,7 +79,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap: 'Compare prior work by audience and outcome before starting a new solution.',
     risk: 'Compare the smallest useful change with keeping the current workflow.',
     validation: fields.outcome
-      ? `Ask pilot users whether the change helped with this outcome: ${fields.outcome.replace(/[.?!]$/, '')}. Agree on a success threshold before the pilot.`
+      ? `For the pilot, record whether users achieved this outcome: ${fields.outcome.replace(/[.?!]$/, '')}. Set a threshold for continuing before the pilot.`
       : 'Define a pilot measure for the user benefit and agree what result would justify continuing.',
     bias: 'Ask a user how they solve this today. Record one recent example and what would make the proposal unnecessary.',
     access: 'Confirm who can use it and who can resolve the outstanding question.',
@@ -88,7 +88,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const missing = required.filter((field) => {
       const answer = fields[field.toLowerCase()]?.trim();
       if (!answer || /^(unknown|tbd|todo|not sure|placeholder|n\/a|\?+|\.{2,})[.!?]?$/i.test(answer)) return true;
-      return ['Evidence', 'User need', 'Audience', 'Outcome', 'Acceptance criteria', 'Validation'].includes(field) &&
+      return ['Evidence', 'User need', 'Audience', 'Outcome', 'Acceptance criteria', 'Validation', 'Success threshold'].includes(field) &&
         /^(none|no (supporting )?evidence|not available|not yet)[.!?]?$/i.test(answer);
     });
     const stated = required.filter((field) => !missing.includes(field))
@@ -110,6 +110,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const validation = findings.find((item) => item.id === 'validation');
   if (validation.missing.includes('Acceptance criteria')) {
     validation.action = 'Write observable acceptance criteria for the proposed behavior, then define how to measure the user benefit.';
+  } else if (validation.missing.includes('Success threshold') && !validation.missing.includes('Validation')) {
+    validation.action = 'Set a success threshold for the pilot measure. Verify that it measures the user benefit as well as the feature behavior.';
+  } else if (!validation.missing.length) {
+    validation.detail += ' Confirm the pilot measure tracks the stated user benefit.';
   }
   const overlap = findings.find((item) => item.id === 'overlap');
   if (evidence.issues.length && overlap.state === 'Review needed') overlap.state = 'Candidate';
