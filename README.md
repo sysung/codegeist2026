@@ -1,17 +1,70 @@
-# Decision Relay
+# TicketAdvisor
 
-Decision Relay is a planned Atlassian Forge app for Codegeist 2026’s **Apps for Software Teams** category. Before an engineer starts a Jira issue, it shows the accepted architecture decisions that apply and flags acceptance criteria that could lead them to violate one.
+TicketAdvisor helps a product owner decide whether a backlog Story is worth refining. When Jira saves a Story in the configured backlog, the Forge app automatically prepares six checklist findings and a provisional **Go**, **Clarify** or **No-go**. Open the Story’s TicketAdvisor panel to review related Jira work and linked Confluence evidence with your own permissions. You choose what to do next.
 
-## First workflow
+## Install TicketAdvisor into Jira
 
-1. Open a Jira issue for a component with an accepted architecture decision in Confluence.
-2. Inspect the applicable decision and the relevant excerpts in the Jira issue panel. The panel distinguishes an explicit conflict, a requirement that needs clarification, and aligned work.
-3. Clarify the issue or request a decision review. After the change, check the updated result in Jira. The planned demo also includes a read-only agent lookup backed by the same evidence.
+You need Node.js 22, npm, an Atlassian developer account and a Jira Cloud development site you administer. Use Confluence on the same site to check linked pages. The repository includes the Forge CLI. [Atlassian Forge setup](https://developer.atlassian.com/platform/forge/getting-started/)
 
-For example, if the Payments API requires an idempotency key for retries, a ticket that explicitly asks for retries without a key raises a conflict. A ticket that leaves the key unspecified raises a clarification. A ticket that requires reuse of the original key shows the decision without raising an alert.
+1. Check out the TicketAdvisor branch or its merged revision. From the repository root run:
 
-## First milestone
+   ```sh
+   npm ci
+   npm test
+   npm run build
+   npx forge login
+   npx forge whoami
+   ```
 
-Demonstrate the workflow for one component using a real Jira–Confluence case. Run a small comparison with engineers to see whether they find the applicable decision, choose the right next step, and do so faster with the app. Include aligned work to check whether the app creates unnecessary review.
+2. Choose the app identity. For a new installation under your developer account, run `npx forge register TicketAdvisor` once and select your developer space if prompted. For an existing app, put its registered app ARI in the local `manifest.yml` under `app.id`. The checked-in all-zero placeholder is for redistribution. Keep the registered ID local.
 
-See [the decision log](docs/DECISION.md) for agreed scope and open implementation choices.
+3. Deploy to the development environment and install on your site. Substitute your site hostname below. Follow the CLI prompts to review the permissions. An existing installation uses `--upgrade` on the corresponding install command.
+
+   ```sh
+   npx forge lint --environment development
+   npx forge deploy --environment development
+   npx forge install --environment development --product jira --site YOUR-SITE.atlassian.net
+   npx forge install --environment development --product confluence --site YOUR-SITE.atlassian.net
+   npx forge install list
+   ```
+
+4. In **Jira settings → Apps → TicketAdvisor**, save the Jira project ID, Story type ID and Backlog status ID. In another site, open a representative backlog Story and visit `/rest/api/3/issue/ISSUE-KEY?fields=project,issuetype,status` on your Jira hostname to find these IDs. If more than one field is named Acceptance Criteria, enter the desired `customfield_…` ID. In the Campus Commons sandbox the verified values are:
+
+   | Setting | Value |
+   | --- | --- |
+   | Project | `10266` |
+   | Story type | `10022` |
+   | Backlog status | `10032` |
+   | Acceptance Criteria | `customfield_10594` |
+
+## Run your first Jira review
+
+1. Open the enrolled project. Select **Create**, choose **Story**, leave it in **Backlog**, and give it a summary such as **Let students add a LinkedIn profile URL**.
+2. In **Description**, write what students need and why. For example, “As a student, I want to share an optional LinkedIn URL so that classmates can find me outside Campus Commons.” Put observable behavior in **Acceptance Criteria** or under an **Acceptance criteria** heading. A partial story is enough for your first run.
+3. Save the Story. The creation trigger runs asynchronously. Open the saved issue and select **TicketAdvisor** from its apps or issue actions. On first use, Jira may ask for consent. A creation result reports **Prepared automatically when this story was saved**. An older issue or one opened before event delivery can show a fresh viewer review. Rerun after a short wait to check for the automatic result.
+4. Read the verdict and the question behind each incomplete check. Open cited Jira issues and Confluence pages. Compare audience, outcome and scope before treating a candidate as a duplicate. To add decision evidence, add a same-site Confluence page link to the description or the issue’s web links. A page URL with a numeric page ID works; copying the page link from its full page view is safest.
+5. Choose your next action. You can refine or schedule the Story, clarify an assumption, reuse other work, defer it or proceed despite a warning. Save any edits and choose **Rerun saved Story review**. TicketAdvisor never changes the workflow or requires acknowledgment.
+
+### What the checklist reads
+
+The PoC recognizes a standard “As a … I want … so that …” story and named lines or rich-text headings. A field named **Acceptance Criteria** also works. Unstructured prose may contain information the rules cannot recognize. Use these labels when you want a reproducible review.
+
+| Question | Inputs the rules recognize |
+| --- | --- |
+| Who needs this and why? | User need, Audience, Outcome |
+| Has it been tried or delivered? | Existing work, Prior decisions, related issues and linked pages |
+| Why choose this approach? | Alternatives, Risks |
+| What would demonstrate success? | Acceptance criteria, Validation |
+| What challenges our assumptions? | Evidence, Counterevidence |
+| Who can use it and what is uncertain? | Visibility, Uncertainty |
+
+**Go** means the story supplies the checklist inputs. In the viewer review, bounded discovery must also finish without a candidate requiring comparison. **Clarify** identifies missing or unverified information or related work worth reading. **No-go** applies when the owner explicitly records `Owner recommendation: No-go` or a current, scoped date constraint conflicts with the proposal. All three are advisory. A purportedly novel idea still needs evidence that it helps someone.
+
+### Evidence and troubleshooting
+
+- The creation review reads only the triggering Story and stores its result privately in Forge. The panel reads related sources as the current viewer. It searches up to four terms from the summary in the enrolled Jira project, reads up to 20 search results, considers four explicit links, inspects up to six candidates and follows up to three linked Confluence pages. A missing source or a truncated search limits the conclusion.
+- For a machine-checkable commitment, put **Status: Accepted**, **Owner**, **Audience**, **Scope**, and **Not before: YYYY-MM-DD** on the same current Confluence page. The Story needs the same declared Audience and Scope and a **Proposed date**. A superseded record requires owner review. Other obligations need human interpretation.
+- **No panel or no creation marker.** Check the environment and site in `npx forge install list`, confirm the three enrollment IDs, and create a new Story after saving enrollment. Check developer logs with `npx forge logs -e development`. The on-demand panel alone does not prove event delivery.
+- **Forge rejects the token.** Run `npx forge login` locally with your Atlassian developer credentials, confirm `npx forge whoami`, and retry. Jira connector access and Forge developer authentication are separate. [Forge login](https://developer.atlassian.com/platform/forge/cli-reference/login/)
+
+[Product-owner decision roadmap](docs/DECISION.md) · [Campus Commons rehearsal](docs/sandbox.md) · [Feature specification](specs/001-ticketadvisor-backlog-review/spec.md) · [Verification and remaining checks](specs/001-ticketadvisor-backlog-review/verification.md)

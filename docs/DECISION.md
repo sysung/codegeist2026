@@ -1,26 +1,28 @@
-# Decision log
+# TicketAdvisor product decisions
 
-## Agreed product decisions
+TicketAdvisor helps a product owner decide what to do with a saved backlog story. The name covers questions of value, evidence and opportunity cost as well as the search for prior work. A recommendation never changes the issue’s status or priority.
 
-### Build a standalone Forge app
+## How a product owner reaches a decision
 
-Build Decision Relay from scratch for the Codegeist 2026 Apps for Software Teams category. Carry forward Piarre’s approach to traceable evidence and human review. Jira is where engineers see the result. Confluence is the source for accepted architecture decisions.
+| Decision point | What to inspect | What to do with the answer |
+| --- | --- | --- |
+| Who has the problem? | A specific audience, a recent example, the current workaround and its cost | Describe the outcome for that audience. If the only evidence is a proposed solution, find a user who experiences the problem. |
+| Why this work now? | Project goal, urgency, reach, cost of delay and work it would displace | Compare the smallest useful change with doing nothing. A feature can be worthwhile and still belong in Backlog. |
+| Has someone solved or considered it? | Open and delivered Jira work, linked decisions, their owners and revisions | Compare outcome, audience and scope. Reuse a match, split partial overlap or explain what has changed since a deferral. |
+| What could make the idea wrong? | Contrary evidence, the people missing from the discussion, privacy, dependencies and commitments | Record the strongest counterexample. Clarify a gap or reconsider a proposal that violates a current constraint. |
+| How will we know? | Observable acceptance criteria, intended outcome, a validation method and an owner | Choose a small trial or a testable implementation. Decide ahead of time what would make the owner stop. |
 
-### Check at the start of implementation
+**Go** means the owner can advance a bounded proposal to refinement or a trial. **Clarify** means a specific answer or source could change the choice. **No-go** means defer, reuse existing work, or drop the proposal as written. The owner can disagree with any verdict and continue in Jira. The automatic checklist inspects a subset of these inputs. Capacity, strategy, the cost of delay and the quality of evidence still need human judgment.
 
-The first user is an engineer opening a Jira issue before writing code. The app compares issue acceptance criteria with current, explicitly accepted architecture decisions that apply to one component. An accepted decision records what should govern the work. The ticket and its source excerpts supply the evidence for any finding.
+## What happened in the rehearsal
 
-### Keep the first submission narrow and measure its impact
+The owner gave an optional LinkedIn profile URL a Go because classmates could connect outside Campus Commons. A search in the sandbox found no matching issue and no LinkedIn-specific decision. That made novelty an open question. Asked who should see the URL, the owner clarified that anyone viewing the profile may open it. Only the profile owner adds or removes the link. Profile photo import and public access to student profiles are separate decisions. The owner kept the Go. [Manual trial](../.specify/assessments/ticketadvisor/trial-linkedin.md)
 
-Use one component, one real Jira–Confluence case, and a small engineer comparison. Compare the normal workflow with the app using comparable tickets. Observe whether engineers find the applicable decision, choose the right next step, and how long they take. Include aligned work to observe unnecessary alerts. Treat reduced rework and avoided incidents as potential benefits until there is evidence to measure them.
+## Roadmap and decision gates
 
-## Proposed interaction
+1. **Sandbox PoC.** Generate a checklist and provisional verdict for a newly saved backlog Story. Show source-backed context under the viewer’s permissions. Verify an ordinary story, a materially incomplete story and a concern the owner can ignore.
+2. **One-team trial.** Sample recent real requests, including ones that should pass quietly. Before showing advice, record the owner’s intended action, evidence and elapsed time under normal Jira triage. Afterward record any change, the evidence behind it, extra review time and irrelevant warnings. Keep issue details in the team's authorized workspace.
+3. **Wider pilot.** Continue only if owners can verify recurring or consequential misses, explain what improved, and accept the added effort. If normal Jira review finds the same facts in time, narrow or retire the redundant check. If access or coverage is unreliable, fix that before broadening discovery.
+4. **Possible expansion.** Compare richer matching, additional decision sources and configurable checklists against the same cases. Keep editions and permissions visible and evaluate false warnings before rollout.
 
-Show the relevant Jira and Confluence excerpts side by side, with links to their sources. Flag an explicit conflict and offer a review path. Ask a focused question when the acceptance criteria omit information needed to tell. Show applicable decisions on aligned work without an alert. An engineer can clarify the ticket, and an authorized reviewer can reaffirm or revise the accepted decision. Recheck the result after either change. A compact relationship diagram and a read-only agent lookup can present the same evidence.
-
-## Open implementation choices
-
-- How the app identifies accepted Confluence decisions, their revisions, and the Jira components they govern.
-- How it detects conflicts, routes material findings to the decision owner, and handles inaccessible evidence.
-- How Forge stores or indexes versioned records and links. Start with scoped lookup. Add caching if measured latency warrants it. The graph is a candidate for navigation and impact analysis.
-- Which real case and comparable tickets to use in the engineer comparison.
+The sandbox rehearsal supports building a PoC. There are no measurements of real-team adoption, time saved or avoided rework. [Assessment decision](../.specify/assessments/ticketadvisor/decision.md)
