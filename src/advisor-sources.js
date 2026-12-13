@@ -75,7 +75,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
     async evidence(issue, settings) {
       if (background) throw new Error('Background evidence discovery is disabled');
       let complete = true;
-      const coverage = ['Jira search is limited to 20 recent issues in the configured project. At most six candidate issues, four explicit issue links and three linked Confluence pages are inspected. No Teamwork Graph search.'];
+      const coverage = ['The standard Jira review searches up to 20 recent issues in the enrolled project. It inspects up to six candidates, four explicit issue links, and three linked Confluence pages.'];
       const terms = [...new Set((issue.fields.summary ?? '').toLowerCase().match(/[a-z0-9]{4,}/g) ?? [])].filter((term) => !commonWords.has(term)).slice(0, 4);
       let matches = [];
       if (terms.length) {

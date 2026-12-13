@@ -47,6 +47,14 @@ You need Node.js 22, npm, an Atlassian developer account and a Jira Cloud develo
 4. Read the verdict and the question behind each incomplete check. Open cited Jira issues and Confluence pages. Compare audience, outcome and scope before treating a candidate as a duplicate. To add decision evidence, add a same-site Confluence page link to the description or the issue’s web links. A page URL with a numeric page ID works; copying the page link from its full page view is safest.
 5. Choose your next action. You can refine or schedule the Story, clarify an assumption, reuse other work, defer it or proceed despite a warning. Save any edits and choose **Rerun saved Story review**. TicketAdvisor never changes the workflow or requires acknowledgment.
 
+### Compare with Teamwork Graph
+
+1. Open the panel and read the six bullets. Each shows what the Story states, what is open, and an action the product owner can take.
+2. Choose **Review with Teamwork Graph and AI** for a second pass. TicketAdvisor checks up to 12 recent Graph work items from the enrolled Jira project, removes candidates already found by the Jira review, and rereads any remaining Jira issues as the current viewer.
+3. Compare the two candidate counts. The agent suggests a next action per check and may flag additional work with a reason. Open cited work under **Sources** to verify shared outcomes or dependencies before deciding whether to reuse it. Zero additional candidates describes this bounded search.
+
+The optional review uses an Atlassian-hosted model on demand. An existing installation requires a major-version upgrade to approve the read-only Graph scopes and model access. Model calls are metered. The checklist and its verdict run independently of the model. [Graph scopes](https://developer.atlassian.com/platform/teamwork-graph/scopes/) · [Forge model pricing](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-api-pricing/)
+
 ### What the checklist reads
 
 ```mermaid

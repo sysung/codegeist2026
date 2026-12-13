@@ -74,13 +74,13 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const audience = /\b(anyone who can [^.!?\n]+? can [^.!?\n]+)/i.exec(fields['acceptance criteria'] ?? '');
   if (audience) fields.visibility ||= audience[1];
   const origin = issueCitation(issue);
-  const present = {
-    need: 'Audience, need, and outcome are stated.',
-    overlap: 'Existing work and prior decisions are addressed.',
-    risk: 'Alternatives and risks are stated.',
-    validation: 'Acceptance criteria and a validation plan are stated.',
-    bias: 'Evidence and counterevidence are stated.',
-    access: 'Visibility and open questions are stated.',
+  const nextSteps = {
+    need: 'Confirm the problem with someone who experiences it.',
+    overlap: 'Compare prior work by audience and outcome before starting a new solution.',
+    risk: 'Compare the smallest useful change with keeping the current workflow.',
+    validation: 'Pick a pilot measure and a threshold that would justify proceeding.',
+    bias: 'Find a real user example and ask what would make this proposal unnecessary.',
+    access: 'Confirm who can use it and who can resolve the outstanding question.',
   };
   const findings = checklist.map(([id, title, required]) => {
     const missing = required.filter((field) => {
@@ -89,8 +89,15 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       return ['Evidence', 'User need', 'Audience', 'Outcome', 'Acceptance criteria', 'Validation'].includes(field) &&
         /^(none|no (supporting )?evidence|not available|not yet)[.!?]?$/i.test(answer);
     });
-    return { id, title, state: missing.length ? 'Incomplete' : 'Review needed',
-      detail: missing.length ? `Still to verify: ${missing.join(', ').toLowerCase()}.` : present[id],
+    const stated = required.filter((field) => !missing.includes(field))
+      .map((field) => {
+        const value = fields[field.toLowerCase()];
+        const snippet = value.length > 130 ? `${value.slice(0, 127).replace(/\s+\S*$/, '')}…` : value;
+        return `${field}: ${snippet}`;
+      });
+    return { id, title, missing, state: missing.length ? 'Incomplete' : 'Review needed',
+      detail: [...stated, ...(missing.length ? [`Open: ${missing.join(', ').toLowerCase()}`] : [])].join(' · ').replace(/[.?!]?$/, '.'),
+      action: nextSteps[id],
       citations: origin ? [{ ...origin, passage: required.map((field) => fields[field.toLowerCase()] ? `${field}: ${fields[field.toLowerCase()]}` : '').filter(Boolean).join('\n').slice(0, 600) || 'No structured answer found in the saved story.' }] : [] };
   });
   if (issue.fields.acceptanceUnavailable && !fields['acceptance criteria']) {
@@ -108,7 +115,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     if (exact) closeMatches.push(related.key);
   }
   if (closeMatches.length) overlap.detail += ` Confirm reuse for ${closeMatches.join(', ')}.`;
-  else if (evidence.issues.length) overlap.detail += ' Check Jira matches under Sources.';
+  else if (evidence.issues.length) {
+    const candidate = evidence.issues[0];
+    overlap.detail += ` Compare ${candidate.key}, ${candidate.fields.summary?.slice(0, 80) || 'a related Story'}.`;
+  }
   let verifiedConflict = false;
   let unverifiedObligation = false;
   let hasPriorDecision = false;
@@ -160,7 +170,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   return { kind: 'review', issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated, recommendation, reason,
     findings, coverage: evidence.coverage,
-    limits: 'Deterministic field and link checks. No semantic duplicate verdict, organization-wide search, Teamwork Graph, legal/compliance judgement, or automatic approval. Named fields do not prove the claims they contain.' };
+    limits: 'The checklist uses saved fields and a bounded Jira and Confluence search. The optional agent adds suggestions for the owner. Jira workflow and the checklist verdict remain advisory.' };
 }
 
 export async function prepareCreatedIssue({ issueId, sources, settings, store }) {
@@ -174,7 +184,7 @@ export async function prepareCreatedIssue({ issueId, sources, settings, store })
   return { kind: 'prepared' };
 }
 
-export async function reviewForViewer({ issueId, sources, settings, store }) {
+export async function reviewForViewer({ issueId, sources, settings, store, enhance }) {
   if (!isId(issueId)) return { kind: 'unavailable' };
   const issue = await sources.readIssue(issueId);
   if (!issue || issue.id !== issueId) return { kind: 'unavailable' };
@@ -192,6 +202,10 @@ export async function reviewForViewer({ issueId, sources, settings, store }) {
     if (automatic.recommendation === provisional.recommendation) {
       current.automatic += ` Issue-only verdict: ${provisional.recommendation}.`;
     }
+  }
+  if (enhance) {
+    current.graph = await enhance({ issue: fresh, evidence, review: current, sources, settings });
+    if (current.graph.stale) return { kind: 'stale' };
   }
   return current;
 }

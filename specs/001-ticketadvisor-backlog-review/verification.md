@@ -24,3 +24,9 @@ December 13, 2026. This record separates software checks from deployment and pro
 4. Confirm the owner can move the issue despite a warning. Record the owner’s choice before and after seeing it and the extra review time. Use ordinary stories too.
 
 The historical manual rehearsal refined visibility while the owner kept their Go. The local replay assessed only what the saved fields and simulated sources could establish. The two outcomes answer different questions. [Trial record](../../.specify/assessments/ticketadvisor/trial-linkedin.md)
+
+## Teamwork Graph and agent trial
+
+On the [event-bookmark Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-7), the live Jira panel showed one candidate from the standard review and zero additional readable Graph candidates. The independent Atlassian connector returned two items in the project traversal, the event-bookmark Story itself and the LinkedIn Story that the standard search already found. The result measures this sandbox and traversal.
+
+The on-demand Forge model generated six owner actions in the panel while the automatic verdict stayed Clarify. The agent judged the LinkedIn work to have no clear overlap. The checklist displays saved inputs and unanswered questions alongside the suggested actions. The source links stay below the review. A local exercise substituted the Graph and model services to check that an additional readable issue could be linked and a restricted issue was omitted. The live sandbox contained no Graph-only candidate to verify that path.

@@ -1,4 +1,8 @@
 modules:
+  llm:
+    - key: ticketadvisor-model
+      model:
+        - claude
   jira:issuePanel:
     - key: ticketadvisor-panel
       title: TicketAdvisor
@@ -34,6 +38,8 @@ resources:
 permissions:
   scopes:
     - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:project:jira
     - read:page:confluence
     - storage:app
 app:

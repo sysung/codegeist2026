@@ -3,6 +3,7 @@ import { kvs } from '@forge/kvs';
 import { makeResolver } from '@forge/resolver';
 import { viewerSources } from './atlassian.js';
 import { advisorSources } from './advisor-sources.js';
+import { generateGraphReview } from './graph-review.js';
 import { parseSettings, prepareCreatedIssue, reviewForViewer } from './advisor.js';
 
 const settingsKey = 'ticketadvisor-settings';
@@ -22,10 +23,12 @@ function withViewer(operation) {
   };
 }
 
-const getReview = withViewer(async (context) => {
+const getReview = withViewer(async (context, payload) => {
   const settings = await kvs.get(settingsKey);
   return reviewForViewer({ issueId: context.extension?.issue?.id,
-    sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store });
+    sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
+    enhance: payload?.graphReview === true
+      ? (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) : undefined });
 });
 const getEnrollment = withViewer(async () => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };

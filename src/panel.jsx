@@ -12,21 +12,23 @@ const messages = {
 function Panel() {
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
-  const [generation, setGeneration] = useState(0);
+  const [request, setRequest] = useState({ graphReview: false });
   const [showCoverage, setShowCoverage] = useState(false);
   useEffect(() => {
     let active = true;
     setRunning(true);
     setResult(null);
-    invoke('getReview').then(
+    invoke('getReview', request).then(
       (value) => { if (active) setResult(value); },
       () => { if (active) setResult({ kind: 'unavailable' }); },
     ).finally(() => { if (active) setRunning(false); });
     return () => { active = false; };
-  }, [generation]);
+  }, [request]);
 
+  const graph = result?.graph;
   const citations = result?.kind === 'review' ? [...new Map(result.findings
     .flatMap((finding) => finding.citations)
+    .concat(graph?.matches ?? [])
     .filter((citation) => citation.url !== result.storyUrl)
     .map((citation) => [citation.url, citation])).values()] : [];
 
@@ -38,14 +40,27 @@ function Panel() {
         <Text>{result.reason}</Text>
       </SectionMessage>
       <List type="unordered">
-        {result.findings.map((finding) => <ListItem key={finding.id}>
-          <Text><Text as="span" weight="semibold">{finding.title}.</Text> {finding.detail}</Text>
+        {result.findings.map((finding, index) => <ListItem key={finding.id}>
+          <Text><Text as="span" weight="semibold">{finding.title}.</Text> {finding.detail} <Text as="span" weight="semibold">Next.</Text> {graph?.actions?.[index] ?? finding.action}</Text>
         </ListItem>)}
       </List>
       <Text size="small">{result.automatic} You decide whether to proceed.</Text>
+      {graph && <>
+        <Heading as="h3">Teamwork Graph comparison</Heading>
+        {graph.status === 'unavailable' ? <Text>Teamwork Graph was unavailable for this review.</Text> :
+          <Text>Existing Jira candidates: {graph.baselineCount}. Additional readable Graph candidates: {graph.candidateCount}.
+            {graph.status === 'partial' ? ' Coverage was partial.' : ''}
+            {graph.actions && !graph.matches.length ? ' The agent found no additional relevant work.' : ''}</Text>}
+        {graph.actions ? <Text size="small">Next steps suggested by the review agent. Verify them before acting.</Text> :
+          <Text size="small">Agent suggestions were unavailable. The checklist shows its standard next steps.</Text>}
+        {graph.matches.length > 0 && <List type="unordered">
+          {graph.matches.map((match) => <ListItem key={match.url}>{match.label}. {match.reason}</ListItem>)}
+        </List>}
+      </>}
     </>}
-    <Button onClick={() => setGeneration((value) => value + 1)} isDisabled={running}>Rerun saved Story review</Button>
+    <Button onClick={() => setRequest({ graphReview: false })} isDisabled={running}>Rerun saved Story review</Button>
     {result?.kind === 'review' && <>
+      <Button onClick={() => setRequest({ graphReview: true })} isDisabled={running}>Review with Teamwork Graph and AI</Button>
       <Button appearance="subtle" onClick={() => setShowCoverage((visible) => !visible)}>
         {showCoverage ? 'Hide review coverage' : 'Show review coverage'}
       </Button>
