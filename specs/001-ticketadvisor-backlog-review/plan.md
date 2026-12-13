@@ -20,6 +20,10 @@ A shared issue property would be easy to query, but requires a Jira write scope 
 
 Keep the constitution, specification, plan, task coverage and verification with the feature. Update the contract and walkthrough when verdicts or eligibility change. Preserve the trial and research as dated evidence. Reassess retention at the real-team pilot decision. [Spec Kit existing-project workflow](https://github.github.com/spec-kit/how-to/existing-projects.html)
 
+## Advisory readability pass
+
+Use the checklist states to derive severity, keep item ordering stable within each severity, and show one prioritized action beside the verdict. Render the groups in Jira UI Kit with visible text alongside color. Keep the primary action, validation plan guidance, and critical warnings rule-based. The agent can tailor secondary warnings. Keep the automatic review, source checks and advisory verdict independent of generated suggestions. Read back RULETRACE-6 and check an applicable conflict through the existing review entry point.
+
 ## Constitution check
 
 Private preparation after save meets the human-authority constraint. Source citations require a fresh viewer read, and incomplete discovery limits the verdict. The interface has no status-transition or Jira-write permission. The remaining release constraint is installed-site observation. [Data model](data-model.md) · [Jira contract](contracts/jira.md) · [Quickstart](quickstart.md)

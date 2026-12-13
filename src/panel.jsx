@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, Heading, Link, List, ListItem, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, { Button, Heading, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const messages = {
@@ -8,6 +8,29 @@ const messages = {
   stale: 'The saved issue changed while the review was running. Rerun to review its current revision.',
   unavailable: 'The review is unavailable. Check your Jira and Confluence access and rerun.',
 };
+
+const findingGroups = [
+  { severity: 'critical', label: 'Critical warnings', appearance: 'danger' },
+  { severity: 'warning', label: 'Warnings', appearance: 'warning' },
+  { severity: 'positive', label: 'Checks met', appearance: 'success' },
+];
+
+function Findings({ findings, nextFindingId }) {
+  return findingGroups.map(({ severity, label, appearance }) => {
+    const group = findings.filter((finding) => finding.severity === severity);
+    if (!group.length) return null;
+    return <Stack key={severity} space="space.050">
+      <Heading as="h3"><Lozenge appearance={appearance}>{label}</Lozenge></Heading>
+      <List type="unordered">
+        {group.map((finding) => <ListItem key={finding.id}>
+          <Text><Text as="span" weight="semibold">{finding.title}.</Text> {finding.detail}</Text>
+          {severity !== 'positive' && finding.id !== nextFindingId &&
+            <Text><Text as="span" weight="semibold">Next step.</Text> {finding.action}</Text>}
+        </ListItem>)}
+      </List>
+    </Stack>;
+  });
+}
 
 function Panel() {
   const [result, setResult] = useState(null);
@@ -26,10 +49,15 @@ function Panel() {
   }, [request]);
 
   const graph = result?.graph;
+  const findings = (result?.findings ?? []).map((finding, index) => ({
+    ...finding,
+    action: finding.severity === 'warning' && finding.id !== result.nextFindingId && finding.id !== 'validation'
+      ? graph?.actions?.[index] ?? finding.action : finding.action,
+  }));
+  const nextFinding = findings.find((finding) => finding.id === result?.nextFindingId);
   const citations = result?.kind === 'review' ? [...new Map(result.findings
     .flatMap((finding) => finding.citations)
     .concat(graph?.matches ?? [])
-    .filter((citation) => citation.url !== result.storyUrl)
     .map((citation) => [citation.url, citation])).values()] : [];
 
   return <Stack space="space.150">
@@ -39,18 +67,18 @@ function Panel() {
       <SectionMessage appearance={result.recommendation === 'Go' ? 'information' : 'warning'} title={`${result.recommendation} recommendation`}>
         <Text>{result.reason}</Text>
       </SectionMessage>
-      <List type="unordered">
-        {result.findings.map((finding, index) => <ListItem key={finding.id}>
-          <Text><Text as="span" weight="semibold">{finding.title}.</Text> {finding.detail} <Text as="span" weight="semibold">Next.</Text> {graph?.actions?.[index] ?? finding.action}</Text>
-        </ListItem>)}
-      </List>
+      {nextFinding && <>
+        <Heading as="h3">Start here</Heading>
+        <Text>{nextFinding.action}</Text>
+      </>}
+      <Findings findings={findings} nextFindingId={result.nextFindingId} />
       <Text size="small">{result.automatic} You decide whether to proceed.</Text>
       {graph && <>
         <Heading as="h3">Teamwork Graph comparison</Heading>
         {graph.status === 'unavailable' ? <Text>Teamwork Graph was unavailable for this review.</Text> :
           <Text>Existing Jira candidates: {graph.baselineCount}. Additional readable Graph candidates: {graph.candidateCount}.
             {graph.status === 'partial' ? ' Coverage was partial.' : ''}
-            {graph.actions && !graph.matches.length ? ' The agent found no additional relevant work.' : ''}</Text>}
+            {graph.status === 'complete' && graph.actions && !graph.matches.length ? ' The agent found no additional relevant work in this search.' : ''}</Text>}
         {graph.actions ? <Text size="small">Next steps suggested by the review agent. Verify them before acting.</Text> :
           <Text size="small">Agent suggestions were unavailable. The checklist shows its standard next steps.</Text>}
         {graph.matches.length > 0 && <List type="unordered">
@@ -73,7 +101,7 @@ function Panel() {
         <Heading as="h3">Sources</Heading>
         <List type="unordered">
           {citations.map((citation) => <ListItem key={citation.url}>
-            <Link href={citation.url} openNewTab>{citation.label}</Link>
+            <Link href={citation.url} openNewTab>{citation.url === result.storyUrl ? `Saved Story · ${citation.label}` : citation.label}</Link>
           </ListItem>)}
         </List>
       </>}

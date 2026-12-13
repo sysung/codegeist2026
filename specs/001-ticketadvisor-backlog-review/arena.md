@@ -15,3 +15,11 @@ Two isolated candidates covered each Spec Kit step against the same Forge baseli
 | Retain | Keep one active feature spec and the historical assessment. The PoC authorization and the validity of a wider rollout are separate decisions. |
 
 Scores use a five-point scale, in the order owner usefulness, evidence/privacy, event correctness, maintainability and installation/verification. The independent judge scored the issue-property design 2/3/2/4/3 and private storage 4/4/3/4/3. The integrating reviewer scored them 2/3/2/3/3 and 4/4/3/4/3. Both identified the gap between a successful local build and live event delivery. No candidate dropped out.
+
+## Readability and next actions
+
+Two independent Arena candidates worked from the live RULETRACE-6 rerun and the FR-09/10 requirements. The cross-judge scored severity and owner authority, prioritization, narrow-panel readability, evidence safety, and verification. Candidate 2 scored 23/25 and candidate 1 scored 21/25. Both kept urgency rule-based, used words alongside color, preserved the automatic checklist, and kept the optional agent and source links in their existing roles.
+
+Candidate 2 was the base. Each topic stays intact, including recorded acceptance criteria or visibility within a warning about evaluation or uncertainty. The first action focuses on the most consequential unanswered question. Candidate 1 reinforced two acceptance checks. Viewer evidence stays out of the stored automatic review, and the live panel must show the first action above the findings, with source links last. The panel attaches agent suggestions before grouping so the text stays with the correct finding. The live agent still proposed counting link opens as the primary measure, so the first action and validation guidance now use the stated outcome from the saved Story.
+
+The PoC still raises Clarify for a broad Jira candidate even when a manual or model comparison finds a different outcome. It also depends on recognizable Story fields. Green confirms that the Story states enough information for that check. The pilot still needs to show that owners make better decisions with less work, and the current sandbox contains no example of relevant work uniquely returned by Graph. Both candidates rejected a numerical score and a Jira approval action.

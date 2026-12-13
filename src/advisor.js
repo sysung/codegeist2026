@@ -78,8 +78,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     need: 'Confirm the problem with someone who experiences it.',
     overlap: 'Compare prior work by audience and outcome before starting a new solution.',
     risk: 'Compare the smallest useful change with keeping the current workflow.',
-    validation: 'Pick a pilot measure and a threshold that would justify proceeding.',
-    bias: 'Find a real user example and ask what would make this proposal unnecessary.',
+    validation: fields.outcome
+      ? `Ask pilot users whether the change helped with this outcome: ${fields.outcome.replace(/[.?!]$/, '')}. Agree on a success threshold before the pilot.`
+      : 'Define a pilot measure for the user benefit and agree what result would justify continuing.',
+    bias: 'Ask a user how they solve this today. Record one recent example and what would make the proposal unnecessary.',
     access: 'Confirm who can use it and who can resolve the outstanding question.',
   };
   const findings = checklist.map(([id, title, required]) => {
@@ -105,7 +107,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     validation.state = 'Unverified';
     validation.detail += ' Jira could not find the Acceptance Criteria field.';
   }
+  const validation = findings.find((item) => item.id === 'validation');
+  if (validation.missing.includes('Acceptance criteria')) {
+    validation.action = 'Write observable acceptance criteria for the proposed behavior, then define how to measure the user benefit.';
+  }
   const overlap = findings.find((item) => item.id === 'overlap');
+  if (evidence.issues.length && overlap.state === 'Review needed') overlap.state = 'Candidate';
   const closeMatches = [];
   for (const related of evidence.issues) {
     const candidate = namedFields(documentText(related.fields.description));
@@ -114,7 +121,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     if (citation) overlap.citations.push(citation);
     if (exact) closeMatches.push(related.key);
   }
-  if (closeMatches.length) overlap.detail += ` Confirm reuse for ${closeMatches.join(', ')}.`;
+  if (closeMatches.length) {
+    overlap.detail += ` Compare the matching scope for ${closeMatches.join(', ')}.`;
+    overlap.action = 'Confirm whether prior work with the same audience, outcome, and scope can be reused.';
+  }
   else if (evidence.issues.length) {
     const candidate = evidence.issues[0];
     overlap.detail += ` Compare ${candidate.key}, ${candidate.fields.summary?.slice(0, 80) || 'a related Story'}.`;
@@ -136,6 +146,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         verifiedConflict = true;
         const risk = findings.find((item) => item.id === 'risk');
         risk.state = 'Conflict';
+        risk.action = 'Check the accepted decision under Sources. Revise the proposed date or defer the Story.';
         risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
         risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
       }
@@ -151,6 +162,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.detail += ' Search or source checks were incomplete.';
   }
   const explicitStop = fields['owner recommendation']?.toLowerCase() === 'no-go';
+  if (explicitStop && !verifiedConflict) {
+    const risk = findings.find((item) => item.id === 'risk');
+    risk.state = 'Owner stop';
+    risk.detail += ' The owner recorded No-go on this Story.';
+    risk.action = 'Confirm why the owner recorded No-go and what would justify reopening the Story.';
+  }
   const unanswered = findings.find((item) => item.state === 'Incomplete' || item.state === 'Unverified');
   let recommendation = 'Go';
   let reason = evidence.provisional
@@ -158,9 +175,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     : 'The story supplies the checklist inputs. The bounded search found no candidate work requiring comparison. Consider a small trial.';
   if (unanswered || evidence.issues.length) {
     recommendation = 'Clarify';
-    reason = evidence.issues.length
-      ? 'Compare the audience, outcome, and scope of related work before scheduling.'
-      : 'Resolve the open checklist items before scheduling.';
+    reason = unanswered
+      ? 'Resolve the open checklist items before scheduling.'
+      : 'Compare the audience, outcome, and scope of related work before scheduling.';
   }
   if (explicitStop || verifiedConflict) {
     recommendation = 'No-go';
@@ -168,8 +185,16 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       ? 'The proposed date precedes a current accepted constraint for this audience and scope. Verify the cited dates and revise the proposal or defer it.'
       : 'The owner recorded No-go on the story. Confirm the reason still applies before scheduling.';
   }
+  for (const finding of findings) {
+    finding.severity = ['Conflict', 'Owner stop'].includes(finding.state) ? 'critical'
+      : finding.state === 'Review needed' ? 'positive' : 'warning';
+  }
+  const nextFinding = findings.find((finding) => finding.severity === 'critical')
+    ?? ['need', 'validation', 'bias', 'overlap', 'risk', 'access']
+      .map((id) => findings.find((finding) => finding.id === id && finding.severity === 'warning'))
+      .find(Boolean);
   return { kind: 'review', issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated, recommendation, reason,
-    findings, coverage: evidence.coverage,
+    findings, nextFindingId: nextFinding?.id, coverage: evidence.coverage,
     limits: 'The checklist uses saved fields and a bounded Jira and Confluence search. The optional agent adds suggestions for the owner. Jira workflow and the checklist verdict remain advisory.' };
 }
 

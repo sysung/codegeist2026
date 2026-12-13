@@ -49,7 +49,7 @@ You need Node.js 22, npm, an Atlassian developer account and a Jira Cloud develo
 
 ### Compare with Teamwork Graph
 
-1. Open the panel and read the six bullets. Each shows what the Story states, what is open, and an action the product owner can take.
+1. Open the panel and read **Start here** for the first suggested action. **Critical warnings** show a verified constraint or an owner-recorded stop. **Warnings** show questions or evidence worth checking. Green **Checks met** confirm that the Story supplies the inputs for that check. Each open finding shows its reason and a next step.
 2. Choose **Review with Teamwork Graph and AI** for a second pass. TicketAdvisor checks up to 12 recent Graph work items from the enrolled Jira project, removes candidates already found by the Jira review, and rereads any remaining Jira issues as the current viewer.
 3. Compare the two candidate counts. The agent suggests a next action per check and may flag additional work with a reason. Open cited work under **Sources** to verify shared outcomes or dependencies before deciding whether to reuse it. Zero additional candidates describes this bounded search.
 

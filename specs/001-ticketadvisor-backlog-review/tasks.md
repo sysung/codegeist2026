@@ -10,10 +10,13 @@
 | T006 | All | FR-08 | Publish a contributor install guide, a product-owner walkthrough and the trial roadmap. |
 | T007 | All | FR-01–08 | Run the inherited suite, build, new-rule scenarios and manifest checks. Compare the implementation to the specification. |
 | T008 | All | FR-01, FR-05, FR-08 | Verify a new Story and the rendered panel on a development site. Repeat with a viewer who cannot read a linked page. |
+| T011 | US1, US2 | FR-09, FR-10 | Specify and compare severity and owner-action designs using the live RULETRACE-6 review. |
+| T012 | US1, US2 | FR-09, FR-10 | Classify evidence, prioritize a next action, and render grouped findings with sources last. |
+| T013 | US1, US2 | FR-06, FR-09, FR-10 | Verify the tiers and advisory behavior with direct review scenarios and a Jira readback. |
 
 ## Preimplementation consistency analysis
 
-All eight requirements have implementation and verification tasks. The trigger has no interactive viewer, so T002 assesses only the saved story and T004 runs after a viewer opens the panel. “Anyone can see the link” belongs to the Campus Commons fixture and does not change source or Jira permissions. A successful build cannot complete T008.
+All ten requirements have implementation and verification tasks. The trigger has no interactive viewer, so T002 assesses only the saved story and T004 runs after a viewer opens the panel. T011–T013 cover the readability pass without changing permissions or Jira writes. “Anyone can see the link” belongs to the Campus Commons fixture and does not change source or Jira permissions. A successful build cannot complete T008.
 
 ## Convergence and status
 

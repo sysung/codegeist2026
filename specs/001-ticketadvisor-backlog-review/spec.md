@@ -20,6 +20,8 @@ A product owner opens a newly saved Jira backlog Story and sees a checklist, a p
 - FR-06. Keep app-owned background results isolated from viewer-only evidence. Never change issue priority, assign work, approve, block or transition on a verdict.
 - FR-07. Support existing stories and reruns from the saved issue. Indicate when a background result is unavailable for the saved revision.
 - FR-08. Provide project setup, Jira installation, a working example and a walkthrough for a product owner. Make unverified deployment conditions explicit.
+- FR-09. Show the owner’s most useful next action before the checklist. Group short findings by critical warning, warning, or a positive check. Use written labels alongside color, keep the reason and action with each finding, and put source links last.
+- FR-10. Use critical warnings for an owner-recorded stop or a verified applicable conflict. Use warnings for unresolved inputs, potentially relevant work or incomplete evidence. Green indicates sufficient stated information for that check. Severity comes from the review rules. The agent may tailor next steps, while the owner keeps the decision and normal Jira actions.
 
 ## Clarifications
 
@@ -31,5 +33,6 @@ A product owner opens a newly saved Jira backlog Story and sees a checklist, a p
 2. Inspect a complete story, a missing input and an explicit concern. Explain the different verdicts from the checklist and cited sources.
 3. An unauthorized source discloses no identity or excerpt. Ordinary Jira actions stay available with any verdict or during an outage.
 4. A different user can follow the installation and Jira walkthrough and identify a current result versus an on-demand fallback. Record a hosted sandbox observation before claiming installation success.
+5. On RULETRACE-6, find the recommended owner action before the checklist, distinguish warnings from positive findings, and locate sources at the bottom. A fixture with a verified applicable conflict must show a critical warning. Candidate-only and incomplete-evidence fixtures must never show red.
 
 Retain this spec through the pilot. Revise it with code when eligibility, evidence scope or verdict meaning changes. Keep historical trial results separate. [Product-owner roadmap](../../docs/DECISION.md)
