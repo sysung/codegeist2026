@@ -161,13 +161,16 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         risk.action = 'Check the cited decision and revise the proposed date.';
         risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
         risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
+      } else {
+        observe(page.id, 'context', `The proposed date meets the decision’s earliest date of ${record['not before']}.`, pageSources);
       }
     } else if ((record['not before'] || record['superseded by']) &&
         !['audience', 'scope'].some((key) => fields[key] && record[key] && fields[key].toLowerCase() !== record[key].toLowerCase())) {
       unverifiedObligation = true;
       observe(page.id, 'warning', 'Check whether this decision still applies to the proposed work.', pageSources);
-    } else if (record.decision) {
-      observe(page.id, 'context', `Earlier decision · ${record.decision}`, [page.citation]);
+    } else {
+      const text = record.decision ? `Earlier decision · ${record.decision}` : 'Linked project documentation';
+      observe(page.id, 'context', text, [page.citation]);
     }
   }
   if (unverifiedObligation) overlap.detail += ' Verify the possible obligation or replacement decision.';
@@ -191,7 +194,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     risk.action = 'Ask the owner what would justify reopening the Story.';
   }
   for (const item of findings) {
-    if (!item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation)) ||
+    if (item.id === 'pilot') {
+      const input = hasMeasure ? fields.validation : fields['success threshold'];
+      observe(item.id, item.severity, `${item.label} · ${input}`);
+      continue;
+    }
+    if (item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation)) ||
         (item.id === 'risk' && verifiedConflict)) continue;
     const stated = { need: fields.outcome, validation: fields['acceptance criteria'], access: fields.visibility,
       bias: fields.evidence, risk: fields.risks, overlap: fields['existing work'] };

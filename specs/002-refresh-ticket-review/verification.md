@@ -17,3 +17,11 @@ The screenshots show the same completed comparison. The checkmark records that t
 ![Evidence from the same refresh](evidence.jpg)
 
 The trial exercised one viewer on one sandbox Story. A screen-reader session and a live permission change during a refresh were outside this trial.
+
+## First open on development 3.11.0
+
+Opened RULETRACE-8 in a fresh Jira tab and selected Evidence without pressing Refresh. All five observations were visible immediately. The AI comparison linked RULETRACE-8 and RULETRACE-7 for their shared outcome of revisiting a saved event before deciding whether to attend. Each of the other four rows linked to RULETRACE-8. The panel ended after the visibility observation.
+
+![All five observations on first open](first-open-evidence.jpg)
+
+The installed-site run had Jira sources only. A local review with an ordinary linked Confluence page also produced a citation to that page.

@@ -23,12 +23,11 @@ function withViewer(operation) {
   };
 }
 
-const getReview = withViewer(async (context, payload) => {
+const getReview = withViewer(async (context) => {
   const settings = await kvs.get(settingsKey);
   return reviewForViewer({ issueId: context.extension?.issue?.id,
     sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
-    enhance: payload?.graphReview === true
-      ? (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) : undefined });
+    enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) });
 });
 const getEnrollment = withViewer(async () => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };

@@ -6,7 +6,7 @@ Campus Commons is a mock college app with a feed, study groups and event RSVPs. 
 | --- | --- |
 | [LinkedIn profile URL](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-6) | Distinguish a working link from a benefit to classmates. |
 | [Bookmark an event](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-7) | Inspect acceptance criteria and the saved review. |
-| [Revisit gatherings](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8) | Choose Refresh, then open Evidence to compare the linked Stories. |
+| [Revisit gatherings](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8) | Open Evidence on the first review and compare the linked Stories. |
 
 ## Rehearse with the LinkedIn Story
 

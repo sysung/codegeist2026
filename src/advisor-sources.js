@@ -157,7 +157,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       const readableOrigins = new Set([issue.id, ...issues.map((candidate) => candidate.id)]);
       const pages = pageResults.filter((page) =>
         page && [...pageOrigins.get(page.id)].some((id) => readableOrigins.has(id)));
-      if (!pages.length) { complete = false; coverage.push('No current readable linked Confluence evidence was verified. Earlier decisions remain unverified.'); }
+      if (!pages.length) coverage.push('No current readable linked Confluence page was found.');
       coverage.push('Only accessible, unchanged sources are shown. Some sources may be omitted or unavailable; no hidden titles, URLs, or excerpts are returned. Evidence beyond the quoted passage requires opening the source.');
       return { issues, pages, complete, coverage };
     },

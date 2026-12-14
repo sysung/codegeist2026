@@ -28,18 +28,7 @@ function FindingGroup({ label, appearance, empty, findings, marks, toggle }) {
   </Stack>;
 }
 
-function comparisonStatus(graph) {
-  if (!graph) return 'Refresh to include Graph and AI.';
-  if (graph.status === 'unavailable') return 'Teamwork Graph unavailable. Standard findings are shown.';
-  if (!graph.actions) return 'AI comparison unavailable. Standard findings are shown.';
-  if (graph.status === 'partial') return 'Teamwork Graph checked only part of the project.';
-  if (!graph.matches.length) return 'Graph and AI found no additional matches.';
-  return `Graph and AI flagged ${graph.matches.length} possible ${graph.matches.length === 1 ? 'overlap' : 'overlaps'}.`;
-}
-
 function Evidence({ review }) {
-  const [expanded, setExpanded] = useState(false);
-  const [details, setDetails] = useState(false);
   const { graph } = review;
   const story = review.findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const matches = (graph?.matches ?? []).map((match) => ({
@@ -48,28 +37,12 @@ function Evidence({ review }) {
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
   const rows = [...matches, ...review.observations].sort((a, b) => rank[a.severity] - rank[b.severity]);
   const unique = [...new Map(rows.map((row) => [JSON.stringify([row.text, row.citations.map((c) => c.url)]), row])).values()];
-  const visible = expanded ? unique : unique.slice(0, 3);
-  return <Stack space="space.100">
-    {visible.length ? <List type="unordered">{visible.map((row) => <ListItem key={row.id}>
-      <Text>{row.text.length > 165 ? `${row.text.slice(0, 162).replace(/\s+\S*$/, '')}…` : row.text}
-        {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
-      </Text>
-    </ListItem>)}</List> : <Text>No supporting observations for this review.</Text>}
-    {unique.length > 3 && <Inline><Button appearance="subtle" spacing="compact" onClick={() => setExpanded(!expanded)}>
-      {expanded ? 'Show less evidence' : 'Show more evidence'}
-    </Button></Inline>}
-    <Text size="small">{comparisonStatus(graph)}</Text>
-    {!review.coverageComplete && <Text size="small">Standard search incomplete. Some prior work or decisions could not be verified.</Text>}
-    <Inline><Button appearance="subtle" spacing="compact" onClick={() => setDetails(!details)}>
-      {details ? 'Hide search details' : 'Search details'}
-    </Button></Inline>
-    {details && <Stack space="space.050">
-      <Text>{review.automatic}</Text>
-      <Text>Saved revision {review.revision}</Text>
-      {graph && <Text>Standard candidates · {graph.baselineCount}. Additional readable Graph candidates · {graph.candidateCount}.</Text>}
-      {review.coverage.map((line) => <Text key={line}>{line}</Text>)}
-    </Stack>}
-  </Stack>;
+  if (!unique.length) return <Text>No supporting sources were found for this Story.</Text>;
+  return <List type="unordered">{unique.map((row) => <ListItem key={row.id}>
+    <Text>{row.text}
+      {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
+    </Text>
+  </ListItem>)}</List>;
 }
 
 function Panel() {
@@ -80,7 +53,7 @@ function Panel() {
   const busy = useRef(true);
   useEffect(() => {
     let active = true;
-    invoke('getReview', { graphReview: run > 0 }).catch(() => ({ kind: 'unavailable' })).then((value) => {
+    invoke('getReview').catch(() => ({ kind: 'unavailable' })).then((value) => {
       if (!active) return;
       busy.current = false;
       setMarks({});
@@ -108,8 +81,17 @@ function Panel() {
     })),
   ];
   const toggle = (id) => setMarks((previous) => ({ ...previous, [id]: !previous[id] }));
-  const status = !review ? (run ? 'Refreshing review and evidence…' : 'Checking saved Story…')
-    : !valid ? 'Review unavailable' : run ? 'Review and evidence refreshed' : 'Saved Story review';
+  const status = !review ? (run ? 'Refreshing review and evidence…' : 'Checking the Story and related work…')
+    : !valid ? 'Review unavailable' : run ? 'Review and evidence refreshed' : 'Review ready';
+  const graph = review?.graph;
+  let comparisonNotice;
+  if (valid && (!graph || graph.status === 'unavailable' || !graph.actions)) {
+    comparisonNotice = 'Related work could not be compared. Refresh to try again.';
+  } else if (graph?.status === 'partial') {
+    comparisonNotice = 'Only some related Stories could be checked.';
+  } else if (valid && !review.coverageComplete) {
+    comparisonNotice = 'Some Jira or Confluence sources could not be checked. Review the available sources in Evidence.';
+  }
   return <Stack space="space.050">
     <Inline spread="space-between" alignBlock="center">
       <Box role="status"><Text size="small">{status}</Text></Box>
@@ -117,6 +99,7 @@ function Panel() {
         <Icon glyph="refresh" label={refreshLabel} size="small" />
       </Button></Tooltip>
     </Inline>
+    {comparisonNotice && <Text size="small">{comparisonNotice}</Text>}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
     {valid && <Tabs id="ticketadvisor-review" selected={tab} onChange={setTab}>
       <TabList><Tab>Review</Tab><Tab>Evidence</Tab></TabList>

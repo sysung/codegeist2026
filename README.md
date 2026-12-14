@@ -16,7 +16,7 @@ TicketAdvisor checks new Jira backlog Stories for missing essentials, related wo
   - **Impact** · The pilot lacks a rule for deciding whether to continue.
   - **Action** · Pick a target, such as three of five users finding the right classmate.
 
-Refresh includes Teamwork Graph and AI. It can flag differently worded Stories with a shared goal. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
+The first review and every refresh include Teamwork Graph and AI. It can flag differently worded Stories with a shared goal. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
 
 ## Install TicketAdvisor into Jira
 

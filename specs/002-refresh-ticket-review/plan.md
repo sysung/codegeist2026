@@ -2,7 +2,7 @@
 
 ## Summary
 
-Use one viewer request to populate both tabs. Opening TicketAdvisor requests the standard checklist. Explicit Refresh adds the Teamwork Graph search and AI comparison.
+Use one viewer request to populate both tabs. Opening TicketAdvisor and choosing Refresh both request the checklist, Teamwork Graph search and AI comparison.
 
 ## Technical context
 
