@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ForgeReconciler, { Box, Button, Checkbox, Heading, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss } from '@forge/react';
+import ForgeReconciler, { Box, Button, Checkbox, Heading, Icon, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Tooltip, xcss } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const messages = {
@@ -81,8 +81,16 @@ function Panel() {
   ];
   const toggle = (id) => setMarks((previous) => ({ ...previous, [id]: !previous[id] }));
   return <Stack space="space.050">
-    {review ? <Inline alignInline="end">
-      <Button spacing="compact" onClick={refresh}>Refresh</Button>
+    {review ? <Inline alignInline="end" alignBlock="center" space="space.100">
+      {valid && <Inline alignBlock="center" space="space.050">
+        <Icon glyph="information" label="" size="small" />
+        <Text size="small"><Link href="https://www.atlassian.com/trust/atlassian-intelligence" openNewTab>Uses AI. Verify results.</Link></Text>
+      </Inline>}
+      <Tooltip content="Refresh review and evidence">
+        <Button spacing="compact" onClick={refresh}>
+          <Icon glyph="refresh" label="Refresh review and evidence" size="small" />
+        </Button>
+      </Tooltip>
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
     {valid && <Tabs id="ticketadvisor-review" selected={tab} onChange={setTab}>
