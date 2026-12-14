@@ -108,7 +108,6 @@ function Panel() {
           empty="No intake warnings in the evidence reviewed." findings={warnings} marks={marks} toggle={toggle} />
         <FindingGroup label="Checks met" appearance="success" empty="No intake checks confirmed yet."
           findings={findings.filter((f) => f.severity === 'positive')} marks={marks} toggle={toggle} />
-        <Text size="small">Tick to mark as read. Marks reset each run.</Text>
       </Stack></TabPanel>
       <TabPanel><Evidence review={review} /></TabPanel>
     </Tabs>}
