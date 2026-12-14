@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ForgeReconciler, { Box, Button, Checkbox, Heading, Icon, Inline, Link, List, ListItem, Lozenge, SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text, Tooltip, xcss } from '@forge/react';
+import ForgeReconciler, { Box, Button, Checkbox, Heading, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, xcss } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const messages = {
@@ -9,7 +9,6 @@ const messages = {
   unavailable: 'Review unavailable. Check your access and try Refresh again.',
 };
 const inset = xcss({ paddingInlineStart: 'space.300' });
-const refreshLabel = 'Refresh review and evidence';
 
 function FindingGroup({ label, appearance, empty, findings, marks, toggle }) {
   return <Stack space="space.100">
@@ -81,25 +80,10 @@ function Panel() {
     })),
   ];
   const toggle = (id) => setMarks((previous) => ({ ...previous, [id]: !previous[id] }));
-  const status = !review ? (run ? 'Refreshing review and evidence…' : 'Checking the Story and related work…')
-    : !valid ? 'Review unavailable' : run ? 'Review and evidence refreshed' : 'Review ready';
-  const graph = review?.graph;
-  let comparisonNotice;
-  if (valid && (!graph || graph.status === 'unavailable' || !graph.actions)) {
-    comparisonNotice = 'Related work could not be compared. Refresh to try again.';
-  } else if (graph?.status === 'partial') {
-    comparisonNotice = 'Only some related Stories could be checked.';
-  } else if (valid && !review.coverageComplete) {
-    comparisonNotice = 'Some Jira or Confluence sources could not be checked. Review the available sources in Evidence.';
-  }
   return <Stack space="space.050">
-    <Inline spread="space-between" alignBlock="center">
-      <Box role="status"><Text size="small">{status}</Text></Box>
-      <Tooltip content={refreshLabel}><Button spacing="compact" isDisabled={!review} onClick={refresh}>
-        <Icon glyph="refresh" label={refreshLabel} size="small" />
-      </Button></Tooltip>
-    </Inline>
-    {comparisonNotice && <Text size="small">{comparisonNotice}</Text>}
+    {review ? <Inline alignInline="end">
+      <Button spacing="compact" onClick={refresh}>Refresh</Button>
+    </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
     {valid && <Tabs id="ticketadvisor-review" selected={tab} onChange={setTab}>
       <TabList><Tab>Review</Tab><Tab>Evidence</Tab></TabList>
