@@ -11,7 +11,7 @@ Campus Commons is a mock college app with a feed, study groups and event RSVPs. 
 ## Rehearse with the LinkedIn Story
 
 1. Read the Story. Record your next action before opening the panel.
-2. Open **View app actions → TicketAdvisor**. Read the first action.
+2. Open **View app actions → TicketAdvisor**. Read **Warnings** and **Checks met**.
 3. Review each finding. Compare any cited work by user, outcome and scope.
 4. Record your final action, what changed your mind, and the extra review time.
 

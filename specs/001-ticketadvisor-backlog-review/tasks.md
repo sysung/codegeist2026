@@ -32,3 +32,5 @@ The original twelve requirements map to the delivery table. FR-13 is tracked bel
 - [x] T015 Give every finding an impact and action, including the primary and green findings (FR-09, FR-13, partial).
 - [x] T016 Add optional per-run review marks and verify reset and source placement (FR-06, FR-13, missing).
 - [x] T017 Shorten the first-run and installation guides while preserving the working commands (FR-08, partial).
+
+- [x] T018 Calibrate warnings for backlog intake, add the Evidence tab and rerun RULETRACE-6 with Graph (FR-09, FR-10, FR-12, FR-13). [Installed result](verification.md#intake-calibration-on-development-390)

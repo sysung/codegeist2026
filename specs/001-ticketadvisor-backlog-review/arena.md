@@ -43,3 +43,14 @@ The PoC still raises Clarify for a broad Jira candidate even when a manual or mo
 | Six rejected suggestions could still produce a success message. | B | **Act on.** Determine attribution from the actions actually displayed. |
 
 The reviewers agreed on the green wording. Their other findings concerned different paths. No finding was deferred or dismissed. [Verification](verification.md)
+
+## Backlog intake calibration
+
+Both candidates found five warnings disproportionate for an optional profile link with acceptance criteria and a stated audience. Both kept the six topics available for inspection. Neither found grounds to infer user demand or novelty.
+
+| Candidate | Strength retained | Tradeoff |
+| --- | --- | --- |
+| A · Threshold for an intake warning | Chosen base. Warn when a specific gap or source could change the next decision. Show access and search limits in Evidence. | Owners may still need research before committing capacity. |
+| B · Separate behavior from benefit | Count saved acceptance criteria independently of pilot design. An unreadable field is unverified. | Pilot measures and thresholds become actionable once a Story supplies either one. |
+
+The judge selected A (25/25 vs 22/25). On the four framing criteria the integrating reviewer scored A 19/20 and B 18/20. The judge scored feasibility and consistency separately. Both rejected requiring every template field at intake. Review ticks acknowledge reading. A verified conflict and an explicit owner stop retain critical priority.

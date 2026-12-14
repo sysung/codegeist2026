@@ -40,3 +40,11 @@ The last pair was seeded with different wording. It demonstrates retrieval on th
 - The Graph pass compared two extra readable issues and flagged **RULETRACE-7**. Its comparison action appeared above both links in **Sources**.
 - Inspected the rendered checklist at desktop width and a 1,000-pixel viewport. Visible baseline bullets fit on one line. Narrower panels can wrap.
 - Direct rule execution covered a missing threshold, a complete Story, an owner stop and an explicit absence of contrary evidence. The ten inherited tests and build passed.
+
+## Intake calibration on development 3.9.0
+
+RULETRACE-6 remained in Backlog on its saved revision. A fresh viewer rerun showed **Warnings** with zero findings, plus **User and benefit stated**, **Acceptance criteria stated**, and **Visibility rule stated** under **Checks met**. The keyboard checkbox toggled and reset on the Graph run.
+
+The **Evidence** tab reported zero Jira candidates and two additional readable Graph candidates. The first agent comparison was unavailable. A retry completed and flagged zero additional matches. No current readable linked Confluence decision was verified. The result supports refinement within this search scope. User demand and the benefit to classmates still need owner judgment.
+
+The build and ten inherited tests passed. Direct rule checks exercised the optional pilot threshold, unavailable acceptance field, candidate overlap, accepted date conflict and owner stop.

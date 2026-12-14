@@ -1,31 +1,47 @@
-// The first unanswered input determines the smallest useful edit to the Story.
-const missingInput = {
+const missingNeed = {
   'User need': ['User problem unclear', 'The team could solve the wrong problem.', 'Describe the task one user struggles to finish.'],
-  Outcome: ['User benefit unclear', 'A working feature could still leave users stuck.', 'Name what users should be able to do afterward.'],
-  Audience: ['Audience missing', 'Different users may need different solutions.', 'Name the group that experiences the problem.'],
-  'Existing work': ['Prior work unchecked', 'Another team may already cover this need.', 'Compare one related Story by audience and outcome.'],
-  'Prior decisions': ['Decision history missing', 'Past constraints could change the scope.', 'Link the decision or record where you looked.'],
-  Alternatives: ['Alternatives missing', 'A smaller change may deliver the same benefit.', 'Compare this idea with the current workaround.'],
-  Risks: ['Risks missing', 'A dependency could change the cost of delivery.', 'Record one risk and who can check it.'],
-  'Acceptance criteria': ['Acceptance criteria missing', 'The team lacks a clear way to verify delivery.', 'Write one observable result for the proposed behavior.'],
-  Validation: ['Pilot measure missing', 'A working feature alone cannot show user benefit.', 'Choose how to observe the stated user outcome.'],
-  'Success threshold': ['Pilot threshold missing', 'The pilot lacks a rule for deciding whether to continue.', 'Set the minimum user outcome that warrants continuing.'],
-  Evidence: ['Supporting evidence missing', 'Demand still rests on an assumption.', 'Record one recent example from an affected user.'],
-  Counterevidence: ['Contrary evidence missing', 'The proposal may overlook users it would not help.', 'Record one case where the current workflow is enough.'],
-  Visibility: ['Access rules unclear', 'The team may expose the feature to the wrong people.', 'Name who can see it and who can change it.'],
-  Uncertainty: ['Open questions unclear', 'An assumption may go unchecked before scheduling.', 'Name one unknown and who can resolve it.'],
+  Outcome: ['User benefit unclear', 'The requested change has no stated benefit.', 'Name what users should be able to do afterward.'],
+  Audience: ['Audience unclear', 'Different users may need different solutions.', 'Name the group that experiences the problem.'],
 };
 
-const inputsPresent = {
-  need: ['User and benefit stated', 'The Story gives the team an outcome to check.', 'Confirm the need with someone in that audience.'],
-  overlap: ['Prior work documented', 'The Story records what the owner knows about earlier work.', 'Check whether earlier decisions still apply.'],
-  risk: ['Tradeoff review recorded', 'The owner has a starting point for comparing options.', 'Check the risk assessment against the current workaround.'],
-  validation: ['Pilot criteria stated', 'The team has a measure and a threshold for the pilot.', 'Confirm the measure captures the intended benefit.'],
-  bias: ['Evidence review recorded', 'The evidence behind the proposal is open to review.', 'Look for a case that challenges the strongest claim.'],
-  access: ['Access and uncertainty stated', 'The team can review who is affected.', 'Confirm the visibility rule with the affected users.'],
-};
+function finding(severity, label, impact, action) {
+  return { severity, label, impact, action };
+}
 
-export function findingCopy(finding) {
-  const [label, impact, action] = missingInput[finding.missing[0]] ?? inputsPresent[finding.id];
-  return { label, impact, action };
+function shortStatement(value, fallback) {
+  if (!value || value.length > 74 || /https?:\/\//i.test(value)) return fallback;
+  return value[0].toUpperCase() + value.slice(1).replace(/[.!?]?$/, '.');
+}
+
+export function intakeFinding(id, missing, fields) {
+  const met = (...copy) => finding('positive', ...copy);
+  const warn = (...copy) => finding('warning', ...copy);
+  switch (id) {
+    case 'need':
+      if (missing.length) return warn(...missingNeed[missing[0]]);
+      return met('User and benefit stated', shortStatement(fields.outcome, 'The Story names an outcome for its users.'), 'Confirm the intended benefit with an affected user.');
+    case 'validation':
+      if (missing.includes('Acceptance criteria')) {
+        return warn('Acceptance criteria missing', 'The team lacks a clear way to verify delivery.', 'Write one observable result for the proposed behavior.');
+      }
+      return met('Acceptance criteria stated', 'The Story describes what the delivered change should do.', 'Use the saved criteria to check the feature.');
+    case 'access':
+      if (!missing.includes('Visibility')) {
+        return met('Visibility rule stated', shortStatement(fields.visibility, 'The Story names who can see the feature.'), 'Check the feature with an allowed and a restricted viewer.');
+      }
+      if ('visibility' in fields) {
+        return warn('Visibility rule unresolved', 'The Story leaves an access decision open.', 'Name who can see it and who can change it.');
+      }
+      break;
+    case 'risk':
+      if (!missing.length) return met('Tradeoff review recorded', 'The owner has a starting point for comparing options.', 'Check the risk assessment against the current workaround.');
+      break;
+    case 'bias':
+      if (!missing.includes('Evidence')) return met('Supporting evidence recorded', 'The owner can inspect the basis for the proposal.', 'Check whether the example represents the target users.');
+      break;
+    case 'overlap':
+      if (!missing.length) return met('Prior work documented', 'The Story records what the owner knows about earlier work.', 'Check whether earlier decisions still apply.');
+      break;
+  }
+  return { severity: 'context' };
 }

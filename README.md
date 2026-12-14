@@ -1,13 +1,13 @@
 # TicketAdvisor
 
-TicketAdvisor reviews new Jira backlog Stories and suggests **Go**, **Clarify**, or **No-go**. The product owner decides what happens next.
+TicketAdvisor checks new Jira backlog Stories for missing essentials, related work, and decision conflicts. The product owner decides what happens next.
 
 ## Run your first Jira review
 
 1. Create a **Story** in the enrolled **Backlog**. Say who needs it and what it helps them do.
 2. In **Acceptance Criteria**, write one result you can check. Save the Story.
-3. Open **View app actions → TicketAdvisor**. Read **Start here**.
-4. Tick each finding as you read it. See **Sources** for the links.
+3. Open **View app actions → TicketAdvisor**. Open **Review** for warnings and checks met.
+4. Tick findings as you read them. See **Evidence** for search coverage and **Sources** for links.
 5. Edit the Story and choose **Rerun saved Story review** to see what changed.
 
 **Example warning**

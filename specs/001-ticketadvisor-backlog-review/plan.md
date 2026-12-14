@@ -8,7 +8,7 @@ flowchart TD
   Event -->|App reads Story| KVS[Private issue-only review]
   Open[Owner opens panel] --> Viewer[Read Story as viewer]
   Viewer --> Evidence[Jira candidates and linked Confluence pages]
-  Evidence --> Rules[Six checks and advisory verdict]
+  Evidence --> Rules[Intake findings and evidence]
   KVS -->|Revision marker| Panel[Jira panel]
   Rules --> Panel
   Panel -->|Optional click| Graph[Teamwork Graph and hosted model]
@@ -34,7 +34,7 @@ Keep the constitution, specification, plan, task coverage and verification with 
 
 ## Advisory readability pass
 
-Use the checklist states to derive severity, keep item ordering stable within each severity, and show one prioritized action beside the verdict. Render the groups in Jira UI Kit with visible text alongside color. Keep the primary action, validation plan guidance, and critical warnings rule-based. The agent can tailor secondary warnings. Keep the automatic review, source checks and advisory verdict independent of generated suggestions. Read back RULETRACE-6 and check an applicable conflict through the existing review entry point.
+Classify intake findings in the reviewer. Render **Warnings** and **Checks met** on Review. Evidence holds saved inputs, revision, coverage and the optional Graph comparison. Keep the creation marker tied to the saved revision. Graph can suggest a need-clarification action and surface a readable comparison candidate. Read back RULETRACE-6 and check an applicable conflict through the existing review entry point.
 
 ## Constitution check
 

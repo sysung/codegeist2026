@@ -1,4 +1,4 @@
-import { findingCopy } from './finding-copy.js';
+import { intakeFinding } from './finding-copy.js';
 import { isId } from './relay.js';
 
 export const checklist = [
@@ -72,7 +72,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   const customAcceptance = documentText(issue.fields.acceptanceCriteria).trim();
   if (customAcceptance) fields['acceptance criteria'] = customAcceptance;
-  const audience = /\b(anyone who can [^.!?\n]+? can [^.!?\n]+)/i.exec(fields['acceptance criteria'] ?? '');
+  const audience = /\b(anyone who can [^.!?\n]+? can [^.!?\n]+)/i.exec([fields['acceptance criteria'], description].filter(Boolean).join('\n'));
   if (audience) fields.visibility ||= audience[1];
   const origin = issueCitation(issue);
   const findings = checklist.map(([id, title, required]) => {
@@ -88,20 +88,26 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         const snippet = value.length > 130 ? `${value.slice(0, 127).replace(/\s+\S*$/, '')}…` : value;
         return `${field}: ${snippet}`;
       });
-    return { id, title, missing, ...findingCopy({ id, missing }), state: missing.length ? 'Incomplete' : 'Review needed',
+    return { id, title, missing, ...intakeFinding(id, missing, fields),
       detail: [...stated, ...(missing.length ? [`Open: ${missing.join(', ').toLowerCase()}`] : [])].join(' · ').replace(/[.?!]?$/, '.'),
       citations: origin ? [{ ...origin, passage: required.map((field) => fields[field.toLowerCase()] ? `${field}: ${fields[field.toLowerCase()]}` : '').filter(Boolean).join('\n').slice(0, 600) || 'No structured answer found in the saved story.' }] : [] };
   });
+  const validation = findings.find((item) => item.id === 'validation');
+  const hasMeasure = !validation.missing.includes('Validation');
+  const hasThreshold = !validation.missing.includes('Success threshold');
+  if (hasMeasure !== hasThreshold) {
+    findings.push({ id: 'pilot', title: 'Pilot plan', missing: validation.missing.filter((key) => key !== 'Acceptance criteria'),
+      severity: 'warning', label: hasMeasure ? 'Pilot threshold missing' : 'Pilot measure missing',
+      impact: hasMeasure ? 'The pilot lacks a rule for deciding whether to continue.' : 'The target has no measure to compare it with.',
+      action: hasMeasure ? 'Choose the result that warrants continuing the pilot.' : 'Name the user outcome the pilot will measure.',
+      detail: hasMeasure ? 'The Story names a measure without a success threshold.' : 'The Story sets a target without a measure.',
+      citations: validation.citations });
+  }
   if (issue.fields.acceptanceUnavailable && !fields['acceptance criteria']) {
-    const validation = findings.find((item) => item.id === 'validation');
-    validation.state = 'Unverified';
-    validation.label = 'Acceptance field unavailable';
-    validation.impact = 'The saved acceptance criteria could not be verified.';
-    validation.action = 'Check the field or add criteria under Acceptance criteria.';
-    validation.detail += ' Jira could not read the Acceptance Criteria field.';
+    validation.severity = 'context';
+    validation.detail = 'Acceptance criteria could not be verified. Check the configured Jira field or add criteria to the description.';
   }
   const overlap = findings.find((item) => item.id === 'overlap');
-  if (evidence.issues.length && overlap.state === 'Review needed') overlap.state = 'Candidate';
   const closeMatches = [];
   for (const related of evidence.issues) {
     const candidate = namedFields(documentText(related.fields.description));
@@ -112,6 +118,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   if (evidence.issues.length) {
     const key = closeMatches[0] ?? evidence.issues[0].key;
+    overlap.severity = 'warning';
     overlap.label = 'Related work needs comparison';
     overlap.impact = closeMatches.length ? `${key} has the same audience, outcome and scope.` : `${key} may cover part of this request.`;
     overlap.action = `Compare ${key} before scheduling new work.`;
@@ -137,70 +144,40 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       if (fields['proposed date'] < record['not before']) {
         verifiedConflict = true;
         const risk = findings.find((item) => item.id === 'risk');
-        risk.state = 'Conflict';
+        risk.severity = 'critical';
         risk.label = 'Proposed date conflicts with a decision';
         risk.impact = `${fields['proposed date']} precedes the accepted date ${record['not before']}.`;
         risk.action = 'Check the cited decision and revise the proposed date.';
         risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
         risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
       }
-    } else if (record['not before'] || record['superseded by']) {
-      overlap.state = 'Unverified';
+    } else if ((record['not before'] || record['superseded by']) &&
+        !['audience', 'scope'].some((key) => fields[key] && record[key] && fields[key].toLowerCase() !== record[key].toLowerCase())) {
       unverifiedObligation = true;
     }
   }
   if (unverifiedObligation) overlap.detail += ' Verify the possible obligation or replacement decision.';
   else if (hasPriorDecision) overlap.detail += ' Review the prior decision under Sources.';
   if (!evidence.complete && !evidence.provisional) {
-    overlap.state = 'Unverified';
     overlap.detail += ' Search or source checks were incomplete.';
   }
   if (unverifiedObligation) {
+    overlap.severity = 'warning';
     overlap.label = 'Decision needs verification';
     overlap.impact = 'A prior commitment may limit the proposed work.';
     overlap.action = 'Confirm the current decision with its owner.';
-  } else if (!evidence.complete && !evidence.provisional && !evidence.issues.length) {
-    overlap.label = 'Prior work only partly checked';
-    overlap.impact = 'An earlier decision may still apply.';
-    overlap.action = 'Check prior decisions and link the relevant record.';
   }
   const explicitStop = fields['owner recommendation']?.toLowerCase() === 'no-go';
   if (explicitStop && !verifiedConflict) {
     const risk = findings.find((item) => item.id === 'risk');
-    risk.state = 'Owner stop';
+    risk.severity = 'critical';
     risk.detail += ' The owner recorded No-go on this Story.';
     risk.label = 'Owner recorded No-go';
     risk.impact = 'The owner has asked to defer this Story.';
     risk.action = 'Ask the owner what would justify reopening the Story.';
   }
-  const unanswered = findings.find((item) => item.state === 'Incomplete' || item.state === 'Unverified');
-  let recommendation = 'Go';
-  let reason = evidence.provisional
-    ? 'The story supplies the checklist inputs. Advance it to refinement and check related sources in the panel.'
-    : 'The Story supplies the inputs. Standard Jira search found no candidates. Consider a small trial.';
-  if (unanswered || evidence.issues.length) {
-    recommendation = 'Clarify';
-    reason = unanswered
-      ? 'Resolve the open checklist items before scheduling.'
-      : 'Compare the audience, outcome, and scope of related work before scheduling.';
-  }
-  if (explicitStop || verifiedConflict) {
-    recommendation = 'No-go';
-    reason = verifiedConflict
-      ? 'The proposed date precedes a current accepted constraint for this audience and scope. Verify the cited dates and revise the proposal or defer it.'
-      : 'The owner recorded No-go on the story. Confirm the reason still applies before scheduling.';
-  }
-  for (const finding of findings) {
-    finding.severity = ['Conflict', 'Owner stop'].includes(finding.state) ? 'critical'
-      : finding.state === 'Review needed' ? 'positive' : 'warning';
-  }
-  const nextFinding = findings.find((finding) => finding.severity === 'critical')
-    ?? ['need', 'validation', 'bias', 'overlap', 'risk', 'access']
-      .map((id) => findings.find((finding) => finding.id === id && finding.severity === 'warning'))
-      .find(Boolean);
-  return { kind: 'review', issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated, recommendation, reason,
-    findings, nextFindingId: nextFinding?.id, coverage: evidence.coverage,
-    limits: 'The checklist uses saved fields and a bounded Jira and Confluence search. The optional agent adds suggestions for the owner. Jira workflow and the checklist verdict remain advisory.' };
+  return { kind: 'review', issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated,
+    findings, coverage: evidence.coverage };
 }
 
 export async function prepareCreatedIssue({ issueId, sources, settings, store }) {
@@ -209,8 +186,8 @@ export async function prepareCreatedIssue({ issueId, sources, settings, store })
   if (!issue || issue.id !== issueId) throw new Error('Issue unavailable for automatic review');
   if (!inScope(issue, settings)) return { kind: 'out-of-scope' };
   const review = reviewIssue(issue, { issues: [], pages: [], complete: false, provisional: true, coverage: ['Automatic issue-only review. Linked-source verification is deferred to the current viewer.'] });
-  await store.set(issueId, { revision: review.revision, recommendation: review.recommendation, reason: review.reason,
-    findings: review.findings.map(({ id, state, detail }) => ({ id, state, detail })) });
+  await store.set(issueId, { revision: review.revision,
+    findings: review.findings.map(({ id, severity, label, detail }) => ({ id, severity, ...(label ? { label } : {}), detail })) });
   return { kind: 'prepared' };
 }
 
@@ -227,11 +204,7 @@ export async function reviewForViewer({ issueId, sources, settings, store, enhan
   const current = reviewIssue(fresh, evidence);
   current.automatic = 'Fresh viewer review. No automatic result confirmed for this revision.';
   if (automatic?.revision === fresh.fields.updated) {
-    const provisional = reviewIssue(fresh, { issues: [], pages: [], complete: false, provisional: true, coverage: [] });
     current.automatic = 'Prepared automatically when this story was saved.';
-    if (automatic.recommendation === provisional.recommendation) {
-      current.automatic += ` Issue-only verdict: ${provisional.recommendation}.`;
-    }
   }
   if (enhance) {
     current.graph = await enhance({ issue: fresh, evidence, review: current, sources, settings });

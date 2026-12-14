@@ -22,7 +22,7 @@ flowchart LR
 | What could change our minds? | Supporting and contrary examples | Seek one case the idea fails to help. |
 | Who has access? | Visibility rule and unresolved questions | Confirm who can see and change it. |
 
-A green check means the Story supplies the requested information. You still weigh demand, urgency, team capacity and evidence quality.
+At intake, warn about missing user intent or acceptance criteria, an explicit unresolved access question, a candidate to compare, or a decision that may apply. A stated pilot measure calls for a threshold. Missing alternatives, demand research, uncertainty notes and search coverage belong on **Evidence**. A green check names an input the Story supplies. You still weigh demand, urgency, team capacity and evidence quality.
 
 ## Example from the pilot
 

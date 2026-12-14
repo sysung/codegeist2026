@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, Checkbox, Heading, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, { Button, Checkbox, Heading, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const messages = {
@@ -9,36 +9,28 @@ const messages = {
   unavailable: 'The review is unavailable. Check your Jira and Confluence access and rerun.',
 };
 
-const findingGroups = [
-  { severity: 'critical', label: 'Critical warnings', appearance: 'danger' },
-  { severity: 'warning', label: 'Warnings', appearance: 'warning' },
-  { severity: 'positive', label: 'Checks met', appearance: 'success' },
-];
-
-function Findings({ findings, groups = findingGroups }) {
+function FindingGroup({ label, appearance, empty, findings }) {
   const [reviewed, setReviewed] = useState({});
-  return groups.map(({ severity, label, appearance }) => {
-    const group = findings.filter((finding) => finding.severity === severity);
-    if (!group.length) return null;
-    return <Stack key={severity} space="space.100">
-      <Heading as="h3"><Lozenge appearance={appearance}>{label}</Lozenge></Heading>
-      {group.map((finding) => <Stack key={finding.id} space="space.0">
-        <Checkbox label={finding.label} isChecked={Boolean(reviewed[finding.id])}
-          onChange={() => setReviewed((previous) => ({ ...previous, [finding.id]: !previous[finding.id] }))} />
-        <List type="unordered">
-          <ListItem><Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text></ListItem>
-          <ListItem><Text><Text as="span" weight="semibold">Action · </Text>{finding.action}</Text></ListItem>
-        </List>
-      </Stack>)}
-    </Stack>;
-  });
+  return <Stack space="space.100">
+    <Heading as="h3"><Lozenge appearance={appearance}>{label}</Lozenge></Heading>
+    {!findings.length && <Text>{empty}</Text>}
+    {findings.map((finding) => <Stack key={finding.id} space="space.0">
+      <Checkbox label={finding.severity === 'critical' ? `Critical · ${finding.label}` : finding.label}
+        isChecked={Boolean(reviewed[finding.id])}
+        onChange={() => setReviewed((previous) => ({ ...previous, [finding.id]: !previous[finding.id] }))} />
+      <List type="unordered">
+        <ListItem><Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text></ListItem>
+        <ListItem><Text><Text as="span" weight="semibold">{finding.suggested ? 'Agent action · ' : 'Action · '}</Text>{finding.action}</Text></ListItem>
+      </List>
+    </Stack>)}
+  </Stack>;
 }
 
 function Panel() {
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [request, setRequest] = useState({ graphReview: false });
-  const [showCoverage, setShowCoverage] = useState(false);
+  const [tab, setTab] = useState(0);
   useEffect(() => {
     let active = true;
     setRunning(true);
@@ -52,12 +44,18 @@ function Panel() {
 
   const graph = result?.graph;
   const findings = (result?.findings ?? []).map((finding, index) => {
-    const maySuggest = finding.severity === 'warning' && finding.id !== result.nextFindingId &&
-      finding.id !== 'validation' && finding.id !== 'overlap';
+    const maySuggest = finding.severity === 'warning' && finding.id === 'need';
     const suggestion = maySuggest && graph?.actions?.[index];
     return suggestion ? { ...finding, action: suggestion, suggested: true } : finding;
   });
-  const nextFinding = findings.find((finding) => finding.id === result?.nextFindingId);
+  const warnings = [
+    ...findings.filter((finding) => finding.severity === 'critical'),
+    ...findings.filter((finding) => finding.severity === 'warning'),
+    ...(graph?.matches ?? []).map((match) => ({
+      id: match.url, label: `Possible overlap with ${match.label}`, impact: match.reason,
+      action: `Compare the audience and outcome in ${match.label}.`,
+    })),
+  ];
   const citations = result?.kind === 'review' ? [...new Map(result.findings
     .flatMap((finding) => finding.citations)
     .concat(graph?.matches ?? [])
@@ -66,45 +64,40 @@ function Panel() {
   return <Stack space="space.150">
     {running && <Spinner label="Reviewing saved Story" />}
     {result && result.kind !== 'review' && <SectionMessage appearance="warning"><Text>{messages[result.kind] ?? messages.unavailable}</Text></SectionMessage>}
-    {result?.kind === 'review' && <>
-      <SectionMessage appearance={result.recommendation === 'Go' ? 'information' : 'warning'} title={`${result.recommendation} recommendation`}>
-        <Text>{result.reason}</Text>
-      </SectionMessage>
-      {nextFinding && <>
-        <Heading as="h3">Start here</Heading>
-        <Text>{nextFinding.action}</Text>
-      </>}
-      <Text size="small">Tick findings as you review them. Marks reset each run.</Text>
-      <Findings key={result.issueId + result.revision} findings={findings} />
-      <Text size="small">{result.automatic} You decide whether to proceed.</Text>
-      {graph && <>
-        <Heading as="h3">Teamwork Graph comparison</Heading>
-        {graph.status === 'unavailable' ? <Text>Teamwork Graph was unavailable for this review.</Text> :
-          <Text>Existing Jira candidates: {graph.baselineCount}. Additional readable Graph candidates: {graph.candidateCount}.
-            {graph.status === 'partial' ? ' Coverage was partial.' : ''}
-            {graph.status === 'complete' && graph.actions && !graph.matches.length ? ' The agent found no additional relevant work in this search.' : ''}</Text>}
-        <Text size="small">{findings.some((finding) => finding.suggested)
-          ? 'The agent suggested actions for secondary warnings.'
-          : 'The checklist shows its standard actions.'}</Text>
-        {graph.matches.length > 0 && <Findings groups={[{ severity: 'warning', label: 'Related work to check', appearance: 'warning' }]}
-          findings={graph.matches.map((match) => ({
-            id: match.url, severity: 'warning', label: `Possible overlap with ${match.label}`,
-            impact: match.reason, action: `Compare the audience and outcome in ${match.label}.`,
-          }))} />}
-      </>}
-    </>}
+    {result?.kind === 'review' && <Tabs id="ticketadvisor-review" selected={tab} onChange={setTab}>
+      <TabList><Tab>Review</Tab><Tab>Evidence</Tab></TabList>
+      <TabPanel>
+        <Stack space="space.150">
+          <FindingGroup label="Warnings" appearance={warnings.some((item) => item.severity === 'critical') ? 'danger' : 'warning'}
+            empty="No intake warnings in the evidence reviewed." findings={warnings} />
+          <FindingGroup label="Checks met" appearance="success" empty="No intake checks confirmed yet."
+            findings={findings.filter((finding) => finding.severity === 'positive')} />
+          <Text size="small">Tick to mark as read. Marks reset each run.</Text>
+        </Stack>
+      </TabPanel>
+      <TabPanel>
+        <Stack space="space.150">
+          <Text size="small">{result.automatic}</Text>
+          <Heading as="h3">Story details</Heading>
+          <List type="unordered">{findings.map((finding) =>
+            <ListItem key={finding.id}>{finding.title} · {finding.detail}</ListItem>)}</List>
+          <Heading as="h3">Search coverage</Heading>
+          <List type="unordered">{result.coverage.map((line) => <ListItem key={line}>{line}</ListItem>)}</List>
+          <Text size="small">Saved revision {result.revision}.</Text>
+          <Heading as="h3">Teamwork Graph</Heading>
+          {!graph ? <Text>Run the Graph review to compare additional work.</Text> : <>
+            <Text>{graph.status === 'unavailable' ? 'Graph unavailable.' :
+              `Jira candidates: ${graph.baselineCount}. Additional readable Graph candidates: ${graph.candidateCount}. Search ${graph.status}.`}</Text>
+            <Text>{!graph.actions ? 'Agent comparison unavailable.' :
+              graph.status === 'unavailable' ? 'No Graph candidates could be checked.' :
+              `Additional matches flagged by the agent: ${graph.matches.length}.`}</Text>
+          </>}
+        </Stack>
+      </TabPanel>
+    </Tabs>}
     <Button onClick={() => setRequest({ graphReview: false })} isDisabled={running}>Rerun saved Story review</Button>
     {result?.kind === 'review' && <>
-      <Button onClick={() => setRequest({ graphReview: true })} isDisabled={running}>Review with Teamwork Graph and AI</Button>
-      <Button appearance="subtle" onClick={() => setShowCoverage((visible) => !visible)}>
-        {showCoverage ? 'Hide evidence and coverage' : 'Show evidence and coverage'}
-      </Button>
-      {showCoverage && <List type="unordered">
-        {result.findings.map((finding) => <ListItem key={finding.id}>{finding.title} · {finding.detail}</ListItem>)}
-        {result.coverage.map((line) => <ListItem key={line}>{line}</ListItem>)}
-        <ListItem>{result.limits}</ListItem>
-        <ListItem>Saved revision {result.revision}.</ListItem>
-      </List>}
+      <Button onClick={() => { setTab(1); setRequest({ graphReview: true }); }} isDisabled={running}>Review with Teamwork Graph and AI</Button>
       {citations.length > 0 && <>
         <Heading as="h3">Sources</Heading>
         <List type="unordered">
