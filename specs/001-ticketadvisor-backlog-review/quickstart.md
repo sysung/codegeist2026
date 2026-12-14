@@ -43,7 +43,7 @@ Set the field ID when multiple fields have the same name. You can also use an **
 ## Check the first run
 
 - Create a new enrolled Story. Open **View app actions → TicketAdvisor**.
-- On **Evidence**, look for **Prepared automatically when this story was saved**. The event can take a moment.
+- Under **Evidence → Search details**, look for **Prepared automatically when this story was saved**. The event can take a moment.
 - A fresh viewer review alone means the creation result is unconfirmed for that revision.
 - If the marker stays absent, check the installation, enrollment and `npx forge logs -e development`.
 - If Forge rejects a token, run `npx forge login` and then `npx forge whoami`.

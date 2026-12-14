@@ -7,8 +7,8 @@ TicketAdvisor checks new Jira backlog Stories for missing essentials, related wo
 1. Create a **Story** in the enrolled **Backlog**. Say who needs it and what it helps them do.
 2. In **Acceptance Criteria**, write one result you can check. Save the Story.
 3. Open **View app actions → TicketAdvisor**. Open **Review** for warnings and checks met.
-4. Tick findings as you read them. See **Evidence** for search coverage and **Sources** for links.
-5. Edit the Story and choose **Rerun saved Story review** to see what changed.
+4. Tick findings as you read them. Open **Evidence** for the reasons and source links beside each observation.
+5. After saving an edit, choose **Refresh** at the top right. Both tabs update together.
 
 **Example warning**
 
@@ -16,7 +16,7 @@ TicketAdvisor checks new Jira backlog Stories for missing essentials, related wo
   - **Impact** · The pilot lacks a rule for deciding whether to continue.
   - **Action** · Pick a target, such as three of five users finding the right classmate.
 
-For a second look, choose **Review with Teamwork Graph and AI**. It can find a Story that uses different words for the same goal. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
+Refresh includes Teamwork Graph and AI. It can flag differently worded Stories with a shared goal. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
 
 ## Install TicketAdvisor into Jira
 

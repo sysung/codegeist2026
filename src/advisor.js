@@ -75,6 +75,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const audience = /\b(anyone who can [^.!?\n]+? can [^.!?\n]+)/i.exec([fields['acceptance criteria'], description].filter(Boolean).join('\n'));
   if (audience) fields.visibility ||= audience[1];
   const origin = issueCitation(issue);
+  const storySources = origin ? [origin] : [];
+  const observations = [];
+  function observe(id, severity, text, citations = storySources) {
+    observations.push({ id, severity, text, citations: citations.map(({ label, url }) => ({ label, url })) });
+  }
   const findings = checklist.map(([id, title, required]) => {
     const missing = required.filter((field) => {
       const answer = fields[field.toLowerCase()]?.trim();
@@ -122,7 +127,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.label = 'Related work needs comparison';
     overlap.impact = closeMatches.length ? `${key} has the same audience, outcome and scope.` : `${key} may cover part of this request.`;
     overlap.action = `Compare ${key} before scheduling new work.`;
-    overlap.detail += ` Compare ${key} under Sources.`;
+    overlap.detail += ` Compare ${key}.`;
+    for (const related of evidence.issues) {
+      const citation = issueCitation(related);
+      if (citation) observe(related.key, 'warning', `Compare this proposal with “${related.fields.summary ?? related.key}”.`, [...storySources, citation]);
+    }
   } else if (evidence.provisional && !overlap.missing.length) {
     overlap.label = 'Prior work described';
     overlap.impact = 'Related sources still need a viewer review.';
@@ -140,9 +149,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const unambiguous = ['status', 'owner', 'audience', 'scope', 'not before'].every((key) => labels.filter((label) => label === key).length === 1);
     const applies = ['audience', 'scope'].every((key) => fields[key] && record[key] && fields[key].toLowerCase() === record[key].toLowerCase());
     const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+    const pageSources = [...storySources, page.citation];
     if (record['not before'] && record.status === 'Accepted' && record.owner && unambiguous && applies && !record['superseded by'] && validDate(record['not before']) && validDate(fields['proposed date'])) {
       if (fields['proposed date'] < record['not before']) {
         verifiedConflict = true;
+        observe(page.id, 'critical', `The proposed date ${fields['proposed date']} precedes the accepted date ${record['not before']}.`, pageSources);
         const risk = findings.find((item) => item.id === 'risk');
         risk.severity = 'critical';
         risk.label = 'Proposed date conflicts with a decision';
@@ -154,10 +165,13 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     } else if ((record['not before'] || record['superseded by']) &&
         !['audience', 'scope'].some((key) => fields[key] && record[key] && fields[key].toLowerCase() !== record[key].toLowerCase())) {
       unverifiedObligation = true;
+      observe(page.id, 'warning', 'Check whether this decision still applies to the proposed work.', pageSources);
+    } else if (record.decision) {
+      observe(page.id, 'context', `Earlier decision · ${record.decision}`, [page.citation]);
     }
   }
   if (unverifiedObligation) overlap.detail += ' Verify the possible obligation or replacement decision.';
-  else if (hasPriorDecision) overlap.detail += ' Review the prior decision under Sources.';
+  else if (hasPriorDecision) overlap.detail += ' Review the linked decision.';
   if (!evidence.complete && !evidence.provisional) {
     overlap.detail += ' Search or source checks were incomplete.';
   }
@@ -176,7 +190,17 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     risk.impact = 'The owner has asked to defer this Story.';
     risk.action = 'Ask the owner what would justify reopening the Story.';
   }
-  return { kind: 'review', issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated,
+  for (const item of findings) {
+    if (!item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation)) ||
+        (item.id === 'risk' && verifiedConflict)) continue;
+    const stated = { need: fields.outcome, validation: fields['acceptance criteria'], access: fields.visibility,
+      bias: fields.evidence, risk: fields.risks, overlap: fields['existing work'] };
+    const detail = item.severity === 'positive' ? stated[item.id] : null;
+    const text = detail ? `${item.label} · ${detail}` : `${item.label} · ${item.impact}`;
+    observe(item.id, item.severity, text);
+  }
+  if (hasMeasure && hasThreshold) observe('pilot-target', 'positive', `Pilot success threshold · ${fields['success threshold']}`);
+  return { kind: 'review', observations, coverageComplete: evidence.complete, issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated,
     findings, coverage: evidence.coverage };
 }
 

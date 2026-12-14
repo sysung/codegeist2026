@@ -87,6 +87,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
   }
   return {
     readIssue,
+    readPage,
     async evidence(issue, settings) {
       if (background) throw new Error('Background evidence discovery is disabled');
       let complete = true;

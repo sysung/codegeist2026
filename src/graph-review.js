@@ -107,8 +107,20 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   try { response = await advise(issue, review, evidence.issues, candidates); }
   catch (error) {
     console.warn('TicketAdvisor agent: generation failed', error?.constructor?.name, error?.status, error?.code);
-    return graph;
   }
+
+  // Recheck the baseline even if the model failed while the owner was waiting.
+  const priorReads = [issue, ...evidence.issues, ...candidates];
+  const [refreshed, pages] = await Promise.all([
+    Promise.all(priorReads.map(({ id }) => sources.readIssue(id))),
+    Promise.all(evidence.pages.map(({ id }) => sources.readPage(id))),
+  ]);
+  const changed = (current, index) => !current || current.id !== priorReads[index].id ||
+    current.fields.updated !== priorReads[index].fields.updated;
+  if (refreshed.slice(0, 1 + evidence.issues.length).some(changed) ||
+      pages.some((page, i) => page?.id !== evidence.pages[i].id || page.status !== 'current' ||
+        page.version?.number !== evidence.pages[i].version)) return { ...graph, stale: true };
+  if (refreshed.some(changed)) return { ...graph, status: 'partial' };
   if (!response) return graph;
 
   const known = new Map(candidates.map((candidate) => [candidate.key, candidate]));
@@ -117,12 +129,6 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
     const candidate = known.get(match?.key);
     if (candidate && shortText(match.reason, 80)) matches.set(candidate.id, { candidate, reason: match.reason });
   }
-  const priorReads = [issue, ...evidence.issues, ...candidates];
-  const refreshed = await Promise.all(priorReads.map(({ id }) => sources.readIssue(id)));
-  if (refreshed[0]?.fields.updated !== issue.fields.updated) return { ...graph, stale: true };
-  if (refreshed.some((item, index) => !item || item.id !== priorReads[index].id ||
-      item.fields.updated !== priorReads[index].fields.updated)) return { ...graph, status: 'partial' };
-
   return {
     ...graph,
     actions: response.actions,
