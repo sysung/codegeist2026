@@ -4,11 +4,11 @@ A product owner opens a newly saved Jira backlog Story and sees a checklist, a p
 
 ## User stories and acceptance scenarios
 
-**US1 · Decide what to do next (P1).** Save a Story in the pilot backlog. Jira saves immediately. TicketAdvisor automatically prepares the issue-only review. Repeated delivery for the same issue must not create duplicate visible reports. A well-described proposal can earn a provisional Go, an unanswered material question yields Clarify, and a concrete stop condition can support a No-go. Each verdict includes a reason and a next action.
-
-**US2 · Inspect evidence before scheduling (P1).** Open the saved issue panel. Each check names the question, the available evidence or missing input, and what to do next. The owner can compare related open or delivered work and linked decisions with the story. Permission loss, search failure, inaccessible evidence or a truncated search must limit the conclusion. A current, applicable conflict may strengthen an advisory. The owner can proceed without acknowledgment.
-
-**US3 · Revise and compare (P2).** Clarify a criterion and rerun. The panel uses the saved revision and the current viewer's permissions. A missing background review must not prevent inspection of the saved issue. An unrelated project, different work type or later workflow state must not receive a new backlog review at creation.
+| Story | Acceptance scenario |
+| --- | --- |
+| **US1 · Decide what to do next (P1)** | Save a backlog Story and see a reasoned provisional verdict. Repeat delivery produces one visible result. |
+| **US2 · Inspect evidence (P1)** | Compare related work and linked decisions. Missing access or incomplete search limits the conclusion. The owner can proceed with any verdict. |
+| **US3 · Revise and compare (P2)** | Edit a criterion and rerun on the saved revision with viewer permissions. Older Stories work without a creation result. Unenrolled types, statuses and projects stay outside the pilot. |
 
 ## Functional requirements
 
@@ -24,6 +24,7 @@ A product owner opens a newly saved Jira backlog Story and sees a checklist, a p
 - FR-10. Use critical warnings for an owner-recorded stop or a verified applicable conflict. Use warnings for unresolved inputs, potentially relevant work or incomplete evidence. Green indicates sufficient stated information for that check. Severity comes from the review rules. The agent may tailor next steps, while the owner keeps the decision and normal Jira actions.
 - FR-11. Screen weak keyword hits before surfacing them or using evidence linked from them. Keep explicit Jira links eligible and use the on-demand Graph review to compare differently worded Stories in the enrolled project. A similarity candidate remains advisory.
 - FR-12. Ask separately for observable acceptance criteria, a pilot measure tied to the intended benefit, and a success threshold. A planned measure without a threshold remains open. The owner confirms that the chosen measure actually tests the intended benefit.
+- FR-13. Give every finding a short issue or approval label, one impact bullet and one owner action. Optional checkboxes mark what the viewer has read for this run. Marks reset on rerun. Keep saved details available and source links last.
 
 ## Clarifications
 

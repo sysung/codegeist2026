@@ -8,3 +8,11 @@
 | Configure | Signed-in Jira administrator enters numeric IDs and optional acceptance field ID | Invalid inputs and unauthorized callers cannot change enrollment. The saved selection determines future eligible events. |
 
 Go, Clarify and No-go carry no Jira permissions or workflow transitions. The first pass has no cross-issue citations. On opening the panel, an owner can see a different verdict because related records are checked under their current permissions.
+
+## A finding in the panel
+
+- [ ] Pilot threshold missing
+  - **Impact** · The pilot lacks a rule for deciding whether to continue.
+  - **Action** · Set the minimum user outcome that warrants continuing.
+
+Checking the box marks this finding as read for this run. The verdict and Jira workflow stay the same. Sources appear below the controls.

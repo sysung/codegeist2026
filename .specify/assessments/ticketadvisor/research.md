@@ -3,7 +3,12 @@
 - **Slug**: ticketadvisor
 - **Created**: 2026-12-13
 - **Evidence confidence (overall)**: low
-- **Basis**: Public evidence establishes that teams handle duplicate work and that tools already address parts of the problem. It does not establish how often the target product owners encounter late discoveries, whether their existing workflow misses material evidence, or whether TicketAdvisor would change their decisions. The only TicketAdvisor walkthrough uses synthetic records. [Intake](intake.md) · [Sandbox guide](../../../docs/sandbox.md)
+| What we found | What the pilot still needs |
+| --- | --- |
+| Teams triage duplicate requests. Existing tools help with parts of the job. | How often product owners miss relevant evidence before scheduling. |
+| The initial walkthrough used synthetic records. | Whether cited evidence changes an owner’s next action on real requests. |
+
+[Intake](intake.md) · [Sandbox guide](../../../docs/sandbox.md)
 
 ## Users & Demand
 

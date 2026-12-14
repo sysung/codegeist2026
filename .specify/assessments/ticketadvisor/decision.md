@@ -11,6 +11,14 @@
 
 On December 13 the owner explicitly requested an implemented Jira pilot. Proceed with the bounded advisory in the [feature specification](../../../specs/001-ticketadvisor-backlog-review/spec.md). The LinkedIn rehearsal refined the audience while the owner kept their initial Go. The scorecard below describes the earlier decision and still frames the real-team validation needed before wider rollout. [Trial record](trial-linkedin.md)
 
+```mermaid
+flowchart LR
+  A[Manual trial] --> B[Sandbox PoC authorized]
+  B --> C{Real team evidence}
+  C -->|Added decision value| D[Consider wider pilot]
+  C -->|Little value or excess noise| E[Narrow or stop]
+```
+
 ## Original trial scorecard
 
 | Criterion | Rating | Justification |

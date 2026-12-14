@@ -22,4 +22,24 @@ Two independent Arena candidates worked from the live RULETRACE-6 rerun and the 
 
 Candidate 2 was the base. Each topic stays intact, including recorded acceptance criteria or visibility within a warning about evaluation or uncertainty. The first action focuses on the most consequential unanswered question. Candidate 1 reinforced two acceptance checks. Viewer evidence stays out of the stored automatic review, and the live panel must show the first action above the findings, with source links last. The panel attaches agent suggestions before grouping so the text stays with the correct finding. The live agent still proposed counting link opens as the primary measure, so the first action and validation guidance now use the stated outcome from the saved Story.
 
-The PoC still raises Clarify for a broad Jira candidate even when a manual or model comparison finds a different outcome. It also depends on recognizable Story fields. Green confirms that the Story states enough information for that check. The pilot still needs to show that owners make better decisions with less work, and the current sandbox contains no example of relevant work uniquely returned by Graph. Both candidates rejected a numerical score and a Jira approval action.
+The PoC still raises Clarify for a broad Jira candidate even when a manual or model comparison finds a different outcome. It also depends on recognizable Story fields. Green confirms that the Story states enough information for that check. The pilot still needs to show that owners make better decisions with less work, and at that stage the sandbox lacked a case found only by Graph. The later RULETRACE-8 trial supplied one. Both candidates rejected a numerical score and a Jira approval action.
+
+## Checkbox review
+
+| Decision | Result |
+| --- | --- |
+| Base | Both candidates proposed optional per-run marks. The judge scored A **19/20**, B **20/20** on accessibility, action, truthful evidence and fit. The integrating reviewer scored A **18/20**, B **19/20**. |
+| Kept from B | Separate issue, impact and action on every check. Keep evidence behind a disclosure and each action with its finding. |
+| Kept from A | Preserve conflict dates and validation guidance. Use stable IDs for marks. |
+| Refined | Use the issue as the checkbox label, so a reader can see exactly what is missing. The instruction explains what ticking means. |
+| Rejected | Persistent approval, static checkbox glyphs and model-generated severity. All candidates completed. |
+
+### Independent review
+
+| Finding | Reviewers | Disposition |
+| --- | --- | --- |
+| Green wording implied contrary evidence or a known risk even when the owner recorded none. | A and B | **Act on.** Say what the owner recorded and give a confirmation action. |
+| The baseline could imply no work needs comparison while Graph found a match. | A | **Act on.** Scope the Go reason to standard search and show Graph matches as separate advisory checks. |
+| Six rejected suggestions could still produce a success message. | B | **Act on.** Determine attribution from the actions actually displayed. |
+
+The reviewers agreed on the green wording. Their other findings concerned different paths. No finding was deferred or dismissed. [Verification](verification.md)

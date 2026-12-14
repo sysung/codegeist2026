@@ -34,7 +34,14 @@ A product owner reviewing a saved Jira request before scheduling needs to know w
 | Review burden | Record time to a decision and the number of irrelevant or misleading matches owners have to dismiss. Include cases with no actionable overlap. | Unknown for target teams |
 | Usable evidence coverage | Count relevant records that the reviewer could access and verify at the time of review. Record missing, inaccessible, stale, and usable records separately. | Unknown for target teams |
 
-Use recent, anonymized cases from one Jira project. Include both cases with late discoveries and ordinary cases with no actionable overlap. Reconstruct what the owner could access before scheduling so later edits do not count as evidence that was available then. Start with the owner’s usual Jira and Confluence workflow, including Jira Triage Agent if available. Record what it found and the intended action before showing any missed evidence. Ask whether that evidence would change the action and why. Treat this retrospective comparison as evidence about decisions, with actual avoided rework still unmeasured. [Research gaps](research.md#gaps--open-questions)
+### Run the comparison
+
+1. Sample recent anonymized requests from one project. Include ordinary requests and late discoveries.
+2. Reconstruct which records the owner could read before scheduling.
+3. Record what ordinary Jira and Confluence triage found and what the owner would do.
+4. Show the missed evidence. Ask whether the decision changes and why.
+
+The comparison measures decisions. Avoided rework needs follow-up observations. [Research gaps](research.md#gaps--open-questions)
 
 Before planning, look for a recurring or consequential miss in the current workflow, evidence the owner can verify, and a credible change in what the owner would do. If the baseline already finds the same evidence or the owner would make the same decision, the comparison has yet to demonstrate added value. Set numerical targets after observing the baseline. [Evidence against the idea](research.md#evidence-against-the-idea)
 

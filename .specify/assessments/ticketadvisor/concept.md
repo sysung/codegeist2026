@@ -7,6 +7,12 @@
 
 ## Options
 
+| Approach | What the pilot can learn |
+| --- | --- |
+| A · Existing Jira workflow | What owners already find on their own. |
+| B · Facilitated warning | Whether one cited fact changes an intended action. |
+| C · Jira panel | Whether owners can repeat the review without a facilitator. |
+
 ### Option A — Use the existing Jira workflow
 
 - **Sketch:** The owner reviews a saved request with Jira search, linked Confluence pages, normal team triage, and Jira Triage Agent where available. Record what this already surfaces and the action the owner chooses.

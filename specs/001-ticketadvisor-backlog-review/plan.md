@@ -1,16 +1,28 @@
 # Implementation plan
 
-## Repository baseline
+## From Jira to the panel
 
-The default branch contains a README and a decision log. The previous, unmerged Forge changes already provide a Node 22 app, Jira UI Kit issue and admin surfaces, a resolver, KVS, a locked npm dependency tree, a build and a PR verification job. Bring the relevant foundation into the feature PR against main. The project already contains the Spec Kit Codex integration and Assess extension. Running init again would overwrite local planning work.
+```mermaid
+flowchart TD
+  Save[Story created] --> Event[Forge trigger]
+  Event -->|App reads Story| KVS[Private issue-only review]
+  Open[Owner opens panel] --> Viewer[Read Story as viewer]
+  Viewer --> Evidence[Jira candidates and linked Confluence pages]
+  Evidence --> Rules[Six checks and advisory verdict]
+  KVS -->|Revision marker| Panel[Jira panel]
+  Rules --> Panel
+  Panel -->|Optional click| Graph[Teamwork Graph and hosted model]
+  Graph -->|Readable matches and suggested actions| Panel
+```
 
-## Architecture and data
-
-- An administrator records the numeric project, Story type and Backlog status IDs, plus an optional Acceptance Criteria field ID. IDs support renamed projects and custom status names.
-- A created-issue trigger reads the triggering story under app identity. A pure function assesses the description and available criteria. Private Forge storage holds a revision-stamped checklist and provisional verdict. The trigger does not read related pages, write comments, or move the issue.
-- The issue panel resolves the issue from Jira context, reads the saved issue as the viewer, runs a bounded Jira search and follows same-site Confluence references. The current viewer's source access gates every external citation. Separate “not checked at creation” from an unavailable source and an incomplete input.
-- A review contains a verdict, reason, actionable findings, source links and coverage. Source revisions make the report inspectable. Rerunning recomputes from current records. Old creation reports cannot overwrite the viewer's current decision.
-- Use the existing npm test/build and direct executions of the new entry points. Keep hosted event delivery, installed UI behavior and real-owner usefulness as separate acceptance observations.
+| Boundary | Implementation |
+| --- | --- |
+| Enrollment | One project, Story type and Backlog status by ID. Optional acceptance field. |
+| Background | App reads the created Story and saves its revision in Forge KVS. |
+| Viewer | Resolver rereads current sources under the signed-in user's permissions. |
+| Presentation | Each finding has a stable ID, severity, short label, impact, action and citations. |
+| Review marks | React owns checkboxes for the current run. A rerun mounts a fresh checklist. |
+| Verification | Exercise the build, reviewer, installed panel and product trial separately. |
 
 ## Alternatives and limits
 
@@ -26,4 +38,4 @@ Use the checklist states to derive severity, keep item ordering stable within ea
 
 ## Constitution check
 
-Private preparation after save meets the human-authority constraint. Source citations require a fresh viewer read, and incomplete discovery limits the verdict. The interface has no status-transition or Jira-write permission. The remaining release constraint is installed-site observation. [Data model](data-model.md) · [Jira contract](contracts/jira.md) · [Quickstart](quickstart.md)
+Private preparation after save meets the human-authority constraint. Source citations require a fresh viewer read, and incomplete discovery limits the verdict. The interface has no status-transition or Jira-write permission. The remaining permission check needs a second viewer with restricted page access. [Data model](data-model.md) · [Jira contract](contracts/jira.md) · [Quickstart](quickstart.md)

@@ -11,9 +11,11 @@
 
 The requester clarified that a PoC warning must leave ticket creation available.
 
-## Restated
+## What the owner needs
 
-TicketAdvisor would help a product owner decide whether to pursue a saved Jira request before committing the team. It would surface advisory warnings about existing work, proposals the team already considered, and current commitments, while leaving ticket creation and the decision to proceed with the owner.
+- Find earlier work that might cover the request.
+- Check whether a prior decision or commitment still applies.
+- Choose whether to pursue, refine, reuse or defer the Story.
 
 ## Origin & Context
 

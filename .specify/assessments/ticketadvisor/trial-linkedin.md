@@ -4,6 +4,12 @@
 - **Case**: [LinkedIn story — Let students add a LinkedIn link to their profile](https://one-atlas-rqpr.atlassian.net/secure/ViewIssue.jspa?id=66405)
 - **Setting**: Synthetic Campus Commons sandbox
 
+```mermaid
+flowchart LR
+  A[Owner chose Go] --> B[Warning about link visibility]
+  B --> C[Owner kept Go and specified profile viewers]
+```
+
 ## Baseline before the warning
 
 The reviewer gave the request a go because a LinkedIn link could help classmates connect outside Campus Commons. They saw the idea as novel and did not cite a prior decision. Their response mentioned a LinkedIn profile picture or URL. Review time and native Jira Triage Agent use were not reported.
