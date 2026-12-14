@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ForgeReconciler, { Box, Button, Checkbox, Heading, Icon, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Tooltip, xcss } from '@forge/react';
+import ForgeReconciler, { Box, Button, Checkbox, Heading, Icon, Inline, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Text, Tooltip, xcss } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
 const messages = {
@@ -47,7 +47,7 @@ function Evidence({ review }) {
 function Panel() {
   const [review, setReview] = useState(null);
   const [run, setRun] = useState(0);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState('Review');
   const [marks, setMarks] = useState({});
   const busy = useRef(true);
   useEffect(() => {
@@ -81,28 +81,30 @@ function Panel() {
   ];
   const toggle = (id) => setMarks((previous) => ({ ...previous, [id]: !previous[id] }));
   return <Stack space="space.050">
-    {review ? <Inline alignInline="end" alignBlock="center" space="space.100">
-      {valid && <Inline alignBlock="center" space="space.050">
-        <Icon glyph="information" label="" size="small" />
-        <Text size="small"><Link href="https://www.atlassian.com/trust/atlassian-intelligence" openNewTab>Uses AI. Verify results.</Link></Text>
-      </Inline>}
-      <Tooltip content="Refresh review and evidence">
-        <Button spacing="compact" onClick={refresh}>
-          <Icon glyph="refresh" label="Refresh review and evidence" size="small" />
-        </Button>
-      </Tooltip>
+    {review ? <Inline spread="space-between" alignBlock="center" space="space.100" shouldWrap>
+      <Inline space="space.050">
+        {valid && ['Review', 'Evidence'].map((name) => <Button key={name} spacing="compact"
+          appearance="subtle" isSelected={tab === name} onClick={() => setTab(name)}>{name}</Button>)}
+      </Inline>
+      <Inline alignBlock="center" space="space.100">
+        {valid && <Inline alignBlock="center" space="space.050">
+          <Icon glyph="information" label="" size="small" />
+          <Text size="small"><Link href="https://www.atlassian.com/trust/atlassian-intelligence" openNewTab>Uses AI. Verify results.</Link></Text>
+        </Inline>}
+        <Tooltip content="Refresh review and evidence">
+          <Button spacing="compact" onClick={refresh}>
+            <Icon glyph="refresh" label="Refresh review and evidence" size="small" />
+          </Button>
+        </Tooltip>
+      </Inline>
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
-    {valid && <Tabs id="ticketadvisor-review" selected={tab} onChange={setTab}>
-      <TabList><Tab>Review</Tab><Tab>Evidence</Tab></TabList>
-      <TabPanel><Stack space="space.150">
+    {valid && (tab === 'Review' ? <Stack space="space.150">
         <FindingGroup label="Warnings" appearance={warnings.some((f) => f.severity === 'critical') ? 'danger' : 'warning'}
           empty="No intake warnings in the evidence reviewed." findings={warnings} marks={marks} toggle={toggle} />
         <FindingGroup label="Checks met" appearance="success" empty="No intake checks confirmed yet."
           findings={findings.filter((f) => f.severity === 'positive')} marks={marks} toggle={toggle} />
-      </Stack></TabPanel>
-      <TabPanel><Evidence review={review} /></TabPanel>
-    </Tabs>}
+    </Stack> : <Evidence review={review} />)}
   </Stack>;
 }
 
