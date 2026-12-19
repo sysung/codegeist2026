@@ -60,7 +60,7 @@ export function issueCitation(issue) {
   } catch { return null; }
 }
 
-export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
+export function storyInputs(issue) {
   const description = documentText(issue.fields.description);
   const fields = namedFields(description);
   const story = /^As (?:an? )?([^,\n]+),\s*I (?:want|need) (.+?) so that (.+?)(?:[.!?]?(?:\n|$))/im.exec(description);
@@ -74,6 +74,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   if (customAcceptance) fields['acceptance criteria'] = customAcceptance;
   const audience = /\b(anyone who can [^.!?\n]+? can [^.!?\n]+)/i.exec([fields['acceptance criteria'], description].filter(Boolean).join('\n'));
   if (audience) fields.visibility ||= audience[1];
+  return fields;
+}
+
+export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
+  const fields = storyInputs(issue);
   const origin = issueCitation(issue);
   const storySources = origin ? [origin] : [];
   const observations = [];
@@ -104,12 +109,18 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     findings.push({ id: 'pilot', title: 'Pilot plan', missing: validation.missing.filter((key) => key !== 'Acceptance criteria'),
       severity: 'warning', label: hasMeasure ? 'Pilot threshold missing' : 'Pilot measure missing',
       impact: hasMeasure ? 'The pilot lacks a rule for deciding whether to continue.' : 'The target has no measure to compare it with.',
-      action: hasMeasure ? 'Choose the result that warrants continuing the pilot.' : 'Name the user outcome the pilot will measure.',
+      action: !hasMeasure ? 'Name the user outcome the pilot will measure.'
+        : /\b(faster|quicker|seconds?|minutes?|time)\b/i.test(fields.validation)
+          ? 'Set a minimum time saving against the current task.'
+          : 'Set a target, such as 4 of 5 users completing the task.',
       detail: hasMeasure ? 'The Story names a measure without a success threshold.' : 'The Story sets a target without a measure.',
       citations: validation.citations });
   }
   if (issue.fields.acceptanceUnavailable && !fields['acceptance criteria']) {
-    validation.severity = 'context';
+    validation.severity = 'warning';
+    validation.label = 'Acceptance criteria unverified';
+    validation.impact = 'The configured field could not be checked.';
+    validation.action = 'Check the field or include the criteria in Description.';
     validation.detail = 'Acceptance criteria could not be verified. Check the configured Jira field or add criteria to the description.';
   }
   const overlap = findings.find((item) => item.id === 'overlap');
@@ -126,7 +137,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.severity = 'warning';
     overlap.label = 'Related work needs comparison';
     overlap.impact = closeMatches.length ? `${key} has the same audience, outcome and scope.` : `${key} may cover part of this request.`;
-    overlap.action = `Compare ${key} before scheduling new work.`;
+    overlap.source = overlap.citations.find((source) => source.label === key);
+    overlap.action = 'Compare scope before scheduling separate work.';
     overlap.detail += ` Compare ${key}.`;
     for (const related of evidence.issues) {
       const citation = issueCitation(related);
@@ -138,7 +150,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.action = 'Open the panel to compare accessible work.';
   }
   let verifiedConflict = false;
-  let unverifiedObligation = false;
+  let unverifiedObligation;
   let hasPriorDecision = false;
   for (const page of evidence.pages) {
     const sourceText = page.text ?? page.citation.passage;
@@ -158,7 +170,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         risk.severity = 'critical';
         risk.label = 'Proposed date conflicts with a decision';
         risk.impact = `${fields['proposed date']} precedes the accepted date ${record['not before']}.`;
-        risk.action = 'Check the cited decision and revise the proposed date.';
+        risk.source = page.citation;
+        risk.action = 'Confirm the earliest date with the decision owner.';
         risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
         risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
       } else {
@@ -166,7 +179,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       }
     } else if ((record['not before'] || record['superseded by']) &&
         !['audience', 'scope'].some((key) => fields[key] && record[key] && fields[key].toLowerCase() !== record[key].toLowerCase())) {
-      unverifiedObligation = true;
+      unverifiedObligation ??= page.citation;
       observe(page.id, 'warning', 'Check whether this decision still applies to the proposed work.', pageSources);
     } else {
       const text = record.decision ? `Earlier decision · ${record.decision}` : 'Linked project documentation';
@@ -179,10 +192,13 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.detail += ' Search or source checks were incomplete.';
   }
   if (unverifiedObligation) {
-    overlap.severity = 'warning';
-    overlap.label = 'Decision needs verification';
-    overlap.impact = 'A prior commitment may limit the proposed work.';
-    overlap.action = 'Confirm the current decision with its owner.';
+    findings.push({
+      id: 'decision', title: 'Linked decision', severity: 'warning',
+      label: 'Decision needs verification', impact: 'A prior commitment may limit the proposed work.',
+      action: 'Confirm the current decision with its owner.', source: unverifiedObligation,
+      citations: [unverifiedObligation], missing: [], detail: 'Check whether this decision still applies.',
+    });
+    if (!evidence.issues.length) overlap.severity = 'context';
   }
   const explicitStop = fields['owner recommendation']?.toLowerCase() === 'no-go';
   if (explicitStop && !verifiedConflict) {
@@ -199,7 +215,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       observe(item.id, item.severity, `${item.label} · ${input}`);
       continue;
     }
-    if (item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation)) ||
+    if (item.id === 'decision' || item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation)) ||
         (item.id === 'risk' && verifiedConflict)) continue;
     const stated = { need: fields.outcome, validation: fields['acceptance criteria'], access: fields.visibility,
       bias: fields.evidence, risk: fields.risks, overlap: fields['existing work'] };
@@ -219,7 +235,7 @@ export async function prepareCreatedIssue({ issueId, sources, settings, store })
   if (!inScope(issue, settings)) return { kind: 'out-of-scope' };
   const review = reviewIssue(issue, { issues: [], pages: [], complete: false, provisional: true, coverage: ['Automatic issue-only review. Linked-source verification is deferred to the current viewer.'] });
   await store.set(issueId, { revision: review.revision,
-    findings: review.findings.map(({ id, severity, label, detail }) => ({ id, severity, ...(label ? { label } : {}), detail })) });
+    findings: review.findings.map(({ id, severity }) => ({ id, severity })) });
   return { kind: 'prepared' };
 }
 

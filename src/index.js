@@ -1,3 +1,4 @@
+import api, { route } from '@forge/api';
 import { InvocationError, InvocationErrorCode } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import { makeResolver } from '@forge/resolver';
@@ -7,9 +8,10 @@ import { generateGraphReview } from './graph-review.js';
 import { parseSettings, prepareCreatedIssue, reviewForViewer } from './advisor.js';
 
 const settingsKey = 'ticketadvisor-settings';
+const jiraIssueKey = /^[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]*$/;
 const store = {
   get: (id) => kvs.get(`ticketadvisor-review-${id}`),
-  set: (id, result) => kvs.set(`ticketadvisor-review-${id}`, result),
+  set: (id, result) => kvs.set(`ticketadvisor-review-${id}`, result, { ttl: { value: 12, unit: 'HOURS' } }),
 };
 
 function withViewer(operation) {
@@ -32,6 +34,32 @@ const getReview = withViewer(async (context) => {
 const getEnrollment = withViewer(async () => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };
   return { kind: 'enrollment', enrollment: await kvs.get(settingsKey) ?? null };
+});
+const lookupEnrollmentStory = withViewer(async (_context, payload) => {
+  if (!await viewerSources().canAdminister()) return { kind: 'denied' };
+  const key = typeof payload?.issueKey === 'string' ? payload.issueKey.trim() : '';
+  if (key.length > 255 || !jiraIssueKey.test(key)) {
+    return { kind: 'invalidKey' };
+  }
+
+  const response = await api.asUser().requestJira(route`/rest/api/3/issue/${key.toUpperCase()}?fields=project,issuetype,status`);
+  if ([403, 404].includes(response.status)) return { kind: 'issueUnavailable' };
+  if (!response.ok) return { kind: 'unavailable' };
+
+  const issue = await response.json();
+  const { project, issuetype, status } = issue?.fields ?? {};
+  const settings = parseSettings({ projectId: project?.id, storyTypeId: issuetype?.id, backlogStatusId: status?.id });
+  if (!settings || !jiraIssueKey.test(issue?.key ?? '') ||
+      ![project.name, issuetype.name, status.name].every((name) => typeof name === 'string' && name.trim())) {
+    return { kind: 'unavailable' };
+  }
+  if (issuetype.subtask || ![issuetype.name, issuetype.untranslatedName].some((name) => /^story$/i.test(name ?? ''))) {
+    return { kind: 'notStory' };
+  }
+  return {
+    kind: 'preview',
+    preview: { issueKey: issue.key, project: project.name, issueType: issuetype.name, status: status.name, settings },
+  };
 });
 const saveEnrollment = withViewer(async (_context, payload) => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };
@@ -63,4 +91,4 @@ export async function issueCreated(event) {
   }
 }
 
-export const handler = makeResolver({ getReview, getEnrollment, saveEnrollment });
+export const handler = makeResolver({ getReview, getEnrollment, lookupEnrollmentStory, saveEnrollment });

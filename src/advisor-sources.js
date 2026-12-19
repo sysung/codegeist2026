@@ -80,7 +80,9 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
     const requested = [issueFields, ...acceptanceFields].join(',');
     const issue = await read(await actor.requestJira(route`/rest/api/3/issue/${id}?fields=${requested}`));
     if (!issue?.fields) return null;
-    return { ...issue, siteUrl, fields: { ...issue.fields, acceptanceUnavailable, acceptanceCriteria: acceptanceFields.map((field) => documentText(issue.fields[field])).filter(Boolean).join('\n') } };
+    return { ...issue, siteUrl, fields: { ...issue.fields,
+      acceptanceUnavailable: acceptanceUnavailable || acceptanceFields.some((field) => !(field in issue.fields)),
+      acceptanceCriteria: acceptanceFields.map((field) => documentText(issue.fields[field])).filter(Boolean).join('\n') } };
   }
   async function readPage(id) {
     return read(await actor.requestConfluence(route`/wiki/api/v2/pages/${id}?body-format=atlas_doc_format`));

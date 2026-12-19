@@ -1,0 +1,70 @@
+# TicketAdvisor developer handoff
+
+TicketAdvisor reviews Stories in one enrolled Jira backlog. Jira users open **Review** for warnings and checks met and **Evidence** for the observations and source links. The product owner decides whether to proceed and makes any changes in Jira.
+
+## Get access
+
+| What you need | Minimum access |
+| --- | --- |
+| Source | Read access to `sysung/codegeist2026` to clone. Get write access if you will push changes. |
+| Existing Forge app | Ask the owner for the registered app ARI, target environment and test-site hostname. The **Developer** contributor role can deploy to development and staging. App administration and ownership transfer require separate access. [Forge contributor roles](https://developer.atlassian.com/platform/forge/contributors/) |
+| Test site | A site admin installs the app. A user with global **Administer Jira** saves enrollment. Review requires **Browse Projects** and access to the relevant issues and Confluence pages. The walkthrough also uses **Create Issues**, **Edit Issues**, and **Link Issues**. [Jira scopes and user permissions](https://developer.atlassian.com/platform/forge/manifest-reference/scopes-product-jira/) |
+
+Use an up-to-date Node.js 22 release, npm, and your own Atlassian account. Create a scoped Forge API token and enter it at the `forge login` prompt. The repo lockfile pins the Forge CLI. [Forge login setup](https://developer.atlassian.com/platform/forge/getting-started/#log-in-with-an-atlassian-api-scoped-token)
+
+## Check out the source
+
+From the directory where you keep projects, clone the repo and switch to the TicketAdvisor delivery branch. Record the commit you build and deploy.
+
+```sh
+git clone https://github.com/sysung/codegeist2026.git
+cd codegeist2026
+git switch codex/001-ticketadvisor-backlog-review
+git rev-parse HEAD
+npm ci
+npm test
+npm run build
+```
+
+The test and build commands should exit successfully. The local build writes `dist/`. Forge deploys from the resource and handler paths declared in `manifest.yml`. For the original review baseline, check out `d450a4458a0c270e20b2c41ed78e46f6f7db1f6e` in a clean checkout and use the manual enrollment instructions.
+
+## Deploy to development
+
+1. From the root of that checkout, run `npx forge login` and `npx forge whoami`. Confirm the account with access to the intended app and test site.
+2. For the **existing app**, replace only the placeholder `app.id` in your local `manifest.yml` with the registered ARI from the owner. For an **independent app**, run `npx forge register TicketAdvisor` once. Registration writes a new ARI and starts with separate installation data. Keep the generated or supplied ARI local and preserve the placeholder in committed source. [Forge register](https://developer.atlassian.com/platform/forge/cli-reference/register/)
+3. Confirm the app and environment in the developer console before deploying. Use `development` below for that target. If the owner assigned you a different development environment, substitute its name in all Forge commands.
+
+   ```sh
+   npx forge lint --environment development
+   npx forge deploy --environment development
+   npx forge install list
+   ```
+
+4. If the target site and environment are missing from the install list, use the [judge guide’s install commands](judge-guide.md#install-from-the-source-archive). If Forge requests approval for changes on an existing installation, add `--upgrade`. [Check or save enrollment](judge-guide.md#enroll-one-backlog), then run the walkthrough. [Forge environments](https://developer.atlassian.com/platform/forge/environments-and-versions/) · [Forge install](https://developer.atlassian.com/platform/forge/cli-reference/install/)
+
+For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.yml) verifies PRs and accepts manual `workflow_dispatch` on `main` for the `forge-development` environment. Configure `FORGE_APP_ID` as a GitHub Actions variable and `FORGE_EMAIL` and `FORGE_API_TOKEN` as secrets for the deploying identity. [prepare-forge-deploy.mjs](../.github/scripts/prepare-forge-deploy.mjs) supplies the ARI to the workflow’s checkout. Check the run summary for the tested SHA and Forge confirmation, then check the installation and Jira panel separately.
+
+## Where to work
+
+| File | What it controls |
+| --- | --- |
+| [manifest.yml](../manifest.yml) | Jira panel, admin page, issue-created trigger, Forge LLM module and installed scopes. Jira is required. Confluence is optional for linked-page evidence. |
+| [src/index.js](../src/index.js) and [src/enrollment.jsx](../src/enrollment.jsx) | Resolver, Jira admin authorization, and per-installation enrollment. The creation trigger produces an issue-only review in Forge KVS. |
+| [src/advisor.js](../src/advisor.js) and [src/finding-copy.js](../src/finding-copy.js) | Enrollment matching, deterministic checks, severity, impact, and actions. |
+| [src/advisor-sources.js](../src/advisor-sources.js) and [src/atlassian.js](../src/atlassian.js) | Jira access, related-issue search, linked Confluence pages, and source rechecks with viewer permissions. |
+| [src/graph-review.js](../src/graph-review.js) | Bounded Teamwork Graph traversal and Forge-hosted AI. It re-reads candidate issues as the viewer before use and rechecks sources before returning results. |
+| [src/panel.jsx](../src/panel.jsx) | Review, Evidence, Refresh, and checkbox state. |
+
+### What stays in Forge
+
+- **Enrollment** persists as project, type, status and optional field IDs.
+- **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
+- **Viewer review** reads live data. The app sends bounded Story excerpts and candidate fields to Forge LLMs. It does not persist AI output or copy it to Jira comments.
+
+The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:page:confluence`, and `storage:app`. Jira issue changes stay with the user. The first panel open and each refresh run a fresh viewer review. A failed Graph or model call can leave the deterministic findings available. [Forge LLM models](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/) · [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
+
+## Troubleshoot
+
+- **Wrong app, site, or version.** Check `app.id`, `npx forge whoami`, `npx forge install list`, and the deployment history for the target environment. Reopen Jira after deploying.
+- **Enrollment or scope error.** Verify global **Administer Jira** for enrollment and compare the issue’s project, type, and status IDs with the saved values. The Scrum backlog view can contain multiple statuses.
+- **Review or optional comparison unavailable.** Open the cited issue or page directly as the affected viewer. If the problem persists, inspect `npx forge logs --environment development` for resolver, Graph or agent failures. Hover over the warning icon by Evidence for a limited comparison. A quiet review cannot prove the absence of earlier work. [Forge logs](https://developer.atlassian.com/platform/forge/cli-reference/logs/)

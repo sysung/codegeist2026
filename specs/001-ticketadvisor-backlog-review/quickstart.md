@@ -23,7 +23,9 @@ npx forge install list
 
 ## Enroll the backlog
 
-Open a representative backlog Story. On the Jira hostname, visit this path with its key:
+In **Settings → Marketplace apps → TicketAdvisor**, look up a representative backlog Story by key. Confirm its project, type and status, then choose **Save enrollment**. On an existing installation choose **Use a Story key** to repeat the lookup.
+
+For manual setup, choose **Enter IDs manually**. On the Jira hostname, visit this path with the Story key.
 
 ```text
 /rest/api/3/issue/ISSUE-KEY?fields=project,issuetype,status

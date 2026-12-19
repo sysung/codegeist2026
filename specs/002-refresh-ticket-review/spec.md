@@ -12,7 +12,7 @@ A product owner saves a change to a Story and wants both tabs to reflect it. A s
 
 1. From either tab, activate Refresh once. Stay on that tab while TicketAdvisor runs the standard review and requests the Teamwork Graph and AI comparison.
 2. Open the other tab. Both show the same saved Story revision. For example, a newly saved pilot threshold clears the missing-threshold warning and Evidence shows the new threshold.
-3. If the comparison is unavailable, keep the standard findings and say which part could not finish. A successful run needs no search-status footer.
+3. If the comparison is unavailable, keep the standard findings and flag the limited comparison beside Evidence. A successful run needs no search-status footer.
 
 ### User Story 2 — Trace a finding to its evidence (P1)
 
@@ -46,7 +46,7 @@ Under **Warnings** or **Checks met**, each checkbox owns its title and the two s
 - **FR-01** Replace both footer buttons with one keyboard-operable header action on either tab. Announce progress and completion, even if findings stay the same.
 - **FR-02** Refresh both tabs from the same saved Story and viewer-readable sources. Include the Graph search and agent comparison on first open and each refresh. Tab switching must reuse that result.
 - **FR-03** Present a partial result when only part of the search or comparison succeeds. Keep a possible overlap advisory and let the owner decide whether to proceed.
-- **FR-04** Place each source link at the end of the observation it supports. Omit the standalone Sources list. Present coverage gaps as status text without invented citations.
+- **FR-04** Place each source link at the end of the observation it supports. Omit the standalone Sources list. Indicate a limited comparison with an accessible warning icon beside Evidence. Its tooltip advises checking prior work.
 - **FR-05** Show every distinct observation immediately, with inline sources and no search-details footer.
 - **FR-06** Align Impact and Action beneath the checkbox label with a visible inset. If nested bullets cannot hold alignment in Jira, use two labeled rows in the same finding group. Preserve the title–impact–action order for screen readers.
 - **FR-07** A checkmark means “read.” Preserve marks when switching tabs and clear them for a new completed review. Neither marking nor refreshing changes the Jira Story or its status.

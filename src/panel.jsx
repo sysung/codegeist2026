@@ -20,7 +20,9 @@ function FindingGroup({ label, appearance, empty, findings, marks, toggle }) {
       <Box xcss={inset}>
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
-          <Text><Text as="span" weight="semibold">{finding.suggested ? 'Agent action · ' : 'Action · '}</Text>{finding.action}</Text>
+          <Text><Text as="span" weight="semibold">{finding.suggested ? 'Agent action · ' : 'Action · '}</Text>{finding.action}
+            {finding.source && <> · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link></>}
+          </Text>
         </Stack>
       </Box>
     </Stack>)}
@@ -31,7 +33,7 @@ function Evidence({ review }) {
   const { graph } = review;
   const story = review.findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const matches = (graph?.matches ?? []).map((match) => ({
-    id: match.url, severity: 'warning', text: match.reason, citations: [story, match].filter(Boolean),
+    id: match.url, severity: 'warning', text: `Teamwork Graph · “${match.title}” · ${match.reason}`, citations: [story, match].filter(Boolean),
   }));
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
   const rows = [...matches, ...review.observations].sort((a, b) => rank[a.severity] - rank[b.severity]);
@@ -67,8 +69,8 @@ function Panel() {
     setRun((number) => number + 1);
   }
   const valid = review?.kind === 'review';
-  const findings = (review?.findings ?? []).map((finding, i) => {
-    const action = finding.id === 'need' && finding.severity === 'warning' && review.graph?.actions?.[i];
+  const findings = (review?.findings ?? []).map((finding) => {
+    const action = finding.id === 'need' && finding.severity === 'warning' && review.graph?.needAction;
     return action ? { ...finding, action, suggested: true } : finding;
   });
   const warnings = [
@@ -76,15 +78,21 @@ function Panel() {
     ...findings.filter((f) => f.severity === 'warning'),
     ...(review?.graph?.matches ?? []).map((match) => ({
       id: match.url, label: `Possible overlap with ${match.label}`, impact: match.reason,
-      action: `Compare the audience and outcome in ${match.label}.`,
+      action: 'Compare scope. If it matches, link the work before planning.', source: match,
     })),
   ];
+  const limited = valid && (!review.coverageComplete || review.graph?.status !== 'complete' || !review.graph?.compared);
   const toggle = (id) => setMarks((previous) => ({ ...previous, [id]: !previous[id] }));
   return <Stack space="space.050">
     {review ? <Inline spread="space-between" alignBlock="center" space="space.100" shouldWrap>
       <Inline space="space.050">
         {valid && ['Review', 'Evidence'].map((name) => <Button key={name} spacing="compact"
           appearance="subtle" isSelected={tab === name} onClick={() => setTab(name)}>{name}</Button>)}
+        {limited && <Tooltip content="Some comparisons are missing. Check prior work before planning.">
+          <Button appearance="subtle" spacing="compact" onClick={() => setTab('Evidence')}>
+            <Icon glyph="warning" label="Limited evidence. Check prior work before planning." size="small" />
+          </Button>
+        </Tooltip>}
       </Inline>
       <Inline alignBlock="center" space="space.100">
         {valid && <Inline alignBlock="center" space="space.050">

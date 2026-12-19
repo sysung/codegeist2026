@@ -1,0 +1,127 @@
+# Run TicketAdvisor on your own Jira site
+
+The walkthrough checks a clean Story, a cited overlap, and a warning that clears after a saved edit. Use the installation link supplied with the submission if available, or install `ticketadvisor-source.zip` as your own Forge app.
+
+## Install on your site
+
+Use a Jira Cloud test site. A site admin installs the app, and a Jira admin with global **Administer Jira** enrolls the backlog. The walkthrough uses permission to browse the project and create, edit, and link Stories. [Forge setup and test sites](https://developer.atlassian.com/platform/forge/getting-started/) · [Forge installation permissions](https://developer.atlassian.com/platform/forge/contributors/#roles-and-permissions)
+
+**Installation link.** Open the supplied link as a site admin, choose your Jira test site, and approve the requested access. Once TicketAdvisor appears in the site’s installed apps, [enroll one backlog](#enroll-one-backlog). [Install a shared Forge app](https://developer.atlassian.com/platform/forge/distribute-your-apps/)
+
+### Install from the source archive
+
+1. Use an up-to-date Node.js 22 release and npm. From the download folder, run `unzip -z ticketadvisor-source.zip` to see the source commit. Extract the ZIP and open a terminal where `manifest.yml`, `package.json`, `package-lock.json`, and `src/` are located. You can use the archive without a GitHub account.
+2. Create a scoped API token for Forge in your Atlassian account and enter the token when `forge login` prompts. Run these commands in the extracted folder. If registration prompts for a Developer Space, select or create one you can use.
+
+   ```sh
+   npm ci
+   npx forge login
+   npx forge whoami
+   npx forge register TicketAdvisor
+   npx forge lint --environment development
+   npx forge deploy --environment development
+   ```
+
+   `whoami` should show your account. Registration replaces the placeholder `app.id` in `manifest.yml` with your app ARI. Run registration once and keep that ARI in this copy for later deploys. If you already registered this copy, skip the registration command. Forge should report a successful deployment to `development`. [Forge login](https://developer.atlassian.com/platform/forge/getting-started/#log-in-with-an-atlassian-api-scoped-token) · [Forge register](https://developer.atlassian.com/platform/forge/cli-reference/register/)
+3. Replace `YOUR-SITE.atlassian.net` with your Jira hostname, then install and approve the scopes shown in the prompt. For the optional Confluence case, also run the second install command on the same hostname. For an existing installation that needs approval for changes, add `--upgrade` to its install command.
+
+   ```sh
+   npx forge install --environment development --product jira --site YOUR-SITE.atlassian.net
+   # Optional for the linked-decision case
+   npx forge install --environment development --product confluence --site YOUR-SITE.atlassian.net
+   npx forge install list
+   ```
+
+   Confirm Jira and, if installed, Confluence appear for your site in `development`. The app requests Jira, Graph, and Confluence read scopes and Forge storage. Atlassian hosts and meters the model. [Forge install](https://developer.atlassian.com/platform/forge/cli-reference/install/) · [Jira and Confluence compatibility](https://developer.atlassian.com/platform/forge/migrating-a-forge-app-to-support-multiple-atlassian-apps/) · [Forge LLM API](https://developer.atlassian.com/platform/forge/rest/v2/api-group-forge-llm/)
+
+## Enroll one backlog
+
+1. In your test site, choose a project that supports **Story** and choose the workflow status to use for intake. Use a project with little existing work so other Stories do not affect the examples. Create an issue using the **Unrelated control** below and save it in that status. A Scrum backlog can contain multiple workflow statuses. Use the issue’s actual saved status.
+2. In **Jira settings → Marketplace apps → TicketAdvisor**, paste the issue key into **Story issue key** and choose **Look up Story**. If the page shows an existing enrollment, first choose **Use a Story key**. Under **Confirm enrollment**, verify the project, type and current status. Leave the optional Acceptance Criteria field ID blank for these examples, which use the Description. Choose **Save enrollment** and check for **Enrollment saved.**
+
+### Enter IDs manually
+
+If lookup is unavailable, choose **Enter IDs manually**, or use the ID form if it is already open. While signed in on the same site, open this URL with your hostname and issue key.
+
+```text
+https://YOUR-SITE.atlassian.net/rest/api/3/issue/ISSUE-KEY?fields=project,issuetype,status
+```
+
+Enter `fields.project.id`, `fields.issuetype.id`, and `fields.status.id` from the response. Choose **Save enrollment** and check for **Enrollment saved.** [Jira issue endpoint](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get)
+
+## Walk through Review and Evidence
+
+Use the same project, Story type, and enrolled status for all three issues. Paste the following lines into each Story’s **Description** and save them as separate paragraphs. Open the Jira issue itself, then choose **View app actions → TicketAdvisor** and wait for **Review** and **Evidence**.
+
+### 1. Unrelated control
+
+**Summary** · Export lab schedules
+
+```text
+Audience: Students
+User need: Export my lab schedule to my phone calendar
+Outcome: See my lab sessions offline
+Scope: Calendar file export
+Acceptance criteria: The downloaded calendar file contains the upcoming lab session.
+```
+
+The control should show **User and benefit stated** and **Acceptance criteria stated** under **Checks met**. In a clean project, expect no intake warnings. Use this as the control when inspecting overlap links later.
+
+### 2. Existing Story to cite
+
+**Summary** · Bookmark campus events
+
+```text
+Audience: Students
+User need: Save events from the campus feed
+Outcome: Find saved events later
+Scope: Personal event bookmarks
+Acceptance criteria: An event saved from the feed appears in the student's saved list.
+```
+
+### 3. New Story to review
+
+**Summary** · Bookmark events for later
+
+```text
+Audience: Students
+User need: Save events I might attend so I can return to them later
+Outcome: Find saved events later
+Scope: Personal event bookmarks
+Acceptance criteria: An event saved from its detail page appears in the student's saved list.
+Validation: Observe students finding a previously saved event.
+```
+
+1. On the new Story, choose **Add → Linked work item** and add the existing bookmark Story as a **relates to** link. Open TicketAdvisor. **Review** should show **Related work needs comparison** and **Pilot threshold missing**. Under **Evidence**, confirm the comparison links to the existing bookmark Story. The lab schedule control should stay out of the comparison. [Link Jira work items](https://support.atlassian.com/jira-software-cloud/docs/add-files-images-and-other-content-to-describe-an-issue/#Link-a-work-item)
+2. Mark a finding as read, then open **Evidence**. Edit and save the new Story with the extra line below. Choose the **Refresh review and evidence** icon in TicketAdvisor.
+
+   ```text
+   Success threshold: Three of five students find a saved event without help.
+   ```
+
+   **Evidence** stays selected and shows **Pilot success threshold**. **Review** retains the related-work warning, clears **Pilot threshold missing**, and resets the checkboxes. Confirm the Story’s Jira status stayed unchanged during the review.
+
+A warning icon beside **Evidence** means a comparison was incomplete. Check prior work directly before assuming the request is new.
+
+### Optional checks
+
+- **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. On opening its panel, the model can surface **Possible overlap with** one of the bookmark Stories. Open **Evidence** if it does and compare both cited issues. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
+- **Linked Confluence decision.** Publish a readable Confluence page on the same site with the lines below. Add a hyperlink to it in the new bookmark Story’s Description, add `Proposed date: 2027-01-15` on its own line, and save. Refresh TicketAdvisor and look for **Critical · Proposed date conflicts with a decision** and the page link under **Evidence**. Change the proposed date to `2027-02-01`, save, and refresh to clear the conflict.
+
+  ```text
+  Status: Accepted
+  Owner: Campus product team
+  Audience: Students
+  Scope: Personal event bookmarks
+  Not before: 2027-02-01
+  ```
+
+## If a step fails
+
+| Symptom | Check |
+| --- | --- |
+| Authentication or registration fails | Run `npx forge whoami`, sign in with a scoped Forge token, then confirm `manifest.yml` contains your registered ARI. |
+| TicketAdvisor is absent in Jira | Confirm the hostname, Jira product, and `development` environment in `npx forge install list`. Reopen the issue after installation. |
+| Panel asks for setup or says the issue is out of scope | Compare the three IDs on the open issue with the saved enrollment. A move to a different workflow status takes it out of scope. |
+| Missing overlap or source link | Check the explicit Jira link and confirm the viewer can open both issues. For Confluence, confirm installation on the same site, a published page, and a page link the viewer can open. |
+| Model result absent or review unavailable | Retry with **Refresh review and evidence**. The intake checks and explicit Jira comparison work without a semantic match. If you registered your own app, inspect `npx forge logs --environment development`. [Forge logs](https://developer.atlassian.com/platform/forge/cli-reference/logs/) |

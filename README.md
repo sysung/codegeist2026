@@ -2,6 +2,8 @@
 
 TicketAdvisor checks new Jira backlog Stories for missing essentials, related work, and decision conflicts. The product owner decides what happens next.
 
+[Developer handoff](docs/handoff.md) · [Judge walkthrough](docs/judge-guide.md) · [Submission package](docs/submission.md) · [Scoring and evidence](docs/judging.md)
+
 ## Run your first Jira review
 
 1. Create a **Story** in the enrolled **Backlog**. Say who needs it and what it helps them do.
@@ -16,7 +18,7 @@ TicketAdvisor checks new Jira backlog Stories for missing essentials, related wo
   - **Impact** · The pilot lacks a rule for deciding whether to continue.
   - **Action** · Pick a target, such as three of five users finding the right classmate.
 
-The first review and every refresh include Teamwork Graph and AI. It can flag differently worded Stories with a shared goal. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
+Opening the panel or refreshing requests Teamwork Graph and AI. A warning icon beside Evidence means some comparisons are missing. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
 
 ## Install TicketAdvisor into Jira
 
@@ -28,10 +30,11 @@ npx forge login
 npx forge register TicketAdvisor
 npx forge deploy --environment development
 npx forge install --environment development --product jira --site YOUR-SITE.atlassian.net
+# Optional for linked decisions
 npx forge install --environment development --product confluence --site YOUR-SITE.atlassian.net
 ```
 
-In **Jira settings → Marketplace apps → TicketAdvisor**, enter the project, Story type, and Backlog status IDs. Select **Save enrollment**. For an existing app, reuse its registered ID. [Setup, sandbox IDs and troubleshooting](specs/001-ticketadvisor-backlog-review/quickstart.md)
+In **Jira settings → Marketplace apps → TicketAdvisor**, look up a backlog Story by key. Confirm the project, type and status, then select **Save enrollment**. For an existing app, reuse its registered ID. [Setup, sandbox IDs and troubleshooting](specs/001-ticketadvisor-backlog-review/quickstart.md)
 
 ## Explore
 
