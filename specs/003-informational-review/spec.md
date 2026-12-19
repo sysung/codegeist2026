@@ -37,6 +37,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR14** · A zero denominator or more failures than attempts needs correction. Never mark it as supporting evidence. Zero failures out of a positive number is a valid observation. Keep drill results, assumptions, repeated fields and mismatched units out of a rate comparison. Preserve the original source and independent checks on refresh.
 - **IR15** · Keep a qualitative concern visible even when the request contains no “when” clause. Show the observation and concern with their source in Evidence. Ask what the proposal adds or what would resolve the concern. Never infer a split between users, a failure rate or a preferred solution from two comments. When both observations and a complete pilot plan are present, ask whether the measure covers the concern within the existing check. Without a complete plan, show one yellow question for the pair.
 
+- **IR16** · Two requests can both involve an outage while serving different needs. If audience, scope and outcome are usable on both and all three differ, withhold the AI-only suggestion before following links. Mark the comparison limited. Preserve exact matches and allow sparse Stories to use AI. Keep a model-only suggestion in its own comparison. Never present its owner recommendation as the history behind a demand question.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

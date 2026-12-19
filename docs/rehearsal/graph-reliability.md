@@ -53,3 +53,41 @@ These are Jira Cloud in a narrow Chrome window. Native Jira mobile remains untes
 | ![Yellow demand question about failed check-ins and the lack of a prior evaluation](rsvp-review.jpg) | ![Field match with linked tickets, recommendation on 11 and accepted Confluence decision](graph-evidence.jpg) |
 
 The RSVP Story describes what to do during an outage. The missing fact is how often connectivity actually prevented check-in. No evaluation surfaced in the sources checked. A paper roster would test a workaround using made-up names and a simulated outage. It would tell us little about real demand. The panel leaves that experiment and the decision to the owner.
+
+## What if the AI links unrelated work?
+
+On development 3.42, [one live review](mvp-cases.md#what-jira-showed) connected an organizer’s door list to two student timetables. All three involved outages. Opening a room schedule would not check in a guest. An unrelated No-go appeared beside the organizer’s question. The next Refresh dropped both matches even though the request stayed the same.
+
+We replayed the **selected keys** locally. We do not know why the model chose them. We supplied Graph, Jira and model responses in memory and used the real Graph comparison and planning code. These are controlled observations, separate from the sandbox runs.
+
+| Model returns | Development 3.42 logic | Revised logic |
+| --- | --- | --- |
+| Both timetables for RSVP, with and without the host’s concern | Two suggestions, both sent to linked-page lookup | Neither suggestion. No page lookup. Limited comparison. |
+| RSVP for the timetable | RSVP suggested | Withheld |
+| Wrong RSVP plus the actual timetable | Both candidates | Only the timetable and its links |
+| No match for the timetable pair | Exact match remains | Same |
+| Same outcome across teams, or a bookmark paraphrase missing scope | AI comparison and related Story in planning history | Comparison kept separately from planning history |
+| Unrelated release and room requests | Comparison | Withheld |
+| Access revoked on the suggested ticket or a different AI input | No AI comparison | Same |
+| Both timetables correctly paired | Field match | Same |
+
+Each column covers eleven calls, one per input. Each call requested one model response and reread every candidate. We checked which tickets reached linked-page lookup. No live restricted user took part.
+
+**Design choice** · A filtered suggestions when audience and scope differed. B required usable fields on both Stories and differences in **audience, scope and outcome**. Both removed the false timetable suggestion. Only B retained the same outcome across teams. The independent reviewer scored B 21/25 and A 17/25. The maintainer scored B 21 and A 16. Both candidates completed the trial.
+
+The revised code uses B’s rule during the existing field comparison. Both candidates initially reported a complete comparison on a rejected pair. The final panel signals limited coverage. AI-only suggestions retain their own citations and stay out of the demand question’s history. A linked page must still pass the separate decision checks.
+
+**Tradeoff** · Different wording in all three fields can hide a genuine match. Sparse data or one shared value can still produce a false positive. A product owner should open both sources before acting on an overlap.
+
+### Development 3.43 in Jira
+
+We opened 8, 9, 10, 11 and 12 and refreshed each twice. We then restored the same three fictional feedback lines used during the false alarm and ran three more reviews on 12.
+
+| Check | Observed |
+| --- | --- |
+| 12 with and without feedback | 6/6 stayed clear of both timetables. The original asked about failed check-ins. The edited version asked how the options address late cancellations. |
+| 10 ↔ 11 | 6/6 found the other timetable. All three runs on 11 retained the date conflict and owner's No-go. Evidence on 10 identified the three matching fields. |
+| 8 → 7 | 3/3 found the bookmark. Evidence identified the AI comparison. |
+| 9 | 3/3 showed no intake warnings and six checks. |
+
+Afterward we removed the feedback and verified the original six lines, Backlog status and demand question. A clean run cannot tell us which keys the live model returned internally. Only the controlled replay forced the wrong keys.

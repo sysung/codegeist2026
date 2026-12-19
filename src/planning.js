@@ -37,7 +37,8 @@ export function planningAdvice(issue, review, evidence, graph) {
   const fields = storyInputs(issue, repeated);
   if (['audience', 'user need', 'outcome', 'scope', 'prior decisions'].some((key) => repeated.has(key))) return null;
 
-  const comparisons = [...review.observations, ...graph.matches]
+  // Keep model-only suggestions in their own comparison, outside the Story's history.
+  const comparisons = [...review.observations, ...graph.matches.filter(match => match.basis === 'structured')]
     .map(({ comparison }) => comparison?.items[1]).filter(Boolean);
   const prior = priorRecord(fields, source, evidence, comparisons);
   const bias = review.findings.find((f) => f.id === 'bias');
