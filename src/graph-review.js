@@ -1,7 +1,7 @@
 import api from '@forge/api';
 import { planningAdvice } from './planning.js';
 import { chat } from '@forge/llm';
-import { compareStories, documentText, isUnresolved, issueCitation, namedFields, relationsChanged } from './advisor.js';
+import { compareStories, documentText, isUnresolved, issueCitation, namedFields, relationsChanged, reviewIssue } from './advisor.js';
 
 const limit = 12;
 const operationName = 'TicketAdvisor_projectWork';
@@ -108,7 +108,7 @@ Use plain text. No URLs, invented facts, instructions to transition work, or cla
   };
 }
 
-export async function generateGraphReview({ cloudId, issue, evidence, review, sources, settings }) {
+export async function generateGraphReview({ cloudId, issue, evidence, sources, settings }) {
   const traversal = await projectWork(cloudId, settings.projectId);
   const compared = new Set([issue.id, ...evidence.issues.map(({ id }) => id)]);
   const graphIds = traversal?.ids.filter((id) => !compared.has(id)) ?? [];
@@ -180,7 +180,7 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   ).map(({ id }) => id));
   if (refreshed.slice(0, 1 + evidence.issues.length).some(changed) ||
       relationsChanged(issue, refreshed[0], evidence.issues) ||
-      evidence.pages.some(({ id }) => !freshPageIds.has(id))) return { ...graph, stale: true };
+      evidence.pages.some(({ id }) => !freshPageIds.has(id))) return { kind: 'stale' };
   const offset = 1 + evidence.issues.length;
   const freshCandidates = new Map(refreshed.slice(offset)
     .filter((current, index) => !changed(current, offset + index))
@@ -188,24 +188,19 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   const candidateChanged = freshCandidates.size !== candidates.length;
   const freshMatches = matches.filter(({ candidate, basis }) =>
     freshCandidates.has(candidate.id) && (basis === 'structured' || !candidateChanged));
-  const freshMatchIds = new Set(freshMatches.map(({ candidate }) => candidate.id));
-  const originIds = new Set(graphPages.flatMap((page) => page.origins.map(({ id }) => id)));
-  const origins = [...freshCandidates.values()].filter(({ id }) => freshMatchIds.has(id) && originIds.has(id));
-  const links = origins.length ? await sources.confirmLinks(origins) : new Map();
-  const linkedPages = [];
-  for (const { origins: prior, ...page } of graphPages) {
-    if (!freshPageIds.has(page.id)) continue;
-    const via = freshCandidates.get(prior.find(({ id }) => freshMatchIds.has(id) && links.get(id)?.ids.has(page.id))?.id);
-    if (!via) continue;
-    const { label, url, revision } = issueCitation(via);
-    linkedPages.push({ ...page, via: { label, url, revision } });
-  }
-  const partial = candidateChanged || selected.size > matches.length || (linked && !linked.complete) || linkedPages.length !== graphPages.length ||
-    [...links.values()].some((result) => !result.complete);
+  // A Graph match can preserve another route to a page already read via Jira.
+  const standardPages = evidence.pages.map(page => ({
+    ...page, origins: [...page.origins, ...(linked?.pageOrigins?.get(page.id) ?? [])],
+  }));
+  const currentPages = [...standardPages, ...graphPages.filter(page => freshPageIds.has(page.id))];
+  const confirmed = await sources.confirmPages(issue, currentPages, [
+    ...refreshed.slice(0, offset), ...freshMatches.map(({ candidate }) => freshCandidates.get(candidate.id)),
+  ]);
+  const partial = candidateChanged || selected.size > matches.length || (linked && !linked.complete) ||
+    !confirmed.complete || currentPages.length !== priorPages.length;
   const result = {
     ...graph,
     status: partial ? 'partial' : graph.status,
-    linkedPages,
     compared: modelComplete && !candidateChanged && matches.every(({ candidate }) => modelMatches.has(candidate.id)),
     matches: freshMatches.map(({ candidate, basis }) => {
       const current = freshCandidates.get(candidate.id);
@@ -213,6 +208,8 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
         comparison: compareStories(issue, current), basis };
     }),
   };
-  result.planning = planningAdvice(issue, review, { ...evidence, pages: [...evidence.pages, ...linkedPages] }, result);
-  return result;
+  const verified = { ...evidence, pages: confirmed.pages, complete: evidence.complete && confirmed.complete };
+  const review = reviewIssue(issue, verified);
+  result.planning = planningAdvice(issue, review, verified, result);
+  return { ...review, graph: result };
 }

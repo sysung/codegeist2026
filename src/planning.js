@@ -19,7 +19,7 @@ function priorRecord(fields, source, evidence, comparisons) {
     const text = quote(record.decision);
     if (applies && text && !['status', 'decision', 'superseded by'].some((key) => repeated.has(key)) &&
         !record['superseded by'] && record.status === 'Accepted') {
-      return { text, source: page.citation, label: 'Earlier decision' };
+      return { text, source: page.citation, ...(page.via && { via: citation(page.via) }), label: 'Earlier decision' };
     }
   }
   const existing = quote(fields['existing work']);

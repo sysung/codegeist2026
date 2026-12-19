@@ -91,3 +91,33 @@ We opened 8, 9, 10, 11 and 12 and refreshed each twice. We then restored the sam
 | 9 | 3/3 showed no intake warnings and six checks. |
 
 Afterward we removed the feedback and verified the original six lines, Backlog status and demand question. A clean run cannot tell us which keys the live model returned internally. Only the controlled replay forced the wrong keys.
+
+## Why does this decision apply?
+
+The timetable owner proposed January 15. The campus team agreed to wait until at least February 1 for the registrar to confirm room changes. That leaves two different questions. Has the registrar confirmed the rooms? Does the owner still recommend deferring the Story? Changing the date alone answers neither.
+
+[Story 11](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) → [earlier timetable Story 10](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) → [accepted Confluence decision](https://one-atlas-rqpr.atlassian.net/wiki/pages/viewpage.action?pageId=11108354)
+
+| Temporary Jira link to Story 10 | Teamwork Graph after unlinking |
+| --- | --- |
+| ![Date conflict and accepted decision via an explicit Jira link](jira-decision.jpg) | ![Same dates and source chain via matching fields in Graph](graph-decision.jpg) |
+
+**Jira Cloud** · On 3.43, adding a temporary “relates to” link removed the intermediate ticket from the date citation. On 3.44 the citation included all three records. Evidence quoted the saved decision. Removing the trial link restored the original unlinked Stories. Graph found the same decision through 10. We verified the Backlog status and original January 15 date. The screenshots show a narrow Chrome viewport.
+
+One earlier 3.44 run with the link also suggested the unrelated shuttle request. The suggestion disappeared on reload. The shuttle and lab Stories mention timetables, but the tasks are different.
+
+### What if the page link disappears?
+
+We ran the viewer, source and Graph functions locally with simulated Jira, Graph, model and Confluence responses. The Story revision stayed fixed while the remote link changed. Earlier code still showed a date conflict after its last Jira link disappeared.
+
+| Change during comparison | Revised result |
+| --- | --- |
+| Final link removed or unreadable | Omit the page, its warning and planning note. Signal limited coverage. |
+| Two tickets link the page and the first loses its link | Cite the surviving ticket. |
+| Direct and indirect links survive | Cite the Story and page once, directly. |
+| Only a Graph match still links the same page | Cite that ticket without using another page slot. |
+| Standard page version changes | Discard the stale review. |
+
+These were controlled checks on both sides of the date boundary. The live sandbox check used one account. An independent restricted viewer still needs to confirm access behavior.
+
+Both candidate implementations passed four initial cases. The independent reviewer scored B 23/25 and A 22/25. The maintainer scored B 21 and A 20. We kept B’s shared confirmation helper and A’s intermediate planning citation. The final version checks links once per relevant ticket after comparison, combines the two discovery routes and calculates findings from the confirmed pages. No extra model calls or storage.

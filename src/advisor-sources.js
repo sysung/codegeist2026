@@ -96,7 +96,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
   async function linkedPages(issue, candidates, { checkedPageIds = [] } = {}) {
     if (background) throw new Error('Background evidence discovery is disabled');
     const story = issueCitation(issue);
-    if (!story || checkedPageIds.length >= 3) return { pages: [], checkedPageIds, complete: false };
+    if (!story) return { pages: [], checkedPageIds, complete: false };
     const origin = new URL(story.url).origin;
 
     let complete = true;
@@ -105,16 +105,16 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
     for (const [index, { ids, complete: readable }] of linked.entries()) {
       if (!readable) complete = false;
       for (const id of ids) {
-        if (checkedPageIds.includes(id)) continue;
         const origins = pageOrigins.get(id) ?? [];
-        origins.push(candidates[index]);
+        origins.push(candidates[index].id);
         pageOrigins.set(id, origins);
       }
     }
 
     const remaining = 3 - checkedPageIds.length;
-    if (pageOrigins.size > remaining) complete = false;
-    const selectedIds = [...pageOrigins.keys()].slice(0, remaining);
+    const unseen = [...pageOrigins.keys()].filter(id => !checkedPageIds.includes(id));
+    if (unseen.length > remaining) complete = false;
+    const selectedIds = unseen.slice(0, remaining);
     const pageResults = await Promise.all(selectedIds.map(async (id) => {
       const page = await readPage(id);
       if (!page || page.id !== id || page.status !== 'current' || !Number.isSafeInteger(page.version?.number)) {
@@ -130,18 +130,34 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
     }));
     const pages = pageResults.filter(Boolean);
     if (pages.length !== selectedIds.length) complete = false;
-    return { pages, checkedPageIds: [...checkedPageIds, ...selectedIds], complete };
+    return { pages, pageOrigins, checkedPageIds: [...checkedPageIds, ...selectedIds], complete };
   }
   return {
     readIssue,
     readPage,
     linkedPages,
-    async confirmLinks(candidates) {
+    async confirmPages(issue, pages, candidates) {
       if (background) throw new Error('Background evidence discovery is disabled');
-      return new Map(await Promise.all(candidates.map(async (candidate) => {
-        const origin = new URL(issueCitation(candidate).url).origin;
-        return [candidate.id, await pageLinks(candidate, origin)];
+      const originIds = new Set(pages.flatMap((page) => page.origins));
+      const originIssues = new Map(candidates.filter(({ id }) => originIds.has(id)).map((candidate) => [candidate.id, candidate]));
+      const story = issueCitation(issue);
+      if (!story) return { pages: [], complete: !pages.length };
+      const origin = new URL(story.url).origin;
+      const links = new Map(await Promise.all([...originIssues].map(async ([id, candidate]) => {
+        return [id, await pageLinks(candidate, origin)];
       })));
+      const confirmed = [];
+      for (const { origins, ...page } of pages) {
+        if (links.get(issue.id)?.ids.has(page.id) && origins.includes(issue.id)) {
+          confirmed.push(page);
+          continue;
+        }
+        const via = origins.find(id => links.get(id)?.ids.has(page.id));
+        if (!via) continue;
+        const { label, url, revision } = issueCitation(originIssues.get(via));
+        confirmed.push({ ...page, via: { label, url, revision } });
+      }
+      return { pages: confirmed, complete: confirmed.length === pages.length && [...links.values()].every(({ complete }) => complete) };
     },
     async evidence(issue, settings) {
       if (background) throw new Error('Background evidence discovery is disabled');
@@ -185,8 +201,9 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       }
       const readableOrigins = new Set([issue.id, ...issues.map((candidate) => candidate.id)]);
       const pages = linked.pages
-        .filter(({ origins }) => origins.some(({ id }) => readableOrigins.has(id)))
-        .map(({ origins, ...page }) => page);
+        .map((page) => ({ ...page, origins: page.origins.filter((id) => readableOrigins.has(id)) }))
+        .filter(({ origins }) => origins.length);
+      complete &&= pages.length === linked.pages.length;
       if (!pages.length) coverage.push('The standard Jira review found no current readable linked Confluence page.');
       coverage.push('Only accessible, unchanged sources are shown. Some sources may be omitted or unavailable; no hidden titles, URLs, or excerpts are returned. Evidence beyond the quoted passage requires opening the source.');
       return { issues, pages, checkedPageIds: linked.checkedPageIds, complete, coverage };

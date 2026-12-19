@@ -39,6 +39,9 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR16** · Two requests can both involve an outage while serving different needs. If audience, scope and outcome are usable on both and all three differ, withhold the AI-only suggestion before following links. Mark the comparison limited. Preserve exact matches and allow sparse Stories to use AI. Keep a model-only suggestion in its own comparison. Never present its owner recommendation as the history behind a demand question.
 
+- **IR17** · For a launch conflict, show the proposed and earliest dates, decision owner and a short verbatim decision when available. Keep the source chain in order from the current Story through the Jira ticket carrying the link to the Confluence decision. Prefer a direct link when it still exists.
+- **IR18** · After AI comparison, confirm each contributing Jira ticket still links to the page. If one path disappears, use another verified path. If none survives, discard that page, its findings and its planning notes together. Retain independent findings and signal limited coverage. Keep source discovery out of the issue-created trigger.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

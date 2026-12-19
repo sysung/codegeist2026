@@ -42,6 +42,7 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
           {finding.history && <Text>
             <Text as="span" weight="semibold">{finding.history.label} · </Text>
             {finding.history.text}
+            {finding.history.via && <> · <Link href={finding.history.via.url} openNewTab>{finding.history.via.label}</Link></>}
             {finding.history.source && <> · <Link href={finding.history.source.url} openNewTab>{finding.history.source.label}</Link></>}
           </Text>}
         </Stack>
@@ -89,7 +90,7 @@ function Evidence({ review }) {
   if (prior && !prior.inComparison) {
     const date = review.findings.find((item) => item.earliest && item.source.url === prior.source?.url);
     extra.push({ id: 'history', severity: date ? 'warning' : 'context', text: `${prior.label} · ${prior.text} ${prior.question}`,
-      citations: prior.source ? [prior.source] : [] });
+      citations: [prior.via, prior.source].filter(Boolean) });
   }
   const rows = [...matches, ...review.observations, ...extra].sort((a, b) => rank[a.severity] - rank[b.severity]);
   const unique = [...new Map(rows.map((row) => [JSON.stringify([row.text, row.citations.map((c) => c.url)]), row])).values()];
