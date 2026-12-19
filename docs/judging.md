@@ -54,6 +54,7 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Round 13 · Development 3.41–3.42 | 80 / 80 / 40 / 80 / 60 | 68 | One reviewer can raise both points. Jira displayed the concern correctly. One Graph run showed an unrelated timetable No-go on the check-in request. |
 | Round 14 · Development 3.43 | 80 / 80 / 40 / 80 / 60 | 68 | [Controlled replay and 18 Jira reviews](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) kept the timetables off the RSVP request and retained the intended matches. No outside installation or owner decision was observed. |
 | Round 15 · Development 3.44 | 80 / 80 / 40 / 80 / 60 | 68 | Jira and Graph both cited the ticket carrying the Confluence link. A controlled unlink removed the outdated warning. One live run also suggested the unrelated shuttle. |
+| Round 16 · Development 3.45 | 80 / 80 / 40 / 80 / 60 | 68 | [Matched replay](rehearsal/graph-reliability.md#what-counts-as-overlap) kept weak matches out of warnings. The live runs tied at 18 expected results per build. We observed no new owner decision. |
 
 ### Why the score stopped moving
 

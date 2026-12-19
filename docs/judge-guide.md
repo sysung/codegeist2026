@@ -101,7 +101,7 @@ Validation: Observe students finding a previously saved event.
 
    **Evidence** stays selected and shows **Pilot success threshold**. **Review** retains the related-work warning, clears **Pilot threshold missing**, and resets the checkboxes. Confirm the Story’s Jira status stayed unchanged during the review.
 
-A warning icon beside **Evidence** means a comparison was incomplete. Check prior work directly before assuming the request is new.
+An **AI · Same need?** question links to a request with too little shared wording for a warning. It cannot carry a previous decision into this review. A warning icon beside **Evidence** means a comparison was incomplete. Check prior work directly before assuming the request is new.
 
 ### Check whether a feature is worth building
 

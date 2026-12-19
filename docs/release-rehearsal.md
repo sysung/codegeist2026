@@ -4,7 +4,9 @@
 
 ## Current development build
 
-Development 3.43 runs application source `fa5af1a`. [Eighteen Jira reviews and a controlled replay](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) cover an unrelated No-go, a real timetable conflict in the sandbox and a quiet control.
+Development 3.45 runs application source `a2f4eff`. [Compare the warnings](rehearsal/graph-reliability.md#what-counts-as-overlap) across six Stories. The owner can [follow the proposed date](rehearsal/graph-reliability.md#why-does-this-decision-apply) through Jira to the accepted decision. Weak AI leads stay in Evidence.
+
+Development 3.43 ran application source `fa5af1a`. [Eighteen Jira reviews and a controlled replay](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) cover an unrelated No-go, a real timetable conflict in the sandbox and a quiet control.
 
 [One organizer, two comments](rehearsal/mvp-cases.md#can-a-product-owner-raise-a-concern-without-reporting-a-failure) shows the concern and the owner’s own alternative on a narrow screen. [Compare two gates](rehearsal/failure-rates.md) to see which failures might justify offline access. We restored the original Story after checking both tabs.
 
