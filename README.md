@@ -22,7 +22,17 @@ Opening the panel or refreshing requests Teamwork Graph and AI. A warning icon b
 
 ## Install TicketAdvisor into Jira
 
-Use Node.js 22 and a Jira Cloud site where you are an admin. For a **new app**, run these commands from the repo root. Replace `YOUR-SITE` with your site name.
+### Judges: use the production installation link
+
+1. Open the installation link in the Devpost submission as an **Atlassian organization admin**. A site admin alone cannot approve the [Teamwork Graph scopes](https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/#teamwork-graph-api).
+2. A Jira admin with the global **Administer Jira** permission enrolls the backlog in **Jira settings → Marketplace apps → TicketAdvisor**. Then open an enrolled Story and choose **View app actions → TicketAdvisor**.
+3. If the panel is missing, verify TicketAdvisor is installed on the selected Jira site and that the Story matches the enrolled project, issue type, and status. The submission link installs **production**; the `development` commands below apply only to installing from source.
+
+**Before submitting:** Test the exact production link on a fresh Jira site, then open the public YouTube demo while signed out. Use a site with Confluence connected for the linked-page example.
+
+### Install from source for development
+
+Use Node.js 22 and a Jira Cloud test site where you are an **Atlassian organization admin**. For a **new app**, run these commands from the repo root. Replace `YOUR-SITE` with your site name.
 
 ```sh
 npm ci
