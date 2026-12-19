@@ -206,7 +206,8 @@ function Panel() {
       <Text as="span" weight="semibold">Story changed · </Text>{review.changes.story}
       {' · '}<Link href={story.url} openNewTab>{story.label}</Link>
     </Text>}
-    {review?.changes?.missing && <Text color={advisoryColor}>A previous launch check could not be repeated.</Text>}
+    {review?.changes?.missing && !findings.some(f => f.id === 'launch-gap' || f.id === 'decision') &&
+      <Text color={advisoryColor}>A previous launch check could not be repeated.</Text>}
     {valid && (tab === 'Review' ? <Stack space="space.150">
         {changedSources.size > 0 && <Inline alignBlock="center" space="space.100" shouldWrap>
           <Text color={advisoryColor}>Evidence changed for {[...changedSources].join(', ')}.</Text>

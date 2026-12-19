@@ -78,6 +78,12 @@ One owner asked how a manual list would work and questioned whether presenting i
 
 [Sandbox cases and observed results](../../docs/rehearsal/mvp-cases.md) · [Scoring](../../docs/judging.md)
 
+## When a proposed date cannot be checked
+
+- **IR33** · On every viewer review with a single valid proposed date, ask the owner to verify timing if no matching launch decision can be checked. Distinguish an incomplete lookup from a search that found no applicable decision. Neither establishes that a hold exists.
+- Keep this question visible after a second Refresh and after reopening. Cite only the current Story. Never repeat details of a missing source. If a readable decision already raises a verification question, avoid a second one.
+- A verified condition answers for its own source. If another linked page cannot be checked, keep a separate warning. Unrelated AI or title comparisons must not invalidate a verified date. Do not keep any new history.
+
 ## Comparing informal requests
 
 - A partial “As a student, I want …” states an audience and a need. Ask about the benefit when it is missing.

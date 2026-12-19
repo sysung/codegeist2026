@@ -471,6 +471,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.impact = 'Related sources still need a viewer review.';
     overlap.action = 'Open the panel to compare accessible work.';
   }
+  const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
   const launchChecks = [];
   let unverifiedObligation;
   let hasPriorDecision = false;
@@ -488,7 +489,6 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       if (storyDuplicates.has(key) || decisionDuplicates.has(key) || isUnresolved(fields[key]) || isUnresolved(record[key])) return 'unknown';
       return fields[key].toLowerCase() === record[key].toLowerCase() ? 'matches' : 'different';
     });
-    const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
     const pageSources = [...storySources, ...(page.via ? [page.via] : []), page.citation];
     const applicable = record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
         !('superseded by' in record) && validDate(record['not before']);
@@ -561,6 +561,15 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   // The strictest date leads. Meeting it says nothing about the other terms.
   launchChecks.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
   const proposed = fields['proposed date'];
+  if (!evidence.provisional && !unverifiedObligation && !storyDuplicates.has('proposed date') &&
+      validDate(proposed) && (!launchChecks.length || evidence.pageGap)) {
+    const impact = launchChecks.length ? `Some linked sources for ${proposed} could not be checked.`
+      : evidence.pageGap || !evidence.complete ? `The review could not verify the proposed date of ${proposed}.`
+      : `No matching decision was found for the proposed date of ${proposed}.`;
+    const action = 'Check with the release owner or link the decision and refresh.';
+    findings.push({ id: 'launch-gap', title: 'Launch date', severity: 'warning', label: 'Check launch timing',
+      impact, action, detail: impact, missing: [], source: origin, citations: storySources });
+  }
   for (const [index, check] of launchChecks.entries()) {
     const { date, owner, decision, source, path, citations } = check;
     const history = decision ? { label: 'Accepted decision', text: `“${decision}”`, source } : undefined;
@@ -679,7 +688,8 @@ export async function reviewForViewer({ issueId, sources, settings, store, enhan
     const confirmed = evidence.pages.length
       ? await sources.confirmPages(fresh, evidence.pages, [fresh, ...evidence.issues])
       : { pages: [], complete: true };
-    current = reviewIssue(fresh, { ...evidence, pages: confirmed.pages, complete: evidence.complete && confirmed.complete });
+    current = reviewIssue(fresh, { ...evidence, pages: confirmed.pages, pageGap: evidence.pageGap || !confirmed.complete,
+      complete: evidence.complete && confirmed.complete });
   }
   current.automatic = 'Fresh viewer review. No automatic result confirmed for this revision.';
   if (automatic?.revision === fresh.fields.updated) {

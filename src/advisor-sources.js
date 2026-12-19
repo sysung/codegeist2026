@@ -272,7 +272,8 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       complete &&= pages.length === linked.pages.length;
       if (!pages.length) coverage.push('The standard Jira review found no current readable linked Confluence page.');
       coverage.push('Only accessible, unchanged sources are shown. Some sources may be omitted or unavailable; no hidden titles, URLs, or excerpts are returned. Evidence beyond the quoted passage requires opening the source.');
-      return { issues, pages, checkedPageIds: linked.checkedPageIds, complete, coverage };
+      const pageGap = !linked.complete || pages.length !== linked.pages.length;
+      return { issues, pages, checkedPageIds: linked.checkedPageIds, pageGap, complete, coverage };
     },
   };
 }

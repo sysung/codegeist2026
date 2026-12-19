@@ -229,7 +229,11 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
         comparison: compareStories(issue, current, { includeHistory: basis === 'structured' }), basis };
     }),
   };
-  const verified = { ...evidence, pages: confirmed.pages, complete: evidence.complete && confirmed.complete };
+  // A missing linked page affects date checks. Unrelated AI omissions do not.
+  const pageGap = evidence.pageGap || linked?.complete === false || !confirmed.complete ||
+    confirmed.pages.length !== priorPages.length;
+  const verified = { ...evidence, pages: confirmed.pages, pageGap,
+    complete: evidence.complete && !pageGap && graph.status === 'complete' && !candidateChanged };
   const review = reviewIssue(issue, { ...verified, graphMatches: result.matches });
   const reuse = review.findings.find(finding => finding.id === 'reuse' && finding.severity === 'positive');
   if (reuse) {
