@@ -16,7 +16,7 @@ Development 3.51 runs application source `a33fe72`. The [81-second demo](judge-g
 
 ### Earlier rehearsals
 
-Development 3.49 ran application source `335a3c2`. In the [55-second replay](judge-guide.md#replay-the-launch-review), two unlinked Stories led to the accepted Confluence decision. Saving February 1 and a new owner hold cleared the January 15 conflict. Both tabs showed the saved condition, the question and the current Story link. We restored all nine original lines on RULETRACE-11 and reloaded. The No-go, date conflict, missing pilot threshold and RULETRACE-10 overlap returned.
+Development 3.49 ran application source `335a3c2`. In the earlier 55-second recording, two unlinked Stories led to the accepted Confluence decision. Saving February 1 and a new owner hold cleared the January 15 conflict. Both tabs showed the saved condition, the question and the current Story link. We restored all nine original lines on RULETRACE-11 and reloaded. The No-go, date conflict, missing pilot threshold and RULETRACE-10 overlap returned.
 
 Development 3.47 ran `defac15`. [The public Jira replay](rehearsal/public-requests.md) isolates ranking within a fixed candidate pool.
 
@@ -55,6 +55,6 @@ Application source `7f2797c2d4772fa99c193f2e4f2bd17abc4f0910`.
 
 ## Still to prove
 
-- A separate Jira site admin installs from the external link with only the supplied instructions. Forge returned the existing demo site for this account.
+- An independent Atlassian organization admin installs from the external link with only the supplied instructions. Forge returned the existing demo site for this account.
 - A second viewer without access to a previously readable issue or page receives no restricted text, link or hint. Recheck after revoking access during comparison.
 - A product owner measures actual decision changes and false positives on ordinary backlog work. [Rubric and release gates](judging.md)

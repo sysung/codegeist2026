@@ -27,6 +27,7 @@ Scores follow the order above. Each review uses the app evidence and the supplie
 | 19 · `e1df89d` | 19/17/18/17/19 | 18/17/17/16/18 | 88 | [One owner follows the source and saves a hold](../judge-guide.md#replay-the-launch-review). The software reviewer asked what happens if the owner changes only the date. The product reviewer wanted the demo to explain earlier that the Stories had no link. |
 | 20 · `7eb86ac` | 19/18/19/18/19 | 19/17/18/17/18 | 91 | Both reviewers examined the new date-only result and the same 3.49 film. The source stayed visible. A green date check still risked suggesting clearance. Both reviewers flagged a question that treated “start time” as an action. |
 | 21 · `a33fe72` | 19/19/19/18/20 | 19/19/18/17/19 | 93.5 | Reviewers inspected selected frames from the new 81-second demo. The question now asks for an outcome and a count. The next gaps are reproducing the filmed workflow and seeing it used in a real backlog outside the campus example. |
+| 22 · same application | 19/19/19/18/20 | 19/19/18/17/19 | 93.5 | Judges now have [all inputs in the testing field](../submission.md#testing-instructions-field). A local replay confirmed the behavior. Neither reviewer awarded points for another rehearsal of the same example. |
 
 ### What changed in round 18?
 
@@ -49,3 +50,11 @@ The independent reviewer preferred the version that kept the source with its obs
 In the date-only rehearsal, 3.50 asked about attempts to “start time in airplane mode”. It had treated the second item in “room and start time” as an action. The two proposals scored 19/25 and 22/25 in the cross-review. One still misread “Sign In and Sign Out” as an attempted sign-out. The other recognized one very specific check-in phrase.
 
 Development 3.51 uses the short saved outcome and asks for failed attempts out of the total. Longer or unsuitable wording gets a general count question. The date check also stays yellow and points to the accepted decision. A matching date alone cannot verify the other conditions. [See the live replay results](../release-rehearsal.md#current-development-build).
+
+### Can a judge reproduce the demo without this repository?
+
+The two draft walkthroughs scored 22/25 and 23/25. The final version combines numbered steps with an explicit fallback and supplies both complete Descriptions. The judge can paste each independently without copying a page link into the wrong Story. The installation step requires an [Atlassian organization admin](https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/#teamwork-graph-api).
+
+We passed the four text blocks through the application locally. With simulated Jira, Confluence and Graph responses and an empty model selection, the field comparison preserved all three citations. The 17-day warning changed to a timing advisory. The owner hold appeared only after the second edit. This exercise checks the supplied text. It cannot verify installation or Graph indexing on a judge's site.
+
+**Why the score held** · A second rehearsal cannot establish real-world impact. Both reviewers recommended keeping the feature set stable. An independent installation and an ordinary backlog decision would give us new evidence. A generated Suggestions box would address neither gap.

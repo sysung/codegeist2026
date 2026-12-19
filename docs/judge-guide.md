@@ -4,9 +4,9 @@ The walkthrough checks a clean Story, a cited overlap, and a warning that clears
 
 ## Install on your site
 
-Use a Jira Cloud test site. A site admin installs the app, and a Jira admin with global **Administer Jira** enrolls the backlog. The walkthrough uses permission to browse the project and create, edit, and link Stories. [Forge setup and test sites](https://developer.atlassian.com/platform/forge/getting-started/) · [Forge installation permissions](https://developer.atlassian.com/platform/forge/contributors/#roles-and-permissions)
+Use a Jira Cloud test site. An [Atlassian organization admin](https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/#teamwork-graph-api) installs the app because it requests Teamwork Graph access, and a Jira admin with global **Administer Jira** enrolls the backlog. The walkthrough uses permission to browse the project and create, edit, and link Stories. [Forge setup and test sites](https://developer.atlassian.com/platform/forge/getting-started/) · [Forge installation permissions](https://developer.atlassian.com/platform/forge/contributors/#roles-and-permissions)
 
-**Installation link.** Open the supplied link as a site admin, choose your Jira test site, and approve the requested access. Once TicketAdvisor appears in the site’s installed apps, [enroll one backlog](#enroll-one-backlog). [Install a shared Forge app](https://developer.atlassian.com/platform/forge/distribute-your-apps/)
+**Installation link.** Open the supplied link as an organization admin and approve Jira access on your test site. Include Confluence on the same site for the launch review. Once TicketAdvisor appears in the site’s installed apps, [enroll one backlog](#enroll-one-backlog). [Install a shared Forge app](https://developer.atlassian.com/platform/forge/distribute-your-apps/)
 
 ### Install from the source archive
 
