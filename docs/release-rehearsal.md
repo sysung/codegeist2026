@@ -4,7 +4,11 @@
 
 ## Current development build
 
-Development 3.51 runs application source `a33fe72`. The [81-second demo](judge-guide.md#replay-the-launch-review) shows an unlinked Story, the 17-day conflict, a date-only correction and a separate owner edit. We opened the actual linked Confluence record in its own tab. The recording switches to that page for the source check.
+Development 3.52 · In the [52-second Jira demo](judge-guide.md#replay-the-green-checks-demo), RULETRACE-9 starts with three yellow warnings. After the owner saved the outcome, acceptance criteria and visibility rule and chose Refresh, the three matching checks turned green. The empty warning heading disappeared. The Story stayed in Backlog. We toggled the acceptance checkbox by keyboard and restored the original 14 lines. On reload, all six original checks returned.
+
+### Earlier rehearsals
+
+Development 3.51 ran application source `a33fe72`. The [81-second demo](judge-guide.md#replay-the-launch-review) shows an unlinked Story, the 17-day conflict, a date-only correction and a separate owner edit. We opened the actual linked Confluence record in its own tab. The recording switches to that page for the source check.
 
 | Sandbox check | Observed in 3.51 |
 | --- | --- |
@@ -13,8 +17,6 @@ Development 3.51 runs application source `a33fe72`. The [81-second demo](judge-g
 | RULETRACE-11 · Restore and reload | All nine original lines matched. The hold, date conflict, missing pilot threshold and overlap returned. |
 | RULETRACE-12 · Offline RSVP list | The question asked for failed and total attempts when Wi-Fi was down. No evaluation surfaced in the checked sources. |
 | RULETRACE-9 · Quiet control | Six checks met and no warnings. |
-
-### Earlier rehearsals
 
 Development 3.49 ran application source `335a3c2`. In the earlier 55-second recording, two unlinked Stories led to the accepted Confluence decision. Saving February 1 and a new owner hold cleared the January 15 conflict. Both tabs showed the saved condition, the question and the current Story link. We restored all nine original lines on RULETRACE-11 and reloaded. The No-go, date conflict, missing pilot threshold and RULETRACE-10 overlap returned.
 

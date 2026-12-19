@@ -49,6 +49,32 @@ https://YOUR-SITE.atlassian.net/rest/api/3/issue/ISSUE-KEY?fields=project,issuet
 
 Enter `fields.project.id`, `fields.issuetype.id`, and `fields.status.id` from the response. Choose **Save enrollment** and check for **Enrollment saved.** [Jira issue endpoint](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get)
 
+## Replay the green checks demo
+
+In the enrolled backlog, create **Find the last campus shuttle home**. Leave the optional acceptance field empty and paste this into **Description**.
+
+```text
+Audience: Students
+User need: Find the last shuttle home from the library
+Outcome: TBD
+Acceptance criteria: TBD
+Visibility: TBD
+```
+
+1. Save and open **View app actions → TicketAdvisor**. Look for three yellow warnings about the benefit, acceptance criteria and visibility.
+2. Replace the last three lines with the following answers.
+
+   ```text
+   Outcome: Reach the stop before the last shuttle leaves.
+   Acceptance criteria: Show the final departure time and stop for the selected day.
+   Visibility: All students can view the timetable. Only transit staff can edit it.
+   ```
+
+3. Save the Story. Press **Refresh** in the top right of TicketAdvisor.
+4. Look for **User and benefit stated**, **Acceptance criteria stated** and **Visibility rule stated** in green. Any unrelated warnings still apply. In the filmed example, all three warnings cleared and the Story stayed in Backlog.
+
+Green means the Story states the requirement. The owner still decides whether to proceed. Ticking a box only marks it as read.
+
 ## Walk through Review and Evidence
 
 Use the same project, Story type, and enrolled status for all three issues. Paste the following lines into each Story’s **Description** and save them as separate paragraphs. Open the Jira issue itself, then choose **View app actions → TicketAdvisor** and wait for **Review** and **Evidence**.

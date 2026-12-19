@@ -12,21 +12,25 @@ const inset = xcss({ paddingInlineStart: 'space.300' });
 
 const advisoryColor = 'color.text.accent.yellow';
 
-function FindingGroup({ label, advisory = false, empty, findings, marks, toggle }) {
+function FindingGroup({ label, advisory = false, summary, findings, marks, toggle }) {
+  if (!findings.length) return null;
+  const prefix = advisory ? 'ta-warning' : 'ta-met';
   return <Stack space="space.100">
-    <Heading as="h3">{advisory
-      ? <Text as="span" weight="bold" color={advisoryColor}>{label}</Text>
-      : <Lozenge appearance="success">{label}</Lozenge>}</Heading>
-    {!findings.length && <Text>{empty}</Text>}
+    <Inline alignBlock="center" space="space.100" shouldWrap>
+      <Heading as="h3">{advisory
+        ? <Text as="span" weight="bold" color={advisoryColor}>{label}</Text>
+        : <Lozenge appearance="success">{label}</Lozenge>}</Heading>
+      {summary && <Text>{summary}</Text>}
+    </Inline>
     {findings.map((finding, index) => <Stack key={finding.id} space="space.0">
-      {advisory ? <Inline alignBlock="center" space="space.0">
-        <Checkbox id={`ta-warning-${index}`} isChecked={Boolean(marks[finding.id])} onChange={() => toggle(finding.id)} />
-        <Label labelFor={`ta-warning-${index}`}>
-          <Text as="span" weight="semibold" color={advisoryColor}>
+      <Inline alignBlock="center" space="space.0">
+        <Checkbox id={`${prefix}-${index}`} isChecked={Boolean(marks[finding.id])} onChange={() => toggle(finding.id)} />
+        <Label labelFor={`${prefix}-${index}`}>
+          <Text as="span" weight="semibold" color={advisory ? advisoryColor : 'color.text.success'}>
             {finding.severity === 'critical' ? `Critical · ${finding.label}` : finding.label}
           </Text>
         </Label>
-      </Inline> : <Checkbox label={finding.label} isChecked={Boolean(marks[finding.id])} onChange={() => toggle(finding.id)} />}
+      </Inline>
       <Box xcss={inset}>
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
@@ -130,6 +134,7 @@ function Panel() {
   }
   const valid = review?.kind === 'review';
   const findings = review?.findings ?? [];
+  const met = findings.filter((f) => f.severity === 'positive');
   const planning = planningFor(review);
   const warnings = [
     ...findings.filter((f) => f.severity === 'critical'),
@@ -167,10 +172,10 @@ function Panel() {
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
     {valid && (tab === 'Review' ? <Stack space="space.150">
-        <FindingGroup label="Warnings" advisory
-          empty="No intake warnings in the evidence reviewed." findings={warnings} marks={marks} toggle={toggle} />
-        <FindingGroup label="Checks met" empty="No intake checks confirmed yet."
-          findings={findings.filter((f) => f.severity === 'positive')} marks={marks} toggle={toggle} />
+        <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} />
+        <FindingGroup label="Checks met" findings={met} marks={marks} toggle={toggle}
+          summary={!warnings.length ? 'No intake warnings in the evidence reviewed.' : null} />
+        {!warnings.length && !met.length && <Text>No intake checks confirmed yet.</Text>}
     </Stack> : <Evidence review={review} />)}
   </Stack>;
 }
