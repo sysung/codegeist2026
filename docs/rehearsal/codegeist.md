@@ -24,6 +24,31 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 32 · Do similar tickets cover the same detail?
+
+**85.00/100** · Down 1.67 from round 31. Three independent AI judges examined revision `b013a9a`, development 3.61. They reviewed 17 stills from the 3.56 lab and shuttle film, 15 Jira captures spanning 3.57, 3.59 and 3.61, the public requests, instructions and source. They did not install the app, replay Jira or assess continuous playback.
+
+| Criterion | A | B | C | Mean | Change in mean |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Implementation | 16 | 18 | 17 | 17.00 | −0.67 |
+| Design | 16 | 18 | 17 | 17.00 | 0 |
+| Potential impact | 17 | 17 | 18 | 17.33 | +0.67 |
+| Innovation | 16 | 17 | 17 | 16.67 | −0.67 |
+| Presentation | 16 | 18 | 17 | 17.00 | −1.00 |
+| **Total** | **81** | **88** | **86** | **85.00** | **−1.67** |
+
+| Judge | Main criticism | What would change their mind |
+| --- | --- | --- |
+| A · 81 (−4) | The coverage icon cannot tell the owner which launch evidence is missing. | Show the unresolved check and next action on a phone, then recover the source. |
+| B · 88 (+1) | The public example ends with a question. The note hides its lifetime after saving. | Inspect the search request, record what is still unknown and show the expiry on return. |
+| C · 86 (−2) | Reopening a review can lose the explanation for a missing decision. The film combines two edits. | Reopen with the decision missing, then recover it. Show the page update while the owner still says No-go. |
+
+[All 15 marks, evidence and suggested checks](round-32-feedback.md) · The same film earned three fewer points across the panel. We count that as scoring variation. The implementation concern revealed an existing gap, which we reproduced locally after scoring. The panel did not retain a stale green confirmation.
+
+**Arena synthesis** · Both designs kept short descriptions intact. We chose A’s removal of unused raw citation passages and B’s rule to withhold an entire unsafe or incomplete quote. The design reviewer ranked them 21 and 19 out of 25. Longer requests exposed a separate need. We checked distinctive phrases without changing rank or sending more text to AI. [Live comparison](../release-rehearsal.md#can-the-same-timetable-serve-both-groups)
+
+**Next check** · Show an unresolved launch question after the decision disappears, on a second Refresh and after reopening. Give the owner a way to check it without revealing any inaccessible source. A restored decision should bring back its actual constraint. The feedback reviewer chose C, with A’s phone check and B’s decision example. All three judges finished. Only their product marks count.
+
 ## Round 31 · Would you still make the same call?
 
 **86.67/100** · Development 3.59 at `76c056b`. Each judge independently examined 17 stills from the 3.56 film, six launch screenshots from 3.57 and six [comparison screenshots from 3.59](../release-rehearsal.md#when-should-i-reconsider-a-comparison), plus code and replay instructions. They did not install the app.
