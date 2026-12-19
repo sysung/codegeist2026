@@ -4,6 +4,8 @@ Starting with round 27, three independent AI judges use the [Codegeist 2026 judg
 
 ## How to score each round
 
+**Stop at 50 rounds total.** Count each three-judge evaluation as one round. Stop earlier for the owner's [recorded walkthrough](owner-recording.md) if further scoring would reuse the same evidence. Keep the build stable during recording.
+
 1. Give each judge the [independent brief](judge-brief.md), the five rubric questions below, the same commit, footage or frames, replay instructions and evidence. Keep past scores and peer feedback hidden. Send only the questions from this page.
 2. In chat and in the round report, show one row per judge with their score, change, main criticism and the evidence that could change their mind. Link all five marks and supporting examples for each judge. Ask the same judge to explain unsupported deductions before reporting. Flag any remaining gaps.
 3. Add the three totals and divide by three. Average each criterion the same way. Round only the displayed means to two decimal places.
@@ -23,6 +25,29 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 | Presentation | Does the video show one complete workflow and explain the problem, audience and stakes? |
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
+
+## Round 34 · What changed since my last comparison?
+
+**85.33/100** · Development 3.63 at `5368d14`. A and B valued the specific recheck. C gave the scripted result less weight. The film did not change, so the lower presentation mark reflects judge variation.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 17 | 18 | 17 | 17.33 |
+| Design | 17 | 18 | 17 | 17.33 |
+| Potential impact | 18 | 18 | 16 | 17.33 |
+| Innovation | 17 | 17 | 16 | 16.67 |
+| Presentation | 17 | 17 | 16 | 16.67 |
+| **Total** | **86** | **88** | **82** | **85.33** |
+
+| Judge | Main criticism | What to show |
+| --- | --- | --- |
+| A · 86 (+2) | One launch confirmation can mask the loss of a stricter page. | Reopen after removing just the stricter page. |
+| B · 88 (+3) | The filmed demo ends before the requirement changes. | Explain why sign-in might be shared but stop lookup remains separate. |
+| C · 82 (−3) | The two approvals still look like one edit. | Refresh after Confluence confirms the rooms while No-go remains. |
+
+[All 15 marks](round-34-feedback.md) · [Jira rehearsal](owner-recording.md) · All three identified an obstruction at phone width.
+
+**Arena synthesis** · Both designers favored rule fingerprints over retained passages. The maintainer and reviewer chose A’s check for two readable values and B’s question about the owner’s earlier choice. Older notes and ambiguous labels retain a general cue. Hosted Jira verified the visibility change and saved choice. The separate acceptance field was checked locally.
 
 ## Round 33 · What if the decision disappears?
 

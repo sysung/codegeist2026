@@ -15,11 +15,36 @@ Open [the proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11). S
 
 Keep the panel open between edits. Pause on the remaining yellow hold so viewers can see who made the final decision. [Exact text and setup](../judge-guide.md#replay-the-launch-review) · [Screenshots](../release-rehearsal.md#which-edit-cleared-each-warning)
 
+### Copy for the sandbox
+
+**1. Jira proposal** · Replace the proposed date line with these three lines. Keep the existing No-go. Save and refresh.
+
+```text
+Proposed date: 2027-02-01
+Success threshold: At least 9 of 10 students locate their lab offline.
+Reuse: RULETRACE-10 for offline timetable storage
+```
+
+**2. Confluence** · Append these lines to the mock decision linked from the earlier timetable. Publish and refresh TicketAdvisor before touching Jira.
+
+```text
+Room check: The registrar confirmed the revised lab rooms.
+Launch conditions confirmed for: 2027-02-01
+Confirmed by: Campus product team
+```
+
+**3. Jira proposal** · If you decide to proceed in this example, replace the No-go line with the two lines below. Save and refresh.
+
+```text
+Owner recommendation: Go
+Evidence: A student missed a lab after losing the room number offline.
+```
+
 ## Would you reuse the same work?
 
 This shorter exercise uses [the shuttle Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9). The question is whether public shuttle departures and private lab schedules need separate work. You can disagree with the example.
 
-1. Save the original summary and visibility line. Temporarily change the summary to **Download the last shuttle timetable**. Open TicketAdvisor and refresh. Choose **Compare in Evidence**. Check the link to the lab timetable.
+1. Save the original summary and visibility line. Temporarily change the summary to **Download the last shuttle timetable**. Open TicketAdvisor and refresh. Choose **Compare in Evidence**. Check the link to the lab timetable. If no comparison appears, leave that in the recording.
 2. Choose **Record comparison**. Pick **Different needs** or **Potential reuse**, give a reason and save. What could the two requests share?
 3. In the shuttle Description, replace only the visibility line with `Visibility: Only signed-in students can see saved departures.` Save and refresh.
 4. Look for **Recheck** in Evidence. If you're on Review, choose **Recheck my notes**. Read the new rule next to your original reason. Does it change your answer?
