@@ -16,6 +16,7 @@ Two independent AI reviewers assessed the same two builds and then reviewed the 
 | Round 14 · [AI-only overlap](graph-reliability.md#what-if-the-ai-links-unrelated-work) · `fa5af1a` | 92.5 | 92.5 | 92.5 |
 | Round 15 · [Decision sources](graph-reliability.md#why-does-this-decision-apply) · `fb798a1` | 92.5 | 92.5 | 92.5 |
 | Round 16 · [Overlap warnings](graph-reliability.md#what-counts-as-overlap) · `a2f4eff` | 92.5 | 92.5 | 92.5 |
+| Round 17 · [Title search](graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision) · `ac6bcc0` | 92.5 | 92.5 | 92.5 |
 
 Both reviewers took 2.5 points off Implementation in round 13. An AI match brought an unrelated owner’s No-go into the RSVP review. An unchanged refresh removed it. In round 14 both reviewers restored those points after the controlled replay and live rechecks.
 

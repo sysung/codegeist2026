@@ -55,12 +55,19 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Round 14 · Development 3.43 | 80 / 80 / 40 / 80 / 60 | 68 | [Controlled replay and 18 Jira reviews](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) kept the timetables off the RSVP request and retained the intended matches. No outside installation or owner decision was observed. |
 | Round 15 · Development 3.44 | 80 / 80 / 40 / 80 / 60 | 68 | Jira and Graph both cited the ticket carrying the Confluence link. A controlled unlink removed the outdated warning. One live run also suggested the unrelated shuttle. |
 | Round 16 · Development 3.45 | 80 / 80 / 40 / 80 / 60 | 68 | [Matched replay](rehearsal/graph-reliability.md#what-counts-as-overlap) kept weak matches out of warnings. The live runs tied at 18 expected results per build. We observed no new owner decision. |
+| Round 17 · Development 3.46 | 80 / 80 / 40 / 80 / 60 | 68 | [One reworded title](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision) exposed an unrelated No-go twice on 3.45. On the same saved Story 3.46 dropped both references. The owner outcome remains unknown. |
 
 ### Why the score stopped moving
 
 The release scale moves in increments of 20 per criterion, or four overall. Tracing the unlinked Story to a dated decision moved innovation up one step. Repeated fixes to that path improved reliability within the same step. A simulated launch change cannot earn the next impact level. The real owner wanted to clarify demand before opening the review, and we observed no change to that decision afterward.
 
 Two independent reviewers also [scored the demo and product against the published criteria](rehearsal/devpost-review.md). Compare revisions within each table. Subtracting one table's result from the other would count a change in measurement as a product improvement.
+
+### Should the MVP suggest a solution?
+
+Keep the question beside the evidence. The organizer needs to know why check-ins failed. Offering a paper list first assumes the bottleneck is access to names. A stale list or a slow lookup could cause the same delay. A timed exercise with fictional names could compare lookup speed, but cannot show how often connectivity caused a delay. [Read the owner example](../specs/003-informational-review/spec.md#what-the-owner-decides).
+
+There is a risk in asking questions alone. A first-time owner may understand the gap and still have no idea where to look. In the next ordinary review, ask the owner which source they would check and what finding would change their mind. If they cannot name either, try a cited investigation prompt before adding a Suggestions box. An unchanged decision with a better reason is worth recording separately from a reversal.
 
 ### What would raise the score?
 

@@ -4,7 +4,9 @@
 
 ## Current development build
 
-Development 3.45 runs application source `a2f4eff`. [Compare the warnings](rehearsal/graph-reliability.md#what-counts-as-overlap) across six Stories. The owner can [follow the proposed date](rehearsal/graph-reliability.md#why-does-this-decision-apply) through Jira to the accepted decision. Weak AI leads stay in Evidence.
+Development 3.46 runs application source `ac6bcc0`. [Changing only the RSVP title](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision) exposed an unrelated lab recommendation on 3.45. The new build removed it from both tabs. We restored the title and confirmed the expected findings in 18 reviews across six Stories.
+
+Development 3.45 ran application source `a2f4eff`. [Compare the warnings](rehearsal/graph-reliability.md#what-counts-as-overlap) across six Stories. The owner can [follow the proposed date](rehearsal/graph-reliability.md#why-does-this-decision-apply) through Jira to the accepted decision. Weak AI leads stay in Evidence.
 
 Development 3.43 ran application source `fa5af1a`. [Eighteen Jira reviews and a controlled replay](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) cover an unrelated No-go, a real timetable conflict in the sandbox and a quiet control.
 
