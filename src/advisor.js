@@ -195,7 +195,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const unambiguous = ['status', 'owner', 'audience', 'scope', 'not before'].every((key) => labels.filter((label) => label === key).length === 1);
     const applies = ['audience', 'scope'].every((key) => fields[key] && record[key] && fields[key].toLowerCase() === record[key].toLowerCase());
     const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
-    const pageSources = [...storySources, page.citation];
+    const pageSources = [...storySources, ...(page.via ? [page.via] : []), page.citation];
     if (record['not before'] && record.status === 'Accepted' && record.owner && unambiguous && applies && !record['superseded by'] && validDate(record['not before']) && validDate(fields['proposed date'])) {
       if (fields['proposed date'] < record['not before']) {
         verifiedConflict = true;
@@ -207,17 +207,18 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         risk.source = page.citation;
         risk.action = 'Confirm the earliest date with the decision owner.';
         risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
+        if (page.via && !risk.citations.some(({ url }) => url === page.via.url)) risk.citations.push(page.via);
         risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
       } else {
         observe(page.id, 'context', `The proposed date meets the decision’s earliest date of ${record['not before']}.`, pageSources);
       }
     } else if ((record['not before'] || record['superseded by']) &&
         !['audience', 'scope'].some((key) => fields[key] && record[key] && fields[key].toLowerCase() !== record[key].toLowerCase())) {
-      unverifiedObligation ??= page.citation;
+      unverifiedObligation ??= { source: page.citation, citations: page.via ? pageSources : [page.citation] };
       observe(page.id, 'warning', 'Check whether this decision still applies to the proposed work.', pageSources);
     } else {
       const text = record.decision ? `Earlier decision · ${record.decision}` : 'Linked project documentation';
-      observe(page.id, 'context', text, [page.citation]);
+      observe(page.id, 'context', text, page.via ? pageSources : [page.citation]);
     }
   }
   if (unverifiedObligation) overlap.detail += ' Verify the possible obligation or replacement decision.';
@@ -229,8 +230,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     findings.push({
       id: 'decision', title: 'Linked decision', severity: 'warning',
       label: 'Decision needs verification', impact: 'A prior commitment may limit the proposed work.',
-      action: 'Confirm the current decision with its owner.', source: unverifiedObligation,
-      citations: [unverifiedObligation], missing: [], detail: 'Check whether this decision still applies.',
+      action: 'Confirm the current decision with its owner.', ...unverifiedObligation,
+      missing: [], detail: 'Check whether this decision still applies.',
     });
     if (!evidence.issues.length) overlap.severity = 'context';
   }
@@ -283,14 +284,16 @@ export async function reviewForViewer({ issueId, sources, settings, store, enhan
   const evidence = await sources.evidence(issue, settings);
   const fresh = await sources.readIssue(issueId);
   if (!fresh || fresh.fields.updated !== issue.fields.updated) return { kind: 'stale' };
-  const current = reviewIssue(fresh, evidence);
+  let current = reviewIssue(fresh, evidence);
+  if (enhance) {
+    const { linkedPages, ...graph } = await enhance({ issue: fresh, evidence, review: current, sources, settings });
+    if (graph.stale) return { kind: 'stale' };
+    if (linkedPages?.length) current = reviewIssue(fresh, { ...evidence, pages: [...evidence.pages, ...linkedPages] });
+    current.graph = graph;
+  }
   current.automatic = 'Fresh viewer review. No automatic result confirmed for this revision.';
   if (automatic?.revision === fresh.fields.updated) {
     current.automatic = 'Prepared automatically when this story was saved.';
-  }
-  if (enhance) {
-    current.graph = await enhance({ issue: fresh, evidence, review: current, sources, settings });
-    if (current.graph.stale) return { kind: 'stale' };
   }
   return current;
 }

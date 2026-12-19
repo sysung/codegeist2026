@@ -33,3 +33,21 @@ Same sandbox, account and three saved Stories on December 19, 2026. The seeded p
 Two isolated versions competed on decision value, fidelity, differentiation, effort and privacy, and repeatability. The independent review ranked B (21/25) ahead of A (18/25). The maintainer scored B 4/4/4/5/4 and A 4/4/4/3/4. Both favored B’s short Review and paired Evidence. A contributed the field-specific question. We rejected repeating long criteria in each checkbox. A local run with the guide's matching outcomes retained both the feed and detail-page criteria.
 
 The desktop review verified keyboard toggling, marks across tab switches, reset on Refresh, both cited links and the control. Tests, build and Forge lint passed. The first narrow viewport capture retained the desktop dimensions.
+
+## Would January 15 work?
+
+A student needs a lab room number when campus Wi-Fi fails. The new Story (11) proposes January 15, 2027. It has no link to the earlier timetable request (10) or to the accepted decision. Only 10 links to the [sandbox decision](https://one-atlas-rqpr.atlassian.net/wiki/pages/viewpage.action?pageId=11108354).
+
+| What the reviewer saw | What the simulated owner did |
+| --- | --- |
+| The proposed Story alone | Keep January 15 tentative. Clarify offline access after sign-out. |
+| Jira suggested 10, 9, 8, 7 and 6. Development 3.20 compared the requests on 11 and 10. | Investigate reuse of 10. Open it to check timing. |
+| Development 3.21 followed the Graph match to the published page on open and Refresh. | Reuse 10. Withdraw January 15. Wait for registrar confirmation and treat February 1 as the earliest launch. |
+
+![The evidence line cites both Jira Stories and the Confluence decision](decision-trail.jpg)
+
+The reviewer was an isolated agent given the information in order. The last step included reading the cited page for the registrar condition. The date comparison runs in code. AI selects related Stories and receives no Confluence text. The native picker showed the earlier Story and took 7.4 seconds to display suggestions on this run. Following its links manually could lead to the same decision. This exercise measures what the surfaces showed, with no claim of human adoption or time saved.
+
+The shuttle Story (9) stayed quiet. The event shortlist (8) surfaced the campus overview through 7 as documentation, without raising a date warning. The source Story (10) lacked a proposed date and prompted verification.
+
+The independent comparison scored A 18/25 and B 17/25. The maintainer scored A 4/4/4/3/4 and B 4/2/4/4/3. A rechecks remote links and preserves the baseline if a Graph page disappears. B contributed the background guard and early exit at the shared three-page limit. The final build checks links against refreshed Stories. No second viewer was available.

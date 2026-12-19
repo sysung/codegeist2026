@@ -32,7 +32,7 @@ function pageId(value, origin) {
   try {
     const url = new URL(value);
     if (url.origin !== origin || url.username || url.password) return null;
-    const id = /\/wiki\/(?:spaces\/[^/]+\/pages\/|pages\/)(\d+)(?:\/|$)/.exec(url.pathname)?.[1] ?? (url.pathname === '/wiki/pages/viewpage.action' ? url.searchParams.get('pageId') : null);
+    const id = /^\/wiki\/(?:spaces\/[^/]+\/pages\/|pages\/)(\d+)(?:\/[^/]*)?$/.exec(url.pathname)?.[1] ?? (url.pathname === '/wiki/pages/viewpage.action' ? url.searchParams.get('pageId') : null);
     return /^[1-9][0-9]*$/.test(id ?? '') ? id : null;
   } catch { return null; }
 }
@@ -87,9 +87,62 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
   async function readPage(id) {
     return read(await actor.requestConfluence(route`/wiki/api/v2/pages/${id}?body-format=atlas_doc_format`));
   }
+  async function pageLinks(candidate, origin) {
+    const remote = await read(await actor.requestJira(route`/rest/api/3/issue/${candidate.id}/remotelink`));
+    const urls = [...links(candidate.fields.description), ...(Array.isArray(remote) ? remote.map((link) => link?.object?.url) : [])];
+    return { ids: new Set(urls.map((url) => pageId(url, origin)).filter(Boolean)), complete: Array.isArray(remote) };
+  }
+
+  async function linkedPages(issue, candidates, { checkedPageIds = [] } = {}) {
+    if (background) throw new Error('Background evidence discovery is disabled');
+    const story = issueCitation(issue);
+    if (!story || checkedPageIds.length >= 3) return { pages: [], checkedPageIds, complete: false };
+    const origin = new URL(story.url).origin;
+
+    let complete = true;
+    const pageOrigins = new Map();
+    const linked = await Promise.all(candidates.map((candidate) => pageLinks(candidate, origin)));
+    for (const [index, { ids, complete: readable }] of linked.entries()) {
+      if (!readable) complete = false;
+      for (const id of ids) {
+        if (checkedPageIds.includes(id)) continue;
+        const origins = pageOrigins.get(id) ?? [];
+        origins.push(candidates[index]);
+        pageOrigins.set(id, origins);
+      }
+    }
+
+    const remaining = 3 - checkedPageIds.length;
+    if (pageOrigins.size > remaining) complete = false;
+    const selectedIds = [...pageOrigins.keys()].slice(0, remaining);
+    const pageResults = await Promise.all(selectedIds.map(async (id) => {
+      const page = await readPage(id);
+      if (!page || page.id !== id || page.status !== 'current' || !Number.isSafeInteger(page.version?.number)) {
+        return null;
+      }
+      let content;
+      try { content = JSON.parse(page.body?.atlas_doc_format?.value); } catch { return null; }
+      const fresh = await readPage(id);
+      if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) return null;
+      const text = documentText(content);
+      const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}`, passage: text.slice(0, 1800) };
+      return { id, text, version: page.version.number, citation, origins: pageOrigins.get(id) };
+    }));
+    const pages = pageResults.filter(Boolean);
+    if (pages.length !== selectedIds.length) complete = false;
+    return { pages, checkedPageIds: [...checkedPageIds, ...selectedIds], complete };
+  }
   return {
     readIssue,
     readPage,
+    linkedPages,
+    async confirmLinks(candidates) {
+      if (background) throw new Error('Background evidence discovery is disabled');
+      return new Map(await Promise.all(candidates.map(async (candidate) => {
+        const origin = new URL(issueCitation(candidate).url).origin;
+        return [candidate.id, await pageLinks(candidate, origin)];
+      })));
+    },
     async evidence(issue, settings) {
       if (background) throw new Error('Background evidence discovery is disabled');
       let complete = true;
@@ -120,35 +173,9 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       const discovered = [...new Map(matches.filter((item) => item.id !== issue.id && item.fields?.project?.id === settings.projectId).map((item) => [item.id, item])).values()];
       if (discovered.length > 6) complete = false;
       const candidates = discovered.slice(0, 6);
-      const citation = issueCitation(issue);
-      const origin = citation ? new URL(citation.url).origin : null;
-      if (!origin) { complete = false; coverage.push('The site URL could not be verified. Citation links and Confluence discovery are unavailable.'); }
-      const pageOrigins = new Map();
-      const linkSources = [issue, ...candidates];
-      const remoteResults = await Promise.all(linkSources.map((candidate) => actor.requestJira(route`/rest/api/3/issue/${candidate.id}/remotelink`).then(read)));
-      for (const [index, candidate] of linkSources.entries()) {
-        const remote = remoteResults[index];
-        if (!remote) complete = false;
-        const urls = [...links(candidate.fields.description), ...(remote ?? []).map((link) => link.object?.url).filter(Boolean)];
-        for (const url of urls) {
-          const id = pageId(url, origin);
-          if (id) {
-            const origins = pageOrigins.get(id) ?? new Set();
-            origins.add(candidate.id);
-            pageOrigins.set(id, origins);
-          }
-        }
-      }
-      if (pageOrigins.size > 3) complete = false;
-      const pageResults = await Promise.all([...pageOrigins.keys()].slice(0, 3).map(async (id) => {
-        const page = await readPage(id);
-        if (!page || page.id !== id || page.status !== 'current' || !Number.isSafeInteger(page.version?.number)) { complete = false; return null; }
-        let content;
-        try { content = JSON.parse(page.body?.atlas_doc_format?.value); } catch { complete = false; return null; }
-        const fresh = await readPage(id);
-        if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) { complete = false; return null; }
-        return { id, text: documentText(content), version: page.version.number, citation: { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}`, passage: documentText(content).slice(0, 1800) } };
-      }));
+      if (!issueCitation(issue)) coverage.push('The site URL could not be verified. Citation links and Confluence discovery are unavailable.');
+      const linked = await linkedPages(issue, [issue, ...candidates]);
+      complete &&= linked.complete;
       const issues = [];
       const refreshed = await Promise.all(candidates.map((candidate) => readIssue(candidate.id)));
       for (const [index, candidate] of candidates.entries()) {
@@ -157,11 +184,12 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         else complete = false;
       }
       const readableOrigins = new Set([issue.id, ...issues.map((candidate) => candidate.id)]);
-      const pages = pageResults.filter((page) =>
-        page && [...pageOrigins.get(page.id)].some((id) => readableOrigins.has(id)));
-      if (!pages.length) coverage.push('No current readable linked Confluence page was found.');
+      const pages = linked.pages
+        .filter(({ origins }) => origins.some(({ id }) => readableOrigins.has(id)))
+        .map(({ origins, ...page }) => page);
+      if (!pages.length) coverage.push('The standard Jira review found no current readable linked Confluence page.');
       coverage.push('Only accessible, unchanged sources are shown. Some sources may be omitted or unavailable; no hidden titles, URLs, or excerpts are returned. Evidence beyond the quoted passage requires opening the source.');
-      return { issues, pages, complete, coverage };
+      return { issues, pages, checkedPageIds: linked.checkedPageIds, complete, coverage };
     },
   };
 }
