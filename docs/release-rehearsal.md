@@ -1,0 +1,20 @@
+# TicketAdvisor release rehearsal
+
+**December 19, 2026** · Application source `7f2797c2d4772fa99c193f2e4f2bd17abc4f0910` on [PR #4](https://github.com/sysung/codegeist2026/pull/4).
+
+| Surface | What happened |
+| --- | --- |
+| Clean Node.js 22 directory | Installed 1,215 packages from the lockfile. npm reported peer and deprecation warnings. Build and all 10 existing tests passed. The inherited tests cover deployment preparation and older relay behavior. |
+| Admin | A malformed key failed before preview. RULETRACE-8 returned project 10266, type 10022 and status 10032. The existing optional field was preserved. |
+| Development 3.16–3.17 | The event comparison went missing. Logs included a truncated response and later rejected comparisons. We reduced the output contract, increased the completion budget and added a saved-outcome fallback for verbose explanations. Unknown keys remain excluded. |
+| Development 3.18 | On RULETRACE-8, first open and two refreshes surfaced RULETRACE-7 with both source URLs. RULETRACE-7 showed the reverse and the Campus Commons Confluence link. RULETRACE-6 showed only the three checks met. |
+| Video | The captioned 46-second [PR walkthrough](https://github.com/sysung/codegeist2026/pull/4) shows development 3.18, a checked finding, Evidence, Refresh and the original Story. The final owner decision is illustrative. |
+| Development 3.19 and production 2.0 | Forge lint and deployment passed. Same panel and comparison logic as the recording. Automatic review storage now keeps revision, finding IDs and severities for 12 hours. |
+| Production install | Installed Jira and Confluence on the existing demo site. New empty settings opened in lookup mode. Saved the scope above with customfield_10594 and reloaded to verify. RULETRACE-8 cited RULETRACE-7 on first open and after Refresh. Removed the temporary production installation to avoid a duplicate menu. The original development installation remains. Production distribution stays private. |
+| Local review function | A January 15 proposal conflicted with a February 1 boundary. Changing to February 1 cleared the conflict. A denied input Story returned unavailable. These are local observations. |
+
+## Still to prove
+
+- A separate Jira site admin installs from the external link with only the supplied instructions. Forge returned the existing demo site for this account.
+- A second viewer without access to a previously readable issue or page receives no restricted text, link or hint. Recheck after revoking access during comparison.
+- A product owner measures actual decision changes and false positives on ordinary backlog work. [Rubric and release gates](judging.md)
