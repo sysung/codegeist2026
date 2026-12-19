@@ -148,3 +148,22 @@ We restored G2 on 9 and C3 on 11, then reopened 6, 7 and 8. The profile Story st
 **Local only** · The configured acceptance field took precedence. A placeholder decision owner or explicit undecided decision triggered verification. Removing the optional Decision label from an otherwise valid commitment preserved the date conflict. An unrelated blank replacement field stayed contextual.
 
 **Implementation choice** · The independent reviewer preferred B 20/25 over A 19/25 for date handling. The maintainer scored A 4/3/4/5/3 and B 3/4/4/5/2. Both broke at least one comparison because a callback received an array index as its second argument. B failed on ordinary related Stories. We used A’s duplicate tracking and separate pilot case, B’s trimmed labels and broader placeholder recognition, and fixed the callback. Matching is limited to recognized whole answers.
+
+## Would offline check-in help?
+
+The product owner chose **Clarify** before seeing TicketAdvisor. A crowded venue might have reliable Wi-Fi. We need to know whether outages actually prevent check-in, whether someone already investigated the problem, and what a smaller change could achieve.
+
+[Story 12](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12) asks club organizers to use an offline RSVP list that expires after the event. The [product overview](https://one-atlas-rqpr.atlassian.net/wiki/spaces/TICKETADVISOR/overview) describes reservations and cancellations. We found no evaluation of offline check-in there. The manual overview check was separate from the app review.
+
+![Jira shows a yellow advisory asking how often check-in fails and proposing a smaller trial](demand.jpg)
+
+| Case | Change to 12 | Observed in development 3.26 |
+| --- | --- | --- |
+| P1 | Original Story | Three checks plus one advisory. Count failed attempts. Try a manual checklist with mock names. |
+| P2 | Add a Prior decisions note about reliable Wi-Fi at a staffed entrance and an Alternatives line suggesting a staffed desk. | Both tabs quote the earlier note with a Story link. Review asks what the new proposal adds and compares the saved alternative. |
+| P3 | Write “We assume crowded venues have bad Wi-Fi” under Evidence. | False pass. It treated an assumption as evidence. |
+| P4 | Replace that assumption with a fictional drill where two of twenty people could not check in. | Evidence recorded. A drill shows the failure mode but cannot establish how often it occurs at real events. |
+
+The native picker suggested the lab, event and shuttle examples. A suggestion alone cannot establish that someone evaluated this feature. We restored the original Story after the edits.
+
+**Implementation choice** · The independent reviewer preferred B 21/25 to A 14/25. The maintainer scored B 4/4/4/4/4 and A 4/2/3/4/2. B uses saved wording for a small trial and keeps Confluence text out of the model. A contributed audience and scope matching for earlier decisions and reuse of a saved alternative. We kept the prompts with the relevant checkbox. The Graph comparison still uses one model call.

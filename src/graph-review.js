@@ -1,4 +1,5 @@
 import api from '@forge/api';
+import { planningAdvice } from './planning.js';
 import { chat } from '@forge/llm';
 import { compareStories, documentText, issueCitation } from './advisor.js';
 
@@ -143,8 +144,10 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   ).map(({ id }) => id));
   if (refreshed.slice(0, 1 + evidence.issues.length).some(changed) ||
       evidence.pages.some(({ id }) => !freshPageIds.has(id))) return { ...graph, stale: true };
-  if (refreshed.some(changed)) return { ...graph, status: 'partial' };
-  if (!response) return graph;
+  if (refreshed.some(changed) || !response) {
+    if (refreshed.some(changed)) graph.status = 'partial';
+    return { ...graph, planning: planningAdvice(issue, review, evidence, graph) };
+  }
 
   if (matches.size !== response.matches.length) console.warn('TicketAdvisor agent: dropped invalid comparison');
   const originIds = new Set(graphPages.flatMap((page) => page.origins.map(({ id }) => id)));
@@ -160,7 +163,7 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   }
   const partial = (linked && !linked.complete) || linkedPages.length !== graphPages.length ||
     [...links.values()].some((result) => !result.complete);
-  return {
+  const result = {
     ...graph,
     status: partial ? 'partial' : graph.status,
     linkedPages,
@@ -171,4 +174,6 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
       comparison: compareStories(issue, candidate),
     })),
   };
+  result.planning = planningAdvice(issue, review, { ...evidence, pages: [...evidence.pages, ...linkedPages] }, result);
+  return result;
 }

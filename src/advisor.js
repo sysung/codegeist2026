@@ -81,7 +81,7 @@ function isUnanswered(value) {
   return !answer || /^(unknown|tbd|todo|not sure|placeholder|n\/a|pending|undecided|unresolved|unassigned|(not(?: yet)?|to be) (decided|determined|defined|confirmed|specified|assigned|identified|named|set)|\?+|\.{2,})[.!?]*$/i.test(answer);
 }
 
-function isUnresolved(value) {
+export function isUnresolved(value) {
   return isUnanswered(value) || /^(none|not available|not applicable|not yet)[.!?]*$/i.test(value.trim());
 }
 
