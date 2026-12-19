@@ -5,6 +5,7 @@ import { makeResolver } from '@forge/resolver';
 import { viewerSources } from './atlassian.js';
 import { advisorSources } from './advisor-sources.js';
 import { generateGraphReview } from './graph-review.js';
+import { attachNotes } from './comparison-notes.js';
 import { parseSettings, prepareCreatedIssue, reviewForViewer } from './advisor.js';
 
 const settingsKey = 'ticketadvisor-settings';
@@ -25,14 +26,17 @@ function withViewer(operation) {
   };
 }
 
-const getReview = withViewer(async (context) => {
+async function currentReview(context, edit) {
   const settings = await kvs.get(settingsKey);
   const review = await reviewForViewer({ issueId: context.extension?.issue?.id,
     sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
-    enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) });
+    enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId,
+      annotate: (result, issues) => attachNotes(result, issues, context.accountId, kvs, edit) }) });
   if (review.snapshot) review.snapshot.viewer = context.accountId;
   return review;
-});
+}
+const getReview = withViewer(context => currentReview(context));
+const updateComparison = withViewer(currentReview);
 const getEnrollment = withViewer(async () => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };
   return { kind: 'enrollment', enrollment: await kvs.get(settingsKey) ?? null };
@@ -93,4 +97,4 @@ export async function issueCreated(event) {
   }
 }
 
-export const handler = makeResolver({ getReview, getEnrollment, lookupEnrollmentStory, saveEnrollment });
+export const handler = makeResolver({ getReview, updateComparison, getEnrollment, lookupEnrollmentStory, saveEnrollment });

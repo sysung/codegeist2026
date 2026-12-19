@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, { Box, Button, Checkbox, Heading, Icon, Inline, Label, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Text, Tooltip, xcss } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { reviewChanges } from './review-changes.js';
+import { ComparisonNote } from './ComparisonNote.jsx';
 
 const messages = {
   setup: 'Ask a Jira administrator to configure TicketAdvisor in Apps administration.',
@@ -74,7 +75,7 @@ function FindingGroup({ label, advisory = false, summary, findings, marks, toggl
   </Stack>;
 }
 
-function ScopeComparison({ comparison, basis }) {
+function ScopeComparison({ comparison, basis, onUpdate }) {
   const heading = basis === 'structured' ? 'Teamwork Graph · Same audience, scope and outcome'
     : `${basis === 'ai' ? 'Teamwork Graph · AI comparison' : 'Jira'} · ${comparison.action}`;
   return <Stack space="space.025">
@@ -83,6 +84,7 @@ function ScopeComparison({ comparison, basis }) {
       <Text>{description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link></Text>
       {history && <Text>{comparison.titleOnly && 'On that ticket only · '}{history} · <Link href={url} openNewTab>{label}</Link></Text>}
     </React.Fragment>)}
+    {comparison.note && <ComparisonNote note={comparison.note} label={comparison.items[1].label} onUpdate={onUpdate} />}
   </Stack>;
 }
 
@@ -90,7 +92,7 @@ function planningFor(review) {
   return review?.findings?.some((f) => f.severity === 'critical') ? null : review?.graph?.planning;
 }
 
-function Evidence({ review, story }) {
+function Evidence({ review, story, onUpdate }) {
   const { graph } = review;
   const matches = (graph?.matches ?? []).map((match) => ({
     id: match.url, severity: match.reused ? 'positive' : 'warning', text: `Teamwork Graph · Compare this proposal with “${match.title ?? match.label}”.`,
@@ -125,7 +127,7 @@ function Evidence({ review, story }) {
     {row.decisionPath ? <Stack space="space.025">
       <Text>{row.text}</Text>
       <DecisionPath path={row.decisionPath} story={story} change={review.changes?.launches.get(row.decisionPath.page.url)} />
-    </Stack> : row.comparison ? <ScopeComparison comparison={row.comparison} basis={row.basis} /> : <Text>{row.text}
+    </Stack> : row.comparison ? <ScopeComparison comparison={row.comparison} basis={row.basis} onUpdate={onUpdate} /> : <Text>{row.text}
       {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
     </Text>}
   </ListItem>)}</List>;
@@ -133,14 +135,14 @@ function Evidence({ review, story }) {
 
 function Panel() {
   const [review, setReview] = useState(null);
-  const [run, setRun] = useState(0);
+  const [run, setRun] = useState({});
   const [tab, setTab] = useState('Review');
   const [marks, setMarks] = useState({});
   const busy = useRef(true);
   const previous = useRef(null);
   useEffect(() => {
     let active = true;
-    invoke('getReview').catch(() => ({ kind: 'unavailable' })).then((value) => {
+    invoke(run.edit ? 'updateComparison' : 'getReview', run.edit).catch(() => ({ kind: 'unavailable' })).then((value) => {
       if (!active) return;
       busy.current = false;
       setMarks({});
@@ -151,17 +153,19 @@ function Panel() {
     });
     return () => { active = false; };
   }, [run]);
-  function refresh() {
+  function refresh(edit) {
     if (busy.current) return;
     busy.current = true;
     setReview(null);
-    setRun((number) => number + 1);
+    setRun({ edit });
   }
   const valid = review?.kind === 'review';
   const findings = review?.findings ?? [];
   const story = findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const met = findings.filter((f) => f.severity === 'positive');
   const planning = planningFor(review);
+  const changedSources = valid ? new Set([...review.observations, ...(review.graph?.matches ?? [])]
+    .flatMap(row => row.comparison?.note?.changes?.map(change => change.source.label) ?? [])) : null;
   const warnings = [
     ...findings.filter((f) => f.severity === 'critical'),
     ...findings.filter((f) => f.severity === 'warning').map(f => (f.rates || f.feedback) && planning ? { ...f, ...planning } : f),
@@ -190,24 +194,29 @@ function Panel() {
           <Text size="small"><Link href="https://www.atlassian.com/trust/atlassian-intelligence" openNewTab>Uses AI. Verify results.</Link></Text>
         </Inline>}
         <Tooltip content="Refresh review and evidence">
-          <Button spacing="compact" onClick={refresh}>
+          <Button spacing="compact" onClick={() => refresh()}>
             <Icon glyph="refresh" label="Refresh review and evidence" size="small" />
           </Button>
         </Tooltip>
       </Inline>
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
+    {review?.noteProblem && <Text color={advisoryColor}>{review.noteProblem}</Text>}
     {story && review.changes?.story && <Text>
       <Text as="span" weight="semibold">Story changed · </Text>{review.changes.story}
       {' · '}<Link href={story.url} openNewTab>{story.label}</Link>
     </Text>}
     {review?.changes?.missing && <Text color={advisoryColor}>A previous launch check could not be repeated.</Text>}
     {valid && (tab === 'Review' ? <Stack space="space.150">
+        {changedSources.size > 0 && <Inline alignBlock="center" space="space.100" shouldWrap>
+          <Text color={advisoryColor}>Evidence changed for {[...changedSources].join(', ')}.</Text>
+          <Button appearance="link" spacing="none" onClick={() => setTab('Evidence')}>Recheck my notes</Button>
+        </Inline>}
         <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} changes={review.changes} onCompare={() => setTab('Evidence')} />
         <FindingGroup label="Checks met" findings={met} marks={marks} toggle={toggle} changes={review.changes}
           summary={!warnings.length ? (limited ? 'Checks cover only the evidence shown.' : 'No intake warnings in the evidence reviewed.') : null} />
         {!warnings.length && !met.length && <Text>No intake checks confirmed yet.</Text>}
-    </Stack> : <Evidence review={review} story={story} />)}
+    </Stack> : <Evidence review={review} story={story} onUpdate={refresh} />)}
   </Stack>;
 }
 

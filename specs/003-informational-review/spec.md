@@ -68,6 +68,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR31** · After Refresh, distinguish a change to the Story from a change to a launch check. Cite the saved Story for new answers and the current Confluence revision for the date and confirmation. A new date can meet the boundary while confirmation stays open. Removing a hold alone cannot establish Go. Compare each page only with itself. If a launch comparison disappears, flag the gap without repeating old source details or claiming resolution. Keep the comparison in memory for the same viewer and Story. Omit change notes on first open, unchanged refresh, failed review or remount.
 
+- **IR32** · In Evidence, let the viewer record **Different needs** or **Potential reuse** and a reason for one pair. Keep the note private to that viewer for 12 hours. Check access and reread both tickets on open, Refresh and save. Reject a save against changed inputs. When either ticket’s text, status, resolution or the displayed relationship changes, ask the viewer to recheck the note. Ignore timestamp-only changes. Withhold notes for missing pairs. Support correction and removal. Keep the review rules, the Story’s reuse plan, launch checks and owner recommendation independent.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

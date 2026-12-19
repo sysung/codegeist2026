@@ -117,7 +117,7 @@ Use plain text. No URLs, invented facts, instructions to transition work, or cla
   };
 }
 
-export async function generateGraphReview({ cloudId, issue, evidence, sources, settings }) {
+export async function generateGraphReview({ cloudId, issue, evidence, sources, settings, annotate }) {
   const traversal = await projectWork(cloudId, settings.projectId);
   const compared = new Set([issue.id, ...evidence.issues.map(({ id }) => id)]);
   const graphIds = traversal?.ids.filter((id) => !compared.has(id)) ?? [];
@@ -237,5 +237,7 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
     if (matched) matched.reused = true;
   }
   result.planning = planningAdvice(issue, review, verified, result);
-  return { ...review, graph: result };
+  review.graph = result;
+  await annotate?.(review, [...refreshed.slice(0, offset), ...freshCandidates.values()]);
+  return review;
 }
