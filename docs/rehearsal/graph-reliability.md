@@ -121,3 +121,22 @@ We ran the viewer, source and Graph functions locally with simulated Jira, Graph
 These were controlled checks on both sides of the date boundary. The live sandbox check used one account. An independent restricted viewer still needs to confirm access behavior.
 
 Both candidate implementations passed four initial cases. The independent reviewer scored B 23/25 and A 22/25. The maintainer scored B 21 and A 20. We kept B’s shared confirmation helper and A’s intermediate planning citation. The final version checks links once per relevant ticket after comparison, combines the two discovery routes and calculates findings from the confirmed pages. No extra model calls or storage.
+
+## What counts as overlap?
+
+A lab timetable and a bus timetable can both be visible to students. One helps a student find a room. The other helps them catch the last bus. Sharing a word in a visibility rule should never put the bus in the owner's list of warnings.
+
+| What the sources support | What the owner sees |
+| --- | --- |
+| The same audience, scope and outcome | A comparison that can include the earlier decision and a verified link to its source. |
+| AI chooses a pair with supporting task or outcome wording | A possible overlap. Check both requests. The other owner's decision stays separate. |
+| AI chooses a pair without enough shared wording | At most one short “Same need?” question at the end of Evidence with a Jira link. No warning or linked page lookup. |
+| All three usable fields differ | No AI comparison for that pair. The limited evidence icon remains. |
+
+**Jira Cloud, December 19** · We opened Stories 7 through 12 and refreshed each twice on 3.44 and 3.45. All 18 reviews per build preserved the expected overlap, date, intake and demand signals. Both builds found the event pair in both directions on all six attempts. We saw no improvement in those live counts.
+
+We separately restored the temporary “relates to” link from 11 to 10 that had accompanied one false alarm. On 3.45 neither tab mentioned the shuttle. The date still cited 11, 10 and the accepted Confluence decision. After unlinking, Graph found the same earlier Story and decision. We verified that the temporary link was gone.
+
+**Controlled replay** · We forced the model to select the other ticket in 12 pairs. The shuttle could appear as an unverified Evidence question, with no warning. The same rule kept a potentially useful lead for “save a draft” and “preserve an incomplete form.” Both event directions remained warnings. A conflicting RSVP and timetable pair disappeared entirely. When the second read denied access, all 12 pairs lost the candidate. This simulated response does not establish what a second Jira account can see.
+
+**Tradeoff** · Similar wording can coincide by chance. A genuine paraphrase can rank too low, and an AI question can be irrelevant. The independent reviewer scored A 20/25 and B 15/25. The maintainer scored A 20 and B 17. Both designs lost the draft pair. The final version uses A’s task comparison and B’s excerpt validation, with a single lower-priority question for weak matches. The check uses one model call.

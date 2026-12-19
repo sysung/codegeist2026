@@ -77,6 +77,10 @@ function Evidence({ review }) {
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
   const planning = planningFor(review);
   const extra = [];
+  if (graph?.lead) {
+    extra.push({ id: 'lead', severity: 'context', text: `AI · Same need? “${graph.lead.request}”`,
+      citations: [graph.lead] });
+  }
   const demand = planning?.demand;
   if (demand) {
     extra.push({ id: 'premise', severity: 'warning', text: `Assumption to test · “${demand.premise}” · How often does it prevent the outcome?`, citations: [demand.source] });

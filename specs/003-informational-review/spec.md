@@ -42,6 +42,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR17** · For a launch conflict, show the proposed and earliest dates, decision owner and a short verbatim decision when available. Keep the source chain in order from the current Story through the Jira ticket carrying the link to the Confluence decision. Prefer a direct link when it still exists.
 - **IR18** · After AI comparison, confirm each contributing Jira ticket still links to the page. If one path disappears, use another verified path. If none survives, discard that page, its findings and its planning notes together. Retain independent findings and signal limited coverage. Keep source discovery out of the issue-created trigger.
 
+- **IR19** · A shared audience or a detail in a visibility rule cannot justify an overlap warning. Compare the saved task and outcome, using the title for sparse requests. If AI alone sees a connection, show at most one short question with its source in Evidence. Never infer an earlier decision or follow page links from an AI selection alone. This narrows IR9 to Jira links, Jira search and verified field matches. Withhold conflicting triples entirely.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

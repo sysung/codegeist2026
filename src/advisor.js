@@ -167,12 +167,12 @@ function relatedRecord(fields, duplicates, related) {
   return null;
 }
 
-export function compareStories(issue, related) {
+export function compareStories(issue, related, { includeHistory = true } = {}) {
   const stories = [issue, related];
   const repeated = new Set();
   const inputs = [storyInputs(issue), storyInputs(related, repeated)];
   const sameType = issue.fields.issuetype?.id && issue.fields.issuetype.id === related.fields.issuetype?.id;
-  const history = sameType ? relatedRecord(inputs[1], repeated, related) : null;
+  const history = includeHistory && sameType ? relatedRecord(inputs[1], repeated, related) : null;
   const requests = inputs.map((fields) => comparisonExcerpt(fields['user need']) ?? comparisonExcerpt(fields.scope));
   const focus = ['audience', 'visibility', 'scope', 'acceptance criteria'].find((key) => {
     const [left, right] = inputs.map((fields) => comparisonExcerpt(fields[key]));
@@ -191,7 +191,7 @@ export function compareStories(issue, related) {
       ...(i === 1 && history && { history: history.text }) };
   });
   if (items.some((item) => !item) || items[0].url === items[1].url) return null;
-  const comparisonQuestion = related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
+  const comparisonQuestion = includeHistory && related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
     : focus === 'visibility' ? 'Can one feature meet both visibility rules?'
     : focus === 'audience' ? 'Can the existing work serve both audiences?'
     : focus === 'acceptance criteria' ? 'Would the same change pass both acceptance checks?'

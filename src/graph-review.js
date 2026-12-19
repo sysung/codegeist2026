@@ -1,7 +1,7 @@
 import api from '@forge/api';
 import { planningAdvice } from './planning.js';
 import { chat } from '@forge/llm';
-import { compareStories, documentText, isUnresolved, issueCitation, namedFields, relationsChanged, reviewIssue } from './advisor.js';
+import { compareStories, documentText, isUnresolved, issueCitation, namedFields, relationsChanged, reviewIssue, storyInputs, storyQuote } from './advisor.js';
 
 const limit = 12;
 const operationName = 'TicketAdvisor_projectWork';
@@ -45,13 +45,43 @@ async function projectWork(cloudId, projectId) {
   }
 }
 
-function evidenceForAgent(issue) {
+function intent(issue) {
+  const duplicates = new Set();
+  const fields = storyInputs(issue, duplicates);
+  const usable = field => duplicates.has(field) ? null : storyQuote(fields[field], 250);
+  const need = usable('user need');
   return {
     key: issue.key,
-    title: issue.fields.summary?.slice(0, 180),
-    description: documentText(issue.fields.description).slice(0, 500),
-    acceptance: documentText(issue.fields.acceptanceCriteria).slice(0, 250),
+    ...(need ? { need } : { title: storyQuote(issue.fields.summary, 180) }),
+    outcome: usable('outcome'),
   };
+}
+
+function terms(text) {
+  return (text ?? '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+function outcomePhrase(left, right) {
+  const other = ` ${right.join(' ')} `;
+  return left.some((_, index) => {
+    const phrase = left.slice(index, index + 3);
+    return phrase.length === 3 && phrase.filter((word) => word.length >= 5).length >= 2 &&
+      other.includes(` ${phrase.join(' ')} `);
+  });
+}
+
+function supportsOverlap(left, right) {
+  const task = ({ need, title }) => terms((need ?? title)?.split(/\b(?:when|while|during|unless|if)\b/i, 1)[0]);
+  const a = task(left);
+  const b = task(right);
+  const shared = [...new Set(a.filter((word) => word.length >= 5 && b.includes(word)))];
+  const firstOutcome = terms(left.outcome);
+  const secondOutcome = terms(right.outcome);
+  if (!shared.length) return false;
+  if (a.length >= 2 && a.join(' ') === b.join(' ')) return true;
+  if (outcomePhrase(firstOutcome, secondOutcome)) return true;
+  return shared.length >= 2 && (!firstOutcome.length || !secondOutcome.length ||
+    firstOutcome.some((word) => word.length >= 5 && secondOutcome.includes(word)));
 }
 
 const genericField = {
@@ -87,7 +117,7 @@ Select at most two graphOnly keys for a material shared user outcome.
 A shared audience, word, project or operating condition is insufficient. Compare the task and its result. Use [] if none.
 Use plain text. No URLs, invented facts, instructions to transition work, or claims of approval.` },
       { role: 'user', content: JSON.stringify({
-        story: evidenceForAgent(issue), graphOnly: candidates.map(evidenceForAgent),
+        story: issue, graphOnly: candidates,
       }) },
     ],
   });
@@ -125,40 +155,46 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
     matches: [],
   };
 
+  const fields = comparisonFields(issue);
+  const story = intent(issue);
+  const selected = new Map();
+  const eligible = new Map();
+  const agentEvidence = [];
+  for (const candidate of candidates) {
+    const other = comparisonFields(candidate);
+    const exact = fields && other && fields.every((value, index) => value === other[index]);
+    const conflict = fields && other && fields.every((value, index) => value !== other[index]);
+    if (exact) selected.set(candidate.id, { candidate, basis: 'structured' });
+    const candidateIntent = intent(candidate);
+    if (!conflict && (candidateIntent.need || candidateIntent.title)) {
+      const basis = supportsOverlap(story, candidateIntent) ? 'ai' : 'lead';
+      eligible.set(candidate.key, { candidate, basis });
+      agentEvidence.push(candidateIntent);
+    }
+  }
+
   let response;
-  try { response = await advise(issue, candidates); }
+  try { response = await advise(story, agentEvidence); }
   catch (error) {
     console.warn('TicketAdvisor agent: generation failed', error?.constructor?.name, error?.status, error?.code);
   }
 
-  const known = new Map(candidates.map((candidate) => [candidate.key, candidate]));
   const modelMatches = new Map();
   for (const match of response?.matches.slice(0, 2) ?? []) {
     const key = typeof match?.key === 'string' ? match.key.trim().toUpperCase() : null;
-    const candidate = known.get(key);
-    if (candidate) modelMatches.set(candidate.id, candidate);
-  }
-  const fields = comparisonFields(issue);
-  const selected = new Map();
-  if (fields) {
-    for (const candidate of candidates) {
-      const other = comparisonFields(candidate);
-      if (!other) continue;
-      if (fields.every((value, i) => value === other[i])) {
-        selected.set(candidate.id, { candidate, basis: 'structured' });
-      } else if (fields.every((value, i) => value !== other[i])) {
-        // The AI alone cannot override three differing, usable Story fields.
-        modelMatches.delete(candidate.id);
-      }
-    }
+    const entry = eligible.get(key);
+    if (entry) modelMatches.set(entry.candidate.id, entry);
   }
   const modelComplete = response?.matches.length === modelMatches.size;
   if (response && !modelComplete) console.warn('TicketAdvisor agent: withheld comparison');
-  for (const [id, candidate] of modelMatches) {
-    if (!selected.has(id)) selected.set(id, { candidate, basis: 'ai' });
-  }
-  const matches = [...selected.values()].slice(0, 2);
-  const linked = matches.length ? await sources.linkedPages(issue, matches.map(({ candidate }) => candidate), {
+  // Prioritize saved field matches, then supported AI comparisons. Keep at most one weak lead.
+  const proposals = [...modelMatches.values()].filter(({ candidate }) => !selected.has(candidate.id));
+  const lead = proposals.find(entry => entry.basis === 'lead');
+  const ranked = [...selected.values(), ...proposals.filter(entry => entry.basis === 'ai')];
+  if (lead) ranked.push(lead);
+  const matches = ranked.slice(0, 2);
+  const structured = matches.filter(({ basis }) => basis === 'structured').map(({ candidate }) => candidate);
+  const linked = structured.length ? await sources.linkedPages(issue, structured, {
     checkedPageIds: evidence.checkedPageIds,
   }) : null;
 
@@ -194,18 +230,24 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
   }));
   const currentPages = [...standardPages, ...graphPages.filter(page => freshPageIds.has(page.id))];
   const confirmed = await sources.confirmPages(issue, currentPages, [
-    ...refreshed.slice(0, offset), ...freshMatches.map(({ candidate }) => freshCandidates.get(candidate.id)),
+    ...refreshed.slice(0, offset), ...structured.flatMap(({ id }) => freshCandidates.get(id) ?? []),
   ]);
-  const partial = candidateChanged || selected.size > matches.length || (linked && !linked.complete) ||
+  const partial = candidateChanged || !(story.need || story.title) || eligible.size < candidates.length ||
+    selected.size + proposals.length > matches.length || (linked && !linked.complete) ||
     !confirmed.complete || currentPages.length !== priorPages.length;
+  const unconfirmed = freshMatches.includes(lead) && freshCandidates.get(lead.candidate.id);
+  const excerpt = unconfirmed && intent(unconfirmed);
+  const request = excerpt && (excerpt.need ?? excerpt.title);
   const result = {
     ...graph,
+    ...(unconfirmed && { lead: { label: unconfirmed.key, url: issueCitation(unconfirmed).url,
+      request: request.length > 100 ? request.slice(0, 97).trimEnd() + '…' : request } }),
     status: partial ? 'partial' : graph.status,
     compared: modelComplete && !candidateChanged && matches.every(({ candidate }) => modelMatches.has(candidate.id)),
-    matches: freshMatches.map(({ candidate, basis }) => {
+    matches: freshMatches.filter(({ basis }) => basis !== 'lead').map(({ candidate, basis }) => {
       const current = freshCandidates.get(candidate.id);
       return { label: current.key, url: issueCitation(current).url, title: current.fields.summary,
-        comparison: compareStories(issue, current), basis };
+        comparison: compareStories(issue, current, { includeHistory: basis === 'structured' }), basis };
     }),
   };
   const verified = { ...evidence, pages: confirmed.pages, complete: evidence.complete && confirmed.complete };

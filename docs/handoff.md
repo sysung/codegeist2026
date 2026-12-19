@@ -61,9 +61,9 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 
 - **Enrollment** persists as project, type, status and optional field IDs.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
-- **Viewer review** reads live data. The app sends bounded Story excerpts and candidate fields to Forge LLMs. It does not persist AI output or copy it to Jira comments.
+- **Viewer review** reads live data. The model receives each Jira key, user need and outcome. A short title substitutes for a missing need. The app omits visibility rules, acceptance criteria and decision fields from the prompt. It does not persist AI output or copy it to Jira comments.
 
-A viewer review can read the Jira resolution and short decision notes on a related Story. A match with the same Story type can provide context. It cannot set a recommendation on the current Story. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334).
+A viewer review can read the Jira resolution and short decision notes on a related Story. In Teamwork Graph, only matching audience, scope and outcome can bring in a linked page or decision history. A weaker AI lead can appear as [one question in Evidence](rehearsal/graph-reliability.md#what-counts-as-overlap). It cannot set a recommendation on the current Story. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334).
 
 The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:page:confluence`, and `storage:app`. Jira issue changes stay with the user. The first panel open and each refresh run a fresh viewer review. A failed Graph or model call can leave the deterministic findings available. [Forge LLM models](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/) · [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
 
