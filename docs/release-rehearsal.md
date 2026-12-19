@@ -4,6 +4,26 @@
 
 ## Current development build
 
+### Which Story has to wait?
+
+Development 3.56 · Source `27280b8` · [Repeat this comparison](judge-guide.md#when-similar-titles-describe-different-work)
+
+**The lab schedule has a date conflict.** The owner needs to check room assignments. The accepted decision covers students and offline lab schedules. The earlier Story links to the decision.
+
+![The lab review shows the 17-day conflict and the link through RULETRACE-10.](rehearsal/lab-review.jpg)
+
+**The shuttle shares two words with the lab request.** We changed just the shuttle summary. Evidence showed the matching words and both requests. The lab deadline stayed out of the shuttle review.
+
+![Two pairs of tickets share title words with the shuttle request.](rehearsal/shuttle-evidence.jpg)
+
+[Lab evidence](rehearsal/lab-evidence.jpg) · [Phone-width evidence](rehearsal/lab-mobile-evidence.jpg) · [Shuttle review](rehearsal/shuttle-review.jpg)
+
+We opened **Compare in Evidence** with Enter, restored the shuttle summary and reloaded. Six green checks returned. Both Stories stayed in Backlog. The limited-comparison icon appeared on the lab Story. Chrome showed the lab links at 1672 and 390 pixels wide. Jira’s floating assistant can cover text near the bottom of a narrow screen.
+
+Local runs with sample records also showed a direct page without an intermediate ticket and a different scope without a date warning. The build, 10 existing tests and Forge lint passed. We did not replay the green launch ending on this build.
+
+### Resolving the launch warnings
+
 Development 3.55 · Source `00335f4` · [Replay the launch review](judge-guide.md#replay-the-launch-review)
 
 | On RULETRACE-11 | Observed in Jira Cloud |

@@ -162,7 +162,7 @@ Visibility: Only organizers can see the names.
    Validation: Count students who find the room offline.
    ```
 
-2. Open **TicketAdvisor → Evidence**. Check the **Teamwork Graph** comparison, both Jira links and the decision. **Review** should show four yellow findings for the owner’s hold, a 17-day conflict, a missing target and possible overlap. If Graph misses the earlier Story, the [direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision) can check the date. It cannot demonstrate the Graph match.
+2. Open **TicketAdvisor → Evidence**. Find **Applies to**. Follow the links from your Story through the earlier Story to Confluence. Check **Teamwork Graph** for the matching audience, scope and outcome. **Review** should show four yellow findings for the owner’s hold, a 17-day conflict, a missing target and possible overlap. If Graph misses the earlier Story, the [direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision) can check the date. The shorter path goes straight from your Story to the page.
 3. Change the proposed date to `2027-02-01`. Keep the hold. Add these lines using your earlier Story’s actual key in plain text.
 
    ```text
@@ -195,10 +195,12 @@ Open the earlier timetable Story from the same example. Its owner has yet to pro
 
 ### When similar titles describe different work
 
-After completing the [shuttle](#replay-the-green-checks-demo), [lab timetable](#replay-the-launch-review) and [check-in](#check-whether-a-feature-is-worth-building) examples, temporarily change just the shuttle summary to **Download the shuttle timetable during network outages**. Save and refresh.
+**Should the shuttle wait until February 1?** Check the difference in the [two live examples](release-rehearsal.md#which-story-has-to-wait).
+
+After creating the [shuttle](#replay-the-green-checks-demo), [lab timetable](#replay-the-launch-review) and [check-in](#check-whether-a-feature-is-worth-building) examples, temporarily change just the shuttle summary to **Download the shuttle timetable during network outages**. Save and refresh.
 
 - **Review** should highlight “shuttle” when the other two titles match. The lab launch condition belongs to a different request.
-- Choose **Compare in Evidence**. One pair shares “network” and “outages”. The other shares “download” and “timetable”. Check the linked tasks before deciding whether either covers a ride home.
+- Choose **Compare in Evidence**. Look for **Title match only**. One pair shares “network” and “outages”. The other shares “download” and “timetable”. Check the linked tasks before deciding whether either covers a ride home.
 - Restore the original shuttle summary and refresh. Other tickets in your project can change the matches.
 
 ### Optional checks
