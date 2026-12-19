@@ -24,6 +24,7 @@ Scores follow the order above. Each review uses the app evidence and the supplie
 | --- | --- | --- | ---: | --- |
 | Baseline · `4494b21` | 18/17/16/16/16 | 18/17/17/16/15 | 83 | The video switches Stories. Show the owner following the evidence and reaching a decision. Establish the problem with real requests. |
 | 18 · `defac15` | 18/17/17/16/16 | 18/17/18/16/15 | 84 | [Seven of eight unseen reference titles ranked first](public-requests.md). Both reviewers still wanted the owner to check the registrar condition and explain why the corrected date alone was insufficient. |
+| 19 · `e1df89d` | 19/17/18/17/19 | 18/17/17/16/18 | 88 | [One owner follows the source and saves a hold](../judge-guide.md#replay-the-55-second-launch-review). The software reviewer asked what happens if the owner changes only the date. The product reviewer wanted the demo to explain earlier that the Stories had no link. |
 
 ### What changed in round 18?
 

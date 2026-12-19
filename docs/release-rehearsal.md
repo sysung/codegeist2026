@@ -4,7 +4,13 @@
 
 ## Current development build
 
-Development 3.46 runs application source `ac6bcc0`. [Changing only the RSVP title](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision) exposed an unrelated lab recommendation on 3.45. The new build removed it from both tabs. We restored the title and confirmed the expected findings in 18 reviews across six Stories.
+Development 3.49 runs application source `335a3c2`. In the [55-second replay](judge-guide.md#replay-the-55-second-launch-review), two unlinked Stories led to the accepted Confluence decision. Saving February 1 and a new owner hold cleared the January 15 conflict. Both tabs showed the saved condition, the question and the current Story link. We restored all nine original lines on RULETRACE-11 and reloaded. The No-go, date conflict, missing pilot threshold and RULETRACE-10 overlap returned.
+
+Development 3.47 ran `defac15`. [The public Jira replay](rehearsal/public-requests.md) isolates ranking within a fixed candidate pool.
+
+### Earlier rehearsals
+
+Development 3.46 ran application source `ac6bcc0`. [Changing only the RSVP title](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision) exposed an unrelated lab recommendation on 3.45. The new build removed it from both tabs. We restored the title and confirmed the expected findings in 18 reviews across six Stories.
 
 Development 3.45 ran application source `a2f4eff`. [Compare the warnings](rehearsal/graph-reliability.md#what-counts-as-overlap) across six Stories. The owner can [follow the proposed date](rehearsal/graph-reliability.md#why-does-this-decision-apply) through Jira to the accepted decision. Weak AI leads stay in Evidence.
 
@@ -16,7 +22,7 @@ Development 3.43 ran application source `fa5af1a`. [Eighteen Jira reviews and a 
 
 [Nine live reviews and controlled failures](rehearsal/graph-reliability.md) on 3.36 distinguish a match on three Story fields from an AI comparison.
 
-The 58-second video shows development 3.27 (`f8ff7ad`). Later builds add checks for repeated owner recommendations, informal wording and [decisions on related Stories](rehearsal/comparison.md#replay-on-development-334). We reopened the RSVP example and repeated the launch and split-line examples on 3.32. Node.js 22 bundled all three entry points and the 10 inherited tests passed from an exported checkout. These tests do not measure review quality.
+The earlier 58-second video shows development 3.27 (`f8ff7ad`). Later builds add checks for repeated owner recommendations, informal wording and [decisions on related Stories](rehearsal/comparison.md#replay-on-development-334). We reopened the RSVP example and repeated the launch and split-line examples on 3.32. Node.js 22 bundled all three entry points and the 10 inherited tests passed from an exported checkout. These tests do not measure review quality.
 
 - [Manual Jira cases](rehearsal/mvp-cases.md) include an unsupported assumption, a drill, conflicting observations, and an owner decision that survives a date correction.
 - [Replay the demo](judge-guide.md#check-whether-a-feature-is-worth-building) with synthetic data. On the sandbox we restored Story 12 to the original request and Story 11 to January 15.

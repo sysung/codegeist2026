@@ -125,11 +125,21 @@ Visibility: Only organizers can see the names.
 
 [More sandbox scenarios](rehearsal/mvp-cases.md) cover multiple warnings, conflicting dates and corrections.
 
-### Replay the second half of the video
+### Replay the 55-second launch review
 
-1. Use the [two timetable Stories and the Confluence decision](rehearsal/mvp-cases.md#follow-a-prior-decision). Link the page only from the earlier Story. Add the [two lines from case C3](rehearsal/mvp-cases.md#combine-failures-and-correct-one-at-a-time) to the new Story.
-2. Open the new Story. Find the owner's recorded No-go and the January 15 conflict. In **Evidence**, look for **Same audience, scope and outcome** on a Graph match. Follow the two Jira links and the February 1 decision. [Compare the match types](rehearsal/graph-reliability.md). If Graph has yet to find the earlier Story, use the direct link fallback in the case instructions and record which path worked.
-3. Change only the proposed date to `2027-02-01`. Save and refresh. The conflict should clear. The No-go still belongs to the owner. A corrected date gives no permission to restart work.
+1. Copy the [two timetable Stories and Confluence decision](rehearsal/mvp-cases.md#follow-a-prior-decision). Link the page only to the earlier Story. Leave the two Stories unlinked.
+2. On the new Story look for a 17-day conflict. Open **Evidence**. Follow both Jira links and check the team's **Not before** date and room requirement on Confluence. If Graph misses the earlier Story, use the [direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision) and record which path worked.
+3. Replace the proposed date line with these three lines.
+
+   ```text
+   Proposed date: 2027-02-01
+   Owner recommendation: No-go
+   Decision: Hold until the registrar confirms lab room changes.
+   ```
+
+4. Save and choose **Refresh**. Expect the timing conflict to clear. Confirm that both tabs still quote your hold, ask whether the condition has been met and link to the new Story. Check that its Jira status has stayed the same.
+
+**Who decides?** Ask the registrar whether room assignments are final. The owner can keep the hold, change it or revisit the rollout. The app cannot confirm room assignments.
 
 ### Check the other Story
 

@@ -15,11 +15,11 @@
 
 ### Project description and category fit
 
-A team can implement an offline RSVP list exactly as specified and still leave the real check-in problem unsolved. How often did Wi-Fi actually prevent someone from getting in? Has anyone investigated it before?
+A product owner is about to schedule offline timetables for January 15. Students need to find their next lab when Wi-Fi drops. If the app saves the wrong room, a student can miss class. The new Story has no link to the earlier request or the decision about room changes.
 
-TicketAdvisor puts questions like these inside the Jira Story before a product owner schedules work. **Review** separates assumptions from reported observations and flags conflicts with earlier decisions. **Evidence** links each finding to the Jira Stories or Confluence pages the viewer can read. Refresh after a saved edit to see which concerns remain. The product owner decides whether to investigate, reuse existing work or proceed.
+TicketAdvisor finds the other Story through Teamwork Graph and follows its link to an accepted Confluence decision. The audience and scope match. The launch is 17 days early. In Jira the owner can inspect both requests and the original decision, change the date, and record why the team is still waiting. TicketAdvisor checks the saved change. The owner decides when to proceed.
 
-In an earlier seeded Campus Commons trial, TicketAdvisor’s title-based Jira search returned no candidates for RULETRACE-8, **Revisit gatherings**. The Teamwork Graph comparison surfaced RULETRACE-7, **Bookmark an event**. Both Stories describe returning to a saved event before deciding whether to attend. The product owner opens both issues, compares who they serve and what each covers, and decides whether to fold the new request into the existing Story or refine it separately. TicketAdvisor leaves Jira content and status under the owner’s control.
+The same problem shows up in public Jira requests. Would [control over comment order](https://jira.atlassian.com/browse/JSDCLOUD-507) be covered by [the earlier portal discussion](https://jira.atlassian.com/browse/JSDCLOUD-8484)? In a local replay with the links hidden, TicketAdvisor's revised ranking put that discussion first. Across eight unseen pairs, first-place matches rose from six to seven. We supplied candidate titles. This measures ranking inside that small pool. It cannot tell us how much time teams save.
 
 ### How it meets the Forge requirement
 
@@ -48,18 +48,19 @@ Open the installation link as a Jira Cloud site admin. A Jira administrator with
 
 ## Video description
 
-**TicketAdvisor | Does offline check-in merit a build?**
+**TicketAdvisor | Can we launch offline schedules on January 15?**
 
-An organizer wants to check students in during an outage. See what the Story leaves unanswered. Then follow an offline timetable request through a related Jira Story to a Confluence decision. Watch what happens when the owner fixes the date.
+A Jira Story has no link to the earlier request. Follow TicketAdvisor through that request to the Confluence decision that changes the launch plan. Watch the product owner save a new date and explain why the rollout still needs to wait.
 
-- 0:00 · What would justify offline check-in?
-- 0:06 · Find the missing failure rate and check the source
-- 0:19 · Review a proposed January 15 timetable release
-- 0:30 · Follow the Graph match to the February 1 decision
-- 0:37 · Save the corrected date and refresh
-- 0:52 · The date warning clears. The owner's No-go remains.
+- 0:00 · A product owner reviews offline lab schedules
+- 0:07 · January 15 is 17 days early
+- 0:14 · Teamwork Graph connects two Stories
+- 0:23 · Confluence explains the room confirmation requirement
+- 0:33 · The owner changes the date and records the hold
+- 0:43 · Refresh checks the saved Story
+- 0:48 · The date conflict clears and the owner’s hold remains
 
-This 58-second recording uses fictional Stories in Jira Cloud. The owner’s next step is illustrative. The No-go was already saved on the second Story. TicketAdvisor leaves Jira status unchanged.
+The 55-second captioned demo uses fictional data in Jira Cloud development 3.49. The owner edits the Story. TicketAdvisor has no permission to change its status.
 
 ## Owner release checklist
 
