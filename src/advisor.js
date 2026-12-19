@@ -174,8 +174,7 @@ export function compareStories(issue, related) {
       ...(i === 1 && history && { history: history.text }) };
   });
   if (items.some((item) => !item) || items[0].url === items[1].url) return null;
-  const comparisonQuestion = !requests.every(Boolean) ? 'Confirm both requests before reusing the work.'
-    : related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
+  const comparisonQuestion = related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
     : focus === 'visibility' ? 'Can one feature meet both visibility rules?'
     : focus === 'audience' ? 'Can the existing work serve both audiences?'
     : focus === 'acceptance criteria' ? 'Would the same change pass both acceptance checks?'
@@ -184,7 +183,9 @@ export function compareStories(issue, related) {
   const shared = goal && !goal.endsWith('…') && goal === otherGoal;
   const comparisonImpact = shared ? `Same outcome · “${goal}”` : requests[1] ? `Related request · “${requests[1]}”` : items[1].request;
   const impact = history?.impact ?? (history ? `${related.key} · ${history.text}` : comparisonImpact);
-  return { items, action: history?.action ?? comparisonQuestion, impact };
+  const action = requests.every(Boolean) ? history?.action ?? comparisonQuestion
+    : 'Confirm both requests before reusing the work.';
+  return { items, action, impact };
 }
 
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
