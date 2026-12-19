@@ -21,19 +21,18 @@ export function documentText(node) {
   return text;
 }
 
-export function namedFields(text) {
+export function namedFields(text, duplicates) {
   const result = Object.create(null);
   let active;
   const headings = new Set([...checklist.flatMap(([, , fields]) => fields), 'Scope', 'Proposed date', 'Not before', 'Owner', 'Status', 'Decision', 'Superseded by', 'Owner recommendation'].map((key) => key.toLowerCase()));
   for (const line of text.split('\n')) {
     const match = /^([A-Za-z][A-Za-z ]{1,40}):\s*(.*)$/.exec(line.trim());
     const heading = line.trim().replace(/^#+\s*/, '').toLowerCase();
-    if (headings.has(heading)) {
-      active = heading;
-      result[active] = '';
-    } else if (match) {
-      active = match[1].toLowerCase();
-      result[active] = match[2].trim();
+    const key = headings.has(heading) ? heading : match?.[1].trim().toLowerCase();
+    if (key) {
+      if (key in result) duplicates?.add(key);
+      active = key;
+      result[active] = match?.[2].trim() ?? '';
     } else if (active && line.trim()) result[active] = [result[active], line.trim()].filter(Boolean).join(' ');
   }
   return result;
@@ -60,9 +59,9 @@ export function issueCitation(issue) {
   } catch { return null; }
 }
 
-export function storyInputs(issue) {
+export function storyInputs(issue, duplicates) {
   const description = documentText(issue.fields.description);
-  const fields = namedFields(description);
+  const fields = namedFields(description, duplicates);
   const story = /^As (?:an? )?([^,\n]+),\s*I (?:want|need) (.+?) so that (.+?)(?:[.!?]?(?:\n|$))/im.exec(description);
   const need = story ?? /^([^.!?\n]+?) should be able to (.+?) so (?:that )?([^.!?\n]+)/im.exec(description);
   if (need) {
@@ -77,15 +76,24 @@ export function storyInputs(issue) {
   return fields;
 }
 
+function isUnanswered(value) {
+  const answer = value?.replace(/\s+/g, ' ').trim();
+  return !answer || /^(unknown|tbd|todo|not sure|placeholder|n\/a|pending|undecided|unresolved|unassigned|(not(?: yet)?|to be) (decided|determined|defined|confirmed|specified|assigned|identified|named|set)|\?+|\.{2,})[.!?]*$/i.test(answer);
+}
+
+function isUnresolved(value) {
+  return isUnanswered(value) || /^(none|not available|not applicable|not yet)[.!?]*$/i.test(value.trim());
+}
+
 function comparisonExcerpt(value) {
   const text = value?.replace(/\s+/g, ' ').trim();
-  if (!text || /https?:\/\//i.test(text) || /^(unknown|tbd|todo|not sure|placeholder|n\/a|none|not available|not yet|\?+|\.{2,})[.!?]?$/i.test(text)) return null;
+  if (isUnresolved(text) || /https?:\/\//i.test(text)) return null;
   return text.length > 100 ? `${text.slice(0, 97).replace(/\s+\S*$/, '')}…` : text;
 }
 
 export function compareStories(issue, related) {
   const stories = [issue, related];
-  const inputs = stories.map(storyInputs);
+  const inputs = stories.map((story) => storyInputs(story));
   const requests = inputs.map((fields) => comparisonExcerpt(fields['user need']) ?? comparisonExcerpt(fields.scope));
   const focus = ['audience', 'visibility', 'scope', 'acceptance criteria'].find((key) => {
     const [left, right] = inputs.map((fields) => comparisonExcerpt(fields[key]));
@@ -114,7 +122,8 @@ export function compareStories(issue, related) {
 }
 
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
-  const fields = storyInputs(issue);
+  const storyDuplicates = new Set();
+  const fields = storyInputs(issue, storyDuplicates);
   const origin = issueCitation(issue);
   const storySources = origin ? [origin] : [];
   const observations = [];
@@ -125,9 +134,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const findings = checklist.map(([id, title, required]) => {
     const missing = required.filter((field) => {
       const answer = fields[field.toLowerCase()]?.trim();
-      if (!answer || /^(unknown|tbd|todo|not sure|placeholder|n\/a|\?+|\.{2,})[.!?]?$/i.test(answer)) return true;
-      return ['Evidence', 'User need', 'Audience', 'Outcome', 'Acceptance criteria', 'Validation', 'Success threshold'].includes(field) &&
-        /^(none|no (supporting )?evidence|not available|not yet)[.!?]?$/i.test(answer);
+      if (isUnanswered(answer)) return true;
+      return ['Evidence', 'User need', 'Audience', 'Outcome', 'Acceptance criteria', 'Validation', 'Success threshold', 'Visibility'].includes(field) &&
+        (isUnresolved(answer) || /^no (supporting )?evidence[.!?]?$/i.test(answer));
     });
     const stated = required.filter((field) => !missing.includes(field))
       .map((field) => {
@@ -142,7 +151,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const validation = findings.find((item) => item.id === 'validation');
   const hasMeasure = !validation.missing.includes('Validation');
   const hasThreshold = !validation.missing.includes('Success threshold');
-  if (hasMeasure !== hasThreshold) {
+  if (!hasMeasure && !hasThreshold && (fields.validation || fields['success threshold'])) {
+    findings.push({ id: 'pilot', title: 'Pilot plan', missing: ['Validation', 'Success threshold'], severity: 'warning',
+      label: 'Pilot measure and threshold missing', impact: 'The pilot lacks a measure and a rule for deciding whether to continue.',
+      action: 'Name the user outcome the pilot will measure and set a target.',
+      detail: 'The Story leaves the pilot measure and success threshold open.', citations: validation.citations });
+  } else if (hasMeasure !== hasThreshold) {
     findings.push({ id: 'pilot', title: 'Pilot plan', missing: validation.missing.filter((key) => key !== 'Acceptance criteria'),
       severity: 'warning', label: hasMeasure ? 'Pilot threshold missing' : 'Pilot measure missing',
       impact: hasMeasure ? 'The pilot lacks a rule for deciding whether to continue.' : 'The target has no measure to compare it with.',
@@ -189,15 +203,21 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   let hasPriorDecision = false;
   for (const page of evidence.pages) {
     const sourceText = page.text ?? page.citation.passage;
-    const record = namedFields(sourceText);
+    const decisionDuplicates = new Set();
+    const record = namedFields(sourceText, decisionDuplicates);
     hasPriorDecision ||= Boolean(record.decision);
     overlap.citations.push(page.citation);
-    const labels = sourceText.toLowerCase().split('\n').map((line) => line.trim().split(':')[0]);
-    const unambiguous = ['status', 'owner', 'audience', 'scope', 'not before'].every((key) => labels.filter((label) => label === key).length === 1);
-    const applies = ['audience', 'scope'].every((key) => fields[key] && record[key] && fields[key].toLowerCase() === record[key].toLowerCase());
+    const unambiguous = !storyDuplicates.has('proposed date') &&
+      (!('decision' in record) || !isUnresolved(record.decision)) &&
+      ['status', 'owner', 'audience', 'scope', 'not before', 'decision', 'superseded by'].every((key) => !decisionDuplicates.has(key));
+    const boundaries = ['audience', 'scope'].map((key) => {
+      if (storyDuplicates.has(key) || decisionDuplicates.has(key) || isUnresolved(fields[key]) || isUnresolved(record[key])) return 'unknown';
+      return fields[key].toLowerCase() === record[key].toLowerCase() ? 'matches' : 'different';
+    });
     const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
     const pageSources = [...storySources, ...(page.via ? [page.via] : []), page.citation];
-    if (record['not before'] && record.status === 'Accepted' && record.owner && unambiguous && applies && !record['superseded by'] && validDate(record['not before']) && validDate(fields['proposed date'])) {
+    if (record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
+        !record['superseded by'] && validDate(record['not before']) && validDate(fields['proposed date'])) {
       if (fields['proposed date'] < record['not before']) {
         const citation = { ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` };
         conflicts.push({ date: record['not before'], owner: record.owner, source: citation,
@@ -205,10 +225,13 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       } else {
         observe(page.id, 'context', `The proposed date meets the decision’s earliest date of ${record['not before']}.`, pageSources);
       }
-    } else if ((record['not before'] || record['superseded by']) &&
-        !['audience', 'scope'].some((key) => fields[key] && record[key] && fields[key].toLowerCase() !== record[key].toLowerCase())) {
-      unverifiedObligation ??= { source: page.citation, citations: page.via ? pageSources : [page.citation] };
-      observe(page.id, 'warning', 'Check whether this decision still applies to the proposed work.', pageSources);
+    } else if (('not before' in record || record['superseded by'] || decisionDuplicates.has('superseded by')) &&
+        !boundaries.includes('different')) {
+      const action = storyDuplicates.has('proposed date') ? 'Keep one proposed date on the Story and refresh.'
+        : !validDate(fields['proposed date']) ? 'Add a proposed date in YYYY-MM-DD format to check timing.'
+        : 'Confirm the current decision with its owner.';
+      unverifiedObligation ??= { source: page.citation, citations: pageSources, action };
+      observe(page.id, 'warning', action, pageSources);
     } else {
       const text = record.decision ? `Earlier decision · ${record.decision}` : 'Linked project documentation';
       observe(page.id, 'context', text, page.via ? pageSources : [page.citation]);
@@ -223,7 +246,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     findings.push({
       id: 'decision', title: 'Linked decision', severity: 'warning',
       label: 'Decision needs verification', impact: 'A prior commitment may limit the proposed work.',
-      action: 'Confirm the current decision with its owner.', ...unverifiedObligation,
+      ...unverifiedObligation,
       missing: [], detail: 'Check whether this decision still applies.',
     });
     if (!evidence.issues.length) overlap.severity = 'context';
@@ -249,7 +272,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   for (const item of findings) {
     if (item.id === 'pilot') {
-      const input = hasMeasure ? fields.validation : fields['success threshold'];
+      const input = (hasMeasure && fields.validation) || (hasThreshold && fields['success threshold']) || item.impact;
       observe(item.id, item.severity, `${item.label} · ${input}`);
       continue;
     }

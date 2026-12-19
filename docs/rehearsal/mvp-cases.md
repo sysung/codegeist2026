@@ -131,3 +131,20 @@ Validation: Count students who find the room offline.
 **Local only** · Two applicable pages set February 1 and March 1 boundaries. Before the change, reversing page order could change the selected date. In both orders the review function now uses March 1, identifies the registrar and gives each page its own evidence line.
 
 **Implementation choice** · The independent reviewer scored B 24/25 and A 21/25. The maintainer scored B 5/4/5/5/5 and A 4/4/4/4/4. B gave each decision its own stable checkbox. A supplied the shorter grouped question and kept grouped gaps out of the model prompt. Both initially combined different date sources into one line. The final version separates them to avoid attributing one date to every source.
+
+## Test incomplete answers
+
+Development 3.24 exercised the following in Jira.
+
+| Case | Change | What appeared |
+| --- | --- | --- |
+| A1 | On 9 set acceptance to “To be determined.”, visibility to “Not yet decided.” and threshold to “Not yet defined.” | Three warnings. Earlier versions showed no warning. |
+| A2 | On 11 enter both February 1 and January 15 as Proposed date lines. | Verify the decision and keep one date. The overlap stays visible. Earlier versions treated the last date as authoritative. |
+| A3 | On 9 set Validation to TBD and Success threshold to “To be determined.” | One warning asks for both. |
+| A4 | On G2 use “Only enrolled students can see pending items.” for Visibility. | Six checks met. A word inside a real answer did not trigger a warning. |
+
+We restored G2 on 9 and C3 on 11, then reopened 6, 7 and 8. The profile Story stayed quiet and the event pair still appeared in both directions.
+
+**Local only** · The configured acceptance field took precedence. A placeholder decision owner or explicit undecided decision triggered verification. Removing the optional Decision label from an otherwise valid commitment preserved the date conflict. An unrelated blank replacement field stayed contextual.
+
+**Implementation choice** · The independent reviewer preferred B 20/25 over A 19/25 for date handling. The maintainer scored A 4/3/4/5/3 and B 3/4/4/5/2. Both broke at least one comparison because a callback received an array index as its second argument. B failed on ordinary related Stories. We used A’s duplicate tracking and separate pilot case, B’s trimmed labels and broader placeholder recognition, and fixed the callback. Matching is limited to recognized whole answers.

@@ -41,6 +41,7 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Development 3.19 and production 2.0 | 80 / 80 / 40 / 60 / 60 | 64 | A new private production install on the same site started empty, saved enrollment and returned the cited match before and after Refresh. The independent site and external owner checks remain open. |
 | Round 1 · Development 3.20 | 80 / 80 / 40 / 60 / 60 | 64 | [Paired requests](rehearsal/comparison.md) show both scopes and their sources. Jira also suggested the event pair. |
 | Round 2 · Development 3.21 | 80 / 80 / 40 / 80 / 60 | 68 | [Three linked records](rehearsal/comparison.md#would-january-15-work) exposed an earlier commitment. The simulated owner withdrew January 15. Combined failures hid an owner vote. |
+| Round 3 · Development 3.22 | 80 / 80 / 40 / 80 / 60 | 68 | [Combined cases](rehearsal/mvp-cases.md#combine-failures-and-correct-one-at-a-time) preserved both critical findings. Correcting the date cleared only its warning. Explicit placeholders still passed. |
 
 ### What would raise the score?
 
