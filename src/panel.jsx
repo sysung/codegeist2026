@@ -31,7 +31,7 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
           <Text><Text as="span" weight="semibold">{finding.action.endsWith('?') ? 'Question · ' : 'Action · '}</Text>{finding.action}
-            {finding.source && (!finding.history || finding.rates) && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
+            {finding.source && (!finding.history || finding.rates || finding.feedback) && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
           </Text>
           {finding.counterevidence && <Text><Text as="span" weight="semibold">Counterevidence · </Text>
             “{finding.counterevidence}” · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link>
@@ -79,12 +79,11 @@ function Evidence({ review }) {
   const demand = planning?.demand;
   if (demand) {
     extra.push({ id: 'premise', severity: 'warning', text: `Assumption to test · “${demand.premise}” · How often does it prevent the outcome?`, citations: [demand.source] });
-    if (demand.counterevidence) {
-      extra.push({ id: 'counterevidence', severity: 'warning', text: `Counterevidence · “${demand.counterevidence}” · ${demand.action}`, citations: [demand.source] });
-    }
   }
-  if (planning?.alternative) {
-    extra.push({ id: 'alternative', severity: 'context', text: `Alternative in this Story · ${planning.alternative}`, citations: [planning.source] });
+  const feedback = review.findings.find(item => item.feedback && item.alternative);
+  const alternative = feedback ?? planning;
+  if (alternative?.alternative) {
+    extra.push({ id: 'alternative', severity: feedback?.severity ?? 'context', text: `Alternative in this Story · ${alternative.alternative}`, citations: [alternative.source] });
   }
   const prior = planning?.history;
   if (prior && !prior.inComparison) {
@@ -129,7 +128,7 @@ function Panel() {
   const planning = planningFor(review);
   const warnings = [
     ...findings.filter((f) => f.severity === 'critical'),
-    ...findings.filter((f) => f.severity === 'warning').map(f => f.rates && planning ? { ...f, ...planning } : f),
+    ...findings.filter((f) => f.severity === 'warning').map(f => (f.rates || f.feedback) && planning ? { ...f, ...planning } : f),
     ...[planning?.demand].filter(Boolean),
     ...(review?.graph?.matches ?? []).map((match) => ({
       id: match.url, label: `Possible overlap with ${match.label}`, impact: match.comparison?.impact ?? 'Check the related Story’s scope.',

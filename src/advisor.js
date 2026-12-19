@@ -102,6 +102,17 @@ function comparisonExcerpt(value) {
   return text.length > 100 ? `${text.slice(0, 97).replace(/\s+\S*$/, '')}…` : text;
 }
 
+export function storyQuote(value, limit = 120) {
+  const text = value?.replace(/\s+/g, ' ').trim();
+  return !isUnresolved(text) && text.length <= limit && !/https?:\/\/|www\.|[<>]/i.test(text) ? text : null;
+}
+
+function counterpoint(value) {
+  const text = value?.replace(/\s+/g, ' ').trim();
+  if (isUnresolved(text) || /^(?:no counterevidence|none)(?: known| observed| recorded| reported| found)?[.!?]*$/i.test(text)) return null;
+  return storyQuote(text, 200) ?? 'See the counterevidence in the saved Story.';
+}
+
 // A short description can help a reader compare sources without counting as a parsed requirement.
 function plainRequest(description) {
   let text = description;
@@ -255,6 +266,20 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const validation = findings.find((item) => item.id === 'validation');
   const hasMeasure = !validation.missing.includes('Validation');
   const hasThreshold = !validation.missing.includes('Success threshold');
+  const bias = findings.find((item) => item.id === 'bias');
+  const concern = !storyDuplicates.has('counterevidence') && counterpoint(fields.counterevidence);
+  if (concern) bias.counterpoint = concern;
+  if (concern && bias.severity === 'positive') {
+    const pilot = hasMeasure && hasThreshold && !storyDuplicates.has('validation') && !storyDuplicates.has('success threshold');
+    const alternative = pilot || storyDuplicates.has('alternatives') ? null : storyQuote(fields.alternatives);
+    Object.assign(bias, {
+      label: pilot ? 'Counterevidence recorded' : 'Concern to check',
+      severity: pilot ? 'positive' : 'warning', impact: concern, source: origin, feedback: true, alternative,
+      action: pilot ? 'Does the pilot measure cover this concern?'
+        : alternative ? 'How would each option address this concern?'
+          : 'What would resolve this concern for the people affected?',
+    });
+  }
   if (!hasMeasure && !hasThreshold && (fields.validation || fields['success threshold'])) {
     findings.push({ id: 'pilot', title: 'Pilot plan', missing: ['Validation', 'Success threshold'], severity: 'warning',
       label: 'Pilot measure and threshold missing', impact: 'The pilot lacks a measure and a rule for deciding whether to continue.',
@@ -408,6 +433,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       detail: impact, citations: [...storySources, ...conflicts.flatMap((conflict) => conflict.citations)] });
   }
   for (const item of findings) {
+    if (item.counterpoint && !item.rates) {
+      if (item.feedback) observe('evidence', item.severity, `Evidence · ${storyQuote(fields.evidence, 200) ?? 'See the saved Story.'}`, item.citations);
+      observe('counterevidence', item.severity, `Counterevidence · ${item.counterpoint}`, item.citations);
+      if (item.feedback) continue;
+    }
     if (item.rates) {
       if (!item.rates.length) observe(item.id, item.severity, `${item.impact} ${item.action}`, item.citations);
       for (const key of ['evidence', 'counterevidence']) {

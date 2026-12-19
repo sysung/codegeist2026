@@ -23,7 +23,7 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR1** · When a complete request relies on a recognizable condition without supporting observations, show one demand question. Keep valid intake checks visible.
 - **IR2** · Explicit assumptions and simulations cannot earn a green evidence check. Quote the source in Evidence. A drill leaves real-world frequency open.
-- **IR3** · When the Story records contrary evidence, include its source and ask about attempts and failures by setting. Avoid implying that every counterexample invalidates the feature.
+- **IR3** · When the Story records contrary evidence, include its source. Ask about attempts by setting only when the Story describes failures. A concern and a request can come from one person. Neither establishes how many people agree.
 - **IR4** · Use readable, current sources only. A related Story alone cannot prove a prior evaluation. Indicate limited comparison coverage and leave the decision with the owner.
 - **IR5** · Show a saved alternative as supplied. Remove generated workarounds, numeric targets and model-written next actions. Graph and AI can surface candidates on open and Refresh. Code assigns severity.
 - **IR6** · Use yellow text and a clickable, keyboard-operable label for warnings. Reserve Critical for a recorded owner stop or a verified conflict. Never block work.
@@ -35,10 +35,13 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR12** · Use only the relationship visible on the current Story and the freshly readable linked ticket. Never infer direction from a link type name, similar wording or a resolution. Treat custom labels as ordinary comparisons. Keep both citations in Evidence. Remove the recorded relationship after unlinking, even if the tickets still look similar.
 - **IR13** · When an owner records failures out of attempts in a named setting, show both counts and the observed rate with the Story citation. With two comparable observations, keep each setting separate. Ask what accounts for the failures. Never infer the cause, expected benefit, statistical significance or a decision from the rates.
 - **IR14** · A zero denominator or more failures than attempts needs correction. Never mark it as supporting evidence. Zero failures out of a positive number is a valid observation. Keep drill results, assumptions, repeated fields and mismatched units out of a rate comparison. Preserve the original source and independent checks on refresh.
+- **IR15** · Keep a qualitative concern visible even when the request contains no “when” clause. Show the observation and concern with their source in Evidence. Ask what the proposal adds or what would resolve the concern. Never infer a split between users, a failure rate or a preferred solution from two comments. When both observations and a complete pilot plan are present, ask whether the measure covers the concern within the existing check. Without a complete plan, show one yellow question for the pair.
 
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
+
+One owner asked how a manual list would work and questioned whether presenting it as a suggestion would steer the decision. Those comments support explaining the purpose and limits of an exercise. They leave demand for a Suggestions box open. Ask what an owner still cannot decide after reading a cited question.
 
 [Sandbox cases and observed results](../../docs/rehearsal/mvp-cases.md) · [Scoring](../../docs/judging.md)
 

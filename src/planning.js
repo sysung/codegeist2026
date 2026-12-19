@@ -1,13 +1,8 @@
-import { issueCitation, namedFields, storyInputs, isUnresolved } from './advisor.js';
+import { issueCitation, namedFields, storyInputs, isUnresolved, storyQuote as quote } from './advisor.js';
 
 // Only use whole phrases from the saved Story. A possible failure is not evidence of frequency.
 const condition = /\b(?:when|if|while)\s+([^.!?\n,;]{1,90}?\b(?:is|are|fails?|stops?|drops?|cannot|can't|runs? out)\b[^.!?\n,;]{0,60})/i;
 const readThenAct = /\b(?:open|see|view|read|retrieve|access|display|find)\s+([^.!?\n;]{2,80}?)\s+(?:and|then)\s+([^.!?\n;]+)/i;
-
-function quote(value, limit = 120) {
-  const text = value?.replace(/\s+/g, ' ').trim();
-  return !isUnresolved(text) && text.length <= limit && !/https?:\/\/|www\.|[<>]/i.test(text) ? text : null;
-}
 
 function citation({ label, url }) {
   return { label, url };
@@ -46,19 +41,19 @@ export function planningAdvice(issue, review, evidence, graph) {
     .map(({ comparison }) => comparison?.items[1]).filter(Boolean);
   const prior = priorRecord(fields, source, evidence, comparisons);
   const bias = review.findings.find((f) => f.id === 'bias');
-  const counter = quote(fields.counterevidence, 200);
-  const counterevidence = /^(?:no counterevidence|none)(?: known| observed| recorded| reported| found)?[.!?]*$/i.test(counter ?? '') ? null : counter;
-  const checkDemand = bias.missing.includes('Evidence') || bias.evidenceKind === 'simulation' || counterevidence;
-  const premise = checkDemand && quote(condition.exec(fields['user need'])?.[1] ?? condition.exec(fields.outcome)?.[1], 90);
+  const counterevidence = bias.counterpoint;
   const history = prior
     ? { ...prior, source: citation(prior.source), question: 'What has changed since then?' }
     : { label: 'Prior review', text: 'No evaluation found in the sources checked.', question: 'What, if anything, was tried?' };
-  const alternative = quote(fields.alternatives);
+  const alternative = repeated.has('alternatives') ? null : quote(fields.alternatives);
   const context = { history, alternative, source: citation(source) };
   if (bias.rates) {
     const prose = bias.rates.length && !bias.rates.some(row => row.key === 'counterevidence');
     return { ...context, counterevidence: prose ? counterevidence : null };
   }
+
+  const checkDemand = bias.missing.includes('Evidence') || bias.evidenceKind === 'simulation';
+  const premise = checkDemand && quote(condition.exec(fields['user need'])?.[1] ?? condition.exec(fields.outcome)?.[1], 90);
   if (!premise) return context;
 
   const task = quote(readThenAct.exec(fields['acceptance criteria'])?.[2], 45);
@@ -66,16 +61,13 @@ export function planningAdvice(issue, review, evidence, graph) {
   const simulation = bias.evidenceKind === 'simulation';
   const impact = assumption ? 'The Story states a belief without an observed example.'
     : simulation ? 'A drill cannot establish how often this happens in real use.'
-    : counterevidence ? 'The Story reports different experiences across cases.'
     : `The Story gives no failure rate when ${premise}.`;
-  const action = counterevidence ? 'How many attempts failed in each setting, out of how many?'
-    : alternative ? 'How often does the problem persist with the recorded alternative?'
+  const action = alternative ? 'How often does the problem persist with the recorded alternative?'
     : task ? `What share of attempts to ${task} failed for this reason?`
     : 'How many recent attempts failed for this reason, out of how many?';
   return { ...context, demand: {
     id: 'demand', severity: 'warning',
-    label: assumption ? 'Assumption needs evidence' : simulation ? 'Real-world frequency unknown'
-      : counterevidence ? 'Mixed evidence' : 'Demand unverified',
-    impact, action, history, premise, source: context.source, counterevidence, alternative,
+    label: assumption ? 'Assumption needs evidence' : simulation ? 'Real-world frequency unknown' : 'Demand unverified',
+    ...context, impact, action, premise, counterevidence,
   } };
 }

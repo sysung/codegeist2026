@@ -201,3 +201,39 @@ We used Story 11 for each edit, checked the results after Refresh, and restored 
 | F2 | I want to save a lab timetable to find my room without Wi-Fi. | 3.31 recognized the request and asked for the audience and outcome. The parser does not infer intent from every use of “to.” |
 | F3 | It would help students to save the lab timetable and find their room without Wi-Fi. | 3.31 showed the full sentence labeled Description in Evidence next to the Graph match to 10. Review still asked for the three parts in a recognized format. |
 | F4 | As a student, followed by a line break and “I want to see my timetable so that I can find my room.” | 3.32 restored the split-line form. Jira showed User and benefit stated and quoted “I can find my room.” We then restored C3. |
+
+## Can a product owner raise a concern without reporting a failure?
+
+We reviewed our own question about adding a Suggestions box. A reviewer wanted to understand how a proposed manual fallback would work. The same reviewer worried that recommending a workaround could steer the decision. TicketAdvisor 3.40 treated those comments as different experiences and asked for failure counts. Removing “when” from the need hid the concern. Neither version helped the owner.
+
+**Product decision** · Keep the question beside the finding. A volunteer can time check-ins against a mock list with Wi-Fi off and compare the marks with the actual list afterward. This exercise can reveal missed cancellations. It cannot show whether an outage has ever delayed entry. An owner can investigate that separately and decide whether to defer.
+
+### Repeat in the Jira sandbox
+
+Add these fictional lines to the [RSVP Story](../judge-guide.md#check-whether-a-feature-is-worth-building).
+
+```text
+Evidence: One host wants to keep the line moving.
+Counterevidence: The same host worries about missing late cancellations.
+Alternatives: Staff a second connected check-in desk.
+```
+
+The desk is a possibility the Story author supplied. A product owner could ask how either approach would handle a cancellation that arrived after check-in began. A second desk may reduce the line and still fail during an outage. An offline copy may keep the line moving and miss the cancellation.
+
+### Why this wording?
+
+Two independent versions passed the six starting examples. Both asked a new question on the expanded shuttle Story (G2), even though it already contained a pilot measure and threshold. The independent reviewer scored B 20/25 and A 19/25. The maintainer scored B 18 and A 17. No candidate dropped out.
+
+We used B’s separate handling of observations, drills and missing evidence. A kept a standalone counterexample visible. We kept that detail in Evidence. Neither version needed to guess who spoke. We shortened the question and kept one finding for both sides. A Story with a measure and threshold gets a check that asks whether the pilot covers the concern. That check confirms documentation only.
+
+We replayed the Suggestions question locally with and without a “when” clause. Both versions now ask how each option addresses the concern. Explicit absence, repeated fields, drills and valid failure counts retain their own handling. Long or linked observations may require opening the source. The app cannot tell whether the reported concern is justified.
+
+### What Jira showed
+
+| Review | Evidence |
+| --- | --- |
+| ![A yellow question asks how the options handle late cancellations.](feedback-review.jpg) | ![The same host provided the request and concern. The desk came from Alternatives.](feedback-evidence.jpg) |
+
+Development 3.41 kept all six checks on 9 without an extra warning. Story 8 retained the match with 7. Story 11 retained its date conflict and owner decision. Development 3.42 moved the three feedback lines together above routine checks. We restored the original six lines on 12. It remained in Backlog and the demand question returned.
+
+**False alarm** · One 3.42 run also suggested the two lab timetable Stories (10 and 11). Review carried the other owner's No-go into the history of the RSVP example. Refresh on unchanged input dropped both. These screenshots show the later result. Neither a shared outage condition nor AI similarity alone establishes a previous evaluation.
