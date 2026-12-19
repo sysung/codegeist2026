@@ -30,15 +30,20 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
       <Box xcss={inset}>
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
-          <Text><Text as="span" weight="semibold">{finding.suggested ? 'Agent action · ' : 'Action · '}</Text>{finding.action}
-            {finding.source && !finding.option && <> · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link></>}
+          <Text><Text as="span" weight="semibold">{finding.action.endsWith('?') ? 'Question · ' : 'Action · '}</Text>{finding.action}
+            {finding.source && !finding.history && <> · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link></>}
           </Text>
+          {finding.counterevidence && <Text><Text as="span" weight="semibold">Counterevidence · </Text>
+            “{finding.counterevidence}” · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link>
+          </Text>}
+          {finding.alternative && <Text><Text as="span" weight="semibold">Saved alternative · </Text>
+            {finding.alternative} · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link>
+          </Text>}
           {finding.history && <Text>
             <Text as="span" weight="semibold">{finding.history.label} · </Text>
-            {finding.history.text} {finding.history.question}
+            {finding.history.text}
             {finding.history.source && <> · <Link href={finding.history.source.url} openNewTab>{finding.history.source.label}</Link></>}
           </Text>}
-          {finding.option && <Text><Text as="span" weight="semibold">Try first · </Text>{finding.option}</Text>}
         </Stack>
       </Box>
     </Stack>)}
@@ -68,8 +73,15 @@ function Evidence({ review }) {
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
   const planning = planningFor(review);
   const extra = [];
-  if (planning?.demand) {
-    extra.push({ id: 'premise', severity: 'warning', text: `Assumption to test · “${planning.demand.premise}” · How often does it prevent the outcome?`, citations: [planning.demand.source] });
+  const demand = planning?.demand;
+  if (demand) {
+    extra.push({ id: 'premise', severity: 'warning', text: `Assumption to test · “${demand.premise}” · How often does it prevent the outcome?`, citations: [demand.source] });
+    if (demand.counterevidence) {
+      extra.push({ id: 'counterevidence', severity: 'warning', text: `Counterevidence · “${demand.counterevidence}” · ${demand.action}`, citations: [demand.source] });
+    }
+  }
+  if (planning?.alternative) {
+    extra.push({ id: 'alternative', severity: 'context', text: `Alternative in this Story · ${planning.alternative}`, citations: [planning.source] });
   }
   const prior = planning?.history;
   if (prior) {
@@ -109,10 +121,7 @@ function Panel() {
     setRun((number) => number + 1);
   }
   const valid = review?.kind === 'review';
-  const findings = (review?.findings ?? []).map((finding) => {
-    const action = finding.id === 'need' && finding.missing.length === 1 && review.graph?.needAction;
-    return action ? { ...finding, action, suggested: true } : finding;
-  });
+  const findings = review?.findings ?? [];
   const warnings = [
     ...findings.filter((f) => f.severity === 'critical'),
     ...findings.filter((f) => f.severity === 'warning'),

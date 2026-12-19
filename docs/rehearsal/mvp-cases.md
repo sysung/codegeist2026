@@ -167,3 +167,24 @@ The product owner chose **Clarify** before seeing TicketAdvisor. A crowded venue
 The native picker suggested the lab, event and shuttle examples. A suggestion alone cannot establish that someone evaluated this feature. We restored the original Story after the edits.
 
 **Implementation choice** · The independent reviewer preferred B 21/25 to A 14/25. The maintainer scored B 4/4/4/4/4 and A 4/2/3/4/2. B uses saved wording for a small trial and keeps Confluence text out of the model. A contributed audience and scope matching for earlier decisions and reuse of a saved alternative. We kept the prompts with the relevant checkbox. The Graph comparison still uses one model call.
+
+### Recheck against the informational spec
+
+Development 3.27 supersedes the trial advice above. The owner had already chosen Clarify. After reading the 3.26 review, the owner questioned why a mock checklist would establish demand. It cannot. The new panel asks for the failure rate and leaves the next move to the owner.
+
+![The saved Story has no failure rate or earlier evaluation in the sources checked](informational.jpg)
+
+| Case | Saved information | Observed in Jira |
+| --- | --- | --- |
+| P1 | Original 12 | Demand unverified. One yellow question and three checks. No generated trial. |
+| P2 | Prior note and staffed desk from P2 above, alongside P3 or P4 | The saved alternative and prior note were cited separately. |
+| P3 | Explicit assumption | Assumption needs evidence. The supporting evidence check disappeared. |
+| P4 | Sandbox drill | Real-world frequency unknown. Evidence identifies the simulation. |
+| P5 | Three failures in forty at one gate, sixty successes at another | Mixed evidence. Both tabs cite the counterexample. The question compares rates by setting. |
+| P6 | One reported observation and “No counterevidence observed.” | Supporting evidence recorded. No mixed-evidence warning. |
+
+All figures in P4–P6 are fictional. We restored P1 afterward. G2 still showed six checks. C3 still showed four warnings. The recording repeated C4 and then we restored C3. No Jira statuses changed.
+
+**Design review** · Both proposals rejected a Suggestions box. Independent scores were 23/25 for B and 21/25 for A. The maintainer scored B 5/5/5/4/5 and A 4/4/4/5/5. B kept the question about a saved alternative. A kept the question under the finding with source wording in Evidence. Discoverability was the best argument for a box, so the question sits above Checks met.
+
+**Evidence handling** · The independent reviewer preferred B 22/25 over A 17/25. The maintainer scored B 5/4/4/4/4 and A 3/3/4/3/3. B distinguishes a drill from an observation and shows counterevidence even with supporting notes. A contributed handling of explicit absence. These are wording checks, so indirect assumptions can still pass.

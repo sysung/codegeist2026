@@ -103,6 +103,26 @@ Validation: Observe students finding a previously saved event.
 
 A warning icon beside **Evidence** means a comparison was incomplete. Check prior work directly before assuming the request is new.
 
+### Check whether a feature is worth building
+
+Create a Story called **Check attendees in during network outages**. Leave any separate acceptance field empty and paste these lines into Description.
+
+```text
+Audience: Club organizers
+User need: Open an RSVP list at the door when Wi-Fi is down
+Outcome: Check students in during outages
+Scope: Offline event check-in
+Acceptance criteria: In airplane mode an organizer can see RSVP names and check attendees in. The list expires after the event.
+Visibility: Only organizers can see the names.
+```
+
+1. Before opening TicketAdvisor, decide whether to schedule the work and note why.
+2. Find **Demand unverified** in yellow. What share of recent check-ins failed because of Wi-Fi? The panel should leave this open and offer no invented fallback.
+3. Open **Evidence**. A missing evaluation in these sources cannot establish novelty. Ask organizers what they tried and what has changed.
+4. Add `Prior decisions: The staffed entrance had reliable Wi-Fi in the first pilot.` Save and refresh. Check the earlier note against its linked Story, then record whether your next step changed.
+
+[More sandbox scenarios](rehearsal/mvp-cases.md) cover multiple warnings, conflicting dates and corrections.
+
 ### Optional checks
 
 - **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. On opening its panel, the model can surface **Possible overlap with** one of the bookmark Stories. Open **Evidence** if it does and compare both cited issues. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)

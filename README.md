@@ -12,13 +12,13 @@ TicketAdvisor checks new Jira backlog Stories for missing essentials, related wo
 4. Tick findings as you read them. Open **Evidence** for the reasons and source links beside each observation.
 5. After saving an edit, choose **Refresh** at the top right. Both tabs update together.
 
-**Example warning**
+**Example advisory**
 
-- [ ] Pilot threshold missing
-  - **Impact** · The pilot lacks a rule for deciding whether to continue.
-  - **Action** · Pick a target, such as three of five users finding the right classmate.
+- [ ] Demand unverified
+  - **Impact** · The Story gives no failure rate when Wi-Fi is down.
+  - **Question** · What share of check-ins failed because of Wi-Fi?
 
-Opening the panel or refreshing requests Teamwork Graph and AI. A warning icon beside Evidence means some comparisons are missing. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8)
+Opening the panel or refreshing requests Teamwork Graph and AI. A warning icon beside Evidence means some comparisons are missing. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12)
 
 ## Install TicketAdvisor into Jira
 
@@ -38,4 +38,4 @@ In **Jira settings → Marketplace apps → TicketAdvisor**, look up a backlog S
 
 ## Explore
 
-[Decision guide](docs/DECISION.md) · [Sandbox walkthrough](docs/sandbox.md) · [Architecture](specs/001-ticketadvisor-backlog-review/plan.md) · [Pilot results](specs/001-ticketadvisor-backlog-review/verification.md)
+[MVP scenarios](docs/rehearsal/mvp-cases.md) · [Decision guide](docs/DECISION.md) · [Sandbox walkthrough](docs/sandbox.md) · [Architecture](specs/001-ticketadvisor-backlog-review/plan.md) · [Pilot results](specs/001-ticketadvisor-backlog-review/verification.md)

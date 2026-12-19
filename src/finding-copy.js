@@ -19,7 +19,7 @@ function shortStatement(value, fallback) {
   return value[0].toUpperCase() + value.slice(1).replace(/[.!?]?$/, '.');
 }
 
-export function intakeFinding(id, missing, fields) {
+export function intakeFinding(id, missing, fields, evidenceKind) {
   const met = (...copy) => finding('positive', ...copy);
   const warn = (...copy) => finding('warning', ...copy);
   switch (id) {
@@ -48,6 +48,12 @@ export function intakeFinding(id, missing, fields) {
       if (!missing.length) return met('Tradeoff review recorded', 'The owner has a starting point for comparing options.', 'Check the risk assessment against the current workaround.');
       break;
     case 'bias':
+      if (evidenceKind === 'assumption') {
+        return finding('context', 'Assumption recorded', 'The Story still needs an observation.', 'Record what happens in the current workflow.');
+      }
+      if (evidenceKind === 'simulation') {
+        return finding('context', 'Simulation recorded', 'Real-world frequency is still open.', 'Measure what happens in the current workflow.');
+      }
       if (!missing.includes('Evidence')) return met('Supporting evidence recorded', 'The owner can inspect the basis for the proposal.', 'Check whether the example represents the target users.');
       break;
     case 'overlap':

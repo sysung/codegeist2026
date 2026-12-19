@@ -85,6 +85,16 @@ export function isUnresolved(value) {
   return isUnanswered(value) || /^(none|not available|not applicable|not yet)[.!?]*$/i.test(value.trim());
 }
 
+function evidenceQualification(value = '') {
+  if (/^[“"']?(?:(?:i|we|the team)\s+(?:currently\s+)?(?:are assuming|assume|presume|hypothesi[sz]e)|(?:(?:working|our|the)\s+)?(?:assumption|hypothesis)|assum(?:e|ing)|it is assumed)\b/i.test(value)) {
+    return 'assumption';
+  }
+  if (/(?:^|\b(?:during|in|from|using)\s+)(?:(?:a|an|the|our)\s+)?(?:(?:fictional|simulated|mock|controlled|sandbox|test)\s+(?:[\w-]+\s+){0,2})?(?:drill|simulation|rehearsal|dry[- ]run|tabletop exercise)\b/i.test(value) ||
+      /^(?:(?:i|we|the team)\s+)?simulated\b/i.test(value)) {
+    return 'simulation';
+  }
+}
+
 function comparisonExcerpt(value) {
   const text = value?.replace(/\s+/g, ' ').trim();
   if (isUnresolved(text) || /https?:\/\//i.test(text)) return null;
@@ -132,8 +142,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     observations.push({ id, severity, text, citations: [...links.values()], comparison });
   }
   const findings = checklist.map(([id, title, required]) => {
+    const evidenceKind = id === 'bias' ? evidenceQualification(fields.evidence) : undefined;
     const missing = required.filter((field) => {
       const answer = fields[field.toLowerCase()]?.trim();
+      if (field === 'Evidence' && evidenceKind === 'assumption') return true;
       if (isUnanswered(answer)) return true;
       return ['Evidence', 'User need', 'Audience', 'Outcome', 'Acceptance criteria', 'Validation', 'Success threshold', 'Visibility'].includes(field) &&
         (isUnresolved(answer) || /^no (supporting )?evidence[.!?]?$/i.test(answer));
@@ -144,7 +156,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         const snippet = value.length > 130 ? `${value.slice(0, 127).replace(/\s+\S*$/, '')}…` : value;
         return `${field}: ${snippet}`;
       });
-    return { id, title, missing, ...intakeFinding(id, missing, fields),
+    return { id, title, missing, ...intakeFinding(id, missing, fields, evidenceKind),
+      ...(evidenceKind && { evidenceKind }),
       detail: [...stated, ...(missing.length ? [`Open: ${missing.join(', ').toLowerCase()}`] : [])].join(' · ').replace(/[.?!]?$/, '.'),
       citations: origin ? [{ ...origin, passage: required.map((field) => fields[field.toLowerCase()] ? `${field}: ${fields[field.toLowerCase()]}` : '').filter(Boolean).join('\n').slice(0, 600) || 'No structured answer found in the saved story.' }] : [] };
   });
@@ -163,7 +176,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       action: !hasMeasure ? 'Name the user outcome the pilot will measure.'
         : /\b(faster|quicker|seconds?|minutes?|time)\b/i.test(fields.validation)
           ? 'Set a minimum time saving against the current task.'
-          : 'Set a target, such as 4 of 5 users completing the task.',
+          : 'What share of users must succeed for the pilot to continue?',
       detail: hasMeasure ? 'The Story names a measure without a success threshold.' : 'The Story sets a target without a measure.',
       citations: validation.citations });
   }
@@ -274,6 +287,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     if (item.id === 'pilot') {
       const input = (hasMeasure && fields.validation) || (hasThreshold && fields['success threshold']) || item.impact;
       observe(item.id, item.severity, `${item.label} · ${input}`);
+      continue;
+    }
+    if (item.evidenceKind) {
+      const excerpt = comparisonExcerpt(fields.evidence);
+      observe(item.id, item.severity, [item.label, excerpt, `${item.impact} ${item.action}`].filter(Boolean).join(' · '), item.citations);
       continue;
     }
     if (item.id === 'decision' || item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation))) continue;

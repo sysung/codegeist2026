@@ -43,6 +43,7 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Round 2 · Development 3.21 | 80 / 80 / 40 / 80 / 60 | 68 | [Three linked records](rehearsal/comparison.md#would-january-15-work) exposed an earlier commitment. The simulated owner withdrew January 15. Combined failures hid an owner vote. |
 | Round 3 · Development 3.22 | 80 / 80 / 40 / 80 / 60 | 68 | [Combined cases](rehearsal/mvp-cases.md#combine-failures-and-correct-one-at-a-time) preserved both critical findings. Correcting the date cleared only its warning. Explicit placeholders still passed. |
 | Round 4 · Development 3.24 | 80 / 80 / 40 / 80 / 60 | 68 | [Ambiguity cases](rehearsal/mvp-cases.md#test-incomplete-answers) stopped false passes. A product owner wanted to clarify demand on Story 12. The three green checks did not address that decision. |
+| Round 5 · Development 3.25–3.26 | 80 / 80 / 40 / 80 / 60 | 68 | [RSVP trial](rehearsal/mvp-cases.md#would-offline-check-in-help) exposed a gap in the proposed fallback. The owner already wanted to clarify demand and questioned what timing a mock checklist would prove. |
 
 ### What would raise the score?
 

@@ -22,7 +22,8 @@ function priorRecord(fields, source, evidence, matches) {
     const applies = ['audience', 'scope'].every((key) => !repeated.has(key) && !isUnresolved(fields[key])
       && record[key]?.toLowerCase() === fields[key].toLowerCase());
     const text = quote(record.decision);
-    if (applies && text && !repeated.has('decision') && !record['superseded by'] && record.status === 'Accepted') {
+    if (applies && text && !['status', 'decision', 'superseded by'].some((key) => repeated.has(key)) &&
+        !record['superseded by'] && record.status === 'Accepted') {
       return { text, source: page.citation, label: 'Earlier decision' };
     }
   }
@@ -44,27 +45,33 @@ export function planningAdvice(issue, review, evidence, graph) {
   if (['audience', 'user need', 'outcome', 'scope', 'prior decisions'].some((key) => repeated.has(key))) return null;
 
   const prior = priorRecord(fields, source, evidence, graph.matches);
-  const unsupported = review.findings.find((f) => f.id === 'bias').missing.includes('Evidence');
-  const premise = unsupported && quote(condition.exec(fields['user need'])?.[1] ?? condition.exec(fields.outcome)?.[1], 90);
+  const bias = review.findings.find((f) => f.id === 'bias');
+  const counter = quote(fields.counterevidence, 200);
+  const counterevidence = /^(?:no counterevidence|none)(?: known| observed| recorded| reported| found)?[.!?]*$/i.test(counter ?? '') ? null : counter;
+  const checkDemand = bias.missing.includes('Evidence') || bias.evidenceKind === 'simulation' || counterevidence;
+  const premise = checkDemand && quote(condition.exec(fields['user need'])?.[1] ?? condition.exec(fields.outcome)?.[1], 90);
   const history = prior
-    ? { ...prior, source: citation(prior.source), question: 'What was tried, and what would this add?' }
-    : { label: 'Prior review', text: 'No evaluation surfaced here.', question: 'Ask what was tried or why it was deferred.' };
-  if (!premise) return { history };
-
-  const criteria = fields['acceptance criteria'];
-  const trial = readThenAct.exec(criteria);
-  const task = quote(trial?.[2], 50);
-  const subject = quote(trial?.[1], 38);
-  const setting = quote(/^In ([^,]{2,32}),/i.exec(criteria)?.[1], 32);
+    ? { ...prior, source: citation(prior.source), question: 'What has changed since then?' }
+    : { label: 'Prior review', text: 'No evaluation found in the sources checked.', question: 'What, if anything, was tried?' };
   const alternative = quote(fields.alternatives);
-  const option = alternative ? `Compare against “${alternative}”. Which solves the problem with less work?`
-    : task ? `Time a manual checklist${setting ? ` in ${setting}` : ''} with mock ${subject ?? 'data'}.`
-    : 'Try the current workflow with one user and record where it fails.';
-  return { history, demand: {
-    id: 'demand', severity: 'warning', label: 'How often does this happen?',
-    impact: `It’s unclear how often “${premise}” disrupts the task.`,
-    action: task ? `Count recent attempts to “${task}” that failed for this reason.`
-      : 'Ask how often this happens and how many attempts fail.',
-    option, history, premise, source: citation(source),
+  const context = { history, alternative, source: citation(source) };
+  if (!premise) return context;
+
+  const task = quote(readThenAct.exec(fields['acceptance criteria'])?.[2], 45);
+  const assumption = bias.evidenceKind === 'assumption';
+  const simulation = bias.evidenceKind === 'simulation';
+  const impact = assumption ? 'The Story states a belief without an observed example.'
+    : simulation ? 'A drill cannot establish how often this happens in real use.'
+    : counterevidence ? 'The Story reports different experiences across cases.'
+    : `The Story gives no failure rate when ${premise}.`;
+  const action = counterevidence ? 'How many attempts failed in each setting, out of how many?'
+    : alternative ? 'How often does the problem persist with the recorded alternative?'
+    : task ? `What share of attempts to ${task} failed for this reason?`
+    : 'How many recent attempts failed for this reason, out of how many?';
+  return { ...context, demand: {
+    id: 'demand', severity: 'warning',
+    label: assumption ? 'Assumption needs evidence' : simulation ? 'Real-world frequency unknown'
+      : counterevidence ? 'Mixed evidence' : 'Demand unverified',
+    impact, action, history, premise, source: context.source, counterevidence, alternative,
   } };
 }
