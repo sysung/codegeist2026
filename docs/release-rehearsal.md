@@ -4,7 +4,9 @@
 
 ## Current development build
 
-Development 3.36 runs application source `8d2433c`. [Nine live reviews and controlled failures](rehearsal/graph-reliability.md) show how the panel distinguishes matching Story fields from an AI comparison.
+Development 3.38 runs application source `bb67eda`. [The Jira link walkthrough](rehearsal/jira-links.md) shows how the question changes when a team records a dependency, records a duplicate or removes a link. We restored both Stories to their original unlinked state.
+
+[Nine live reviews and controlled failures](rehearsal/graph-reliability.md) on 3.36 distinguish a match on three Story fields from an AI comparison.
 
 The 58-second video shows development 3.27 (`f8ff7ad`). Later builds add checks for repeated owner recommendations, informal wording and [decisions on related Stories](rehearsal/comparison.md#replay-on-development-334). We reopened the RSVP example and repeated the launch and split-line examples on 3.32. Node.js 22 bundled all three entry points and the 10 inherited tests passed from an exported checkout. These tests do not measure review quality.
 

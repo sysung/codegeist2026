@@ -10,6 +10,7 @@ Two independent AI reviewers assessed the same two builds and then reviewed the 
 | Round 8 · `eb99ebb` | 87.5 | 92.5 | 90 |
 | Round 9 · Related recommendations | 90 | 92.5 | 91.25 |
 | Round 10 · Verified matches · `8d2433c` | 92.5 | 92.5 | 92.5 |
+| Round 11 · [Jira link direction](jira-links.md) · `bb67eda` | 92.5 | 92.5 | 92.5 |
 
 The public example raised the credibility of the problem. We supplied the two records in a local comparison, so both reviewers kept the real decision improvement question at zero.
 

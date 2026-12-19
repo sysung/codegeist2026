@@ -50,7 +50,7 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | --- | --- |
 | [manifest.yml](../manifest.yml) | Jira panel, admin page, issue-created trigger, Forge LLM module and installed scopes. Jira is required. Confluence is optional for linked-page evidence. |
 | [src/index.js](../src/index.js) and [src/enrollment.jsx](../src/enrollment.jsx) | Resolver, Jira admin authorization, and per-installation enrollment. The creation trigger produces an issue-only review in Forge KVS. |
-| [src/advisor.js](../src/advisor.js) and [src/finding-copy.js](../src/finding-copy.js) | Enrollment matching, deterministic checks, severity, impact, and actions. |
+| [src/advisor.js](../src/advisor.js) and [src/finding-copy.js](../src/finding-copy.js) | Enrollment, checks, [Jira link direction](rehearsal/jira-links.md), severity and owner questions. |
 | [src/advisor-sources.js](../src/advisor-sources.js) and [src/atlassian.js](../src/atlassian.js) | Jira access, related-issue search, linked Confluence pages, and source rechecks with viewer permissions. |
 | [src/graph-review.js](../src/graph-review.js) | Teamwork Graph, exact field matches and AI comparison. The app [rechecks the source and link](rehearsal/graph-reliability.md) before displaying a decision. |
 | [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |
