@@ -170,7 +170,7 @@ Visibility: Only organizers can see the names.
    Reuse: RULETRACE-10 for offline timetable storage
    ```
 
-4. Save and select **Refresh**. With a verified match, **Reuse planned** turns green. Two yellow findings remain. The owner still recommends No-go and the registrar condition is open.
+4. Save and select **Refresh** in the same open panel. **Story changed** links the new proposal, target and reuse plan to Jira. With a verified match, **Reuse planned** turns green. Two yellow findings remain. The owner still recommends No-go. **Changed** links to the Confluence revision that still needs room confirmation.
 5. Simulate the registrar confirming the rooms. Append these lines to the **same Confluence page** and publish the update.
 
    ```text
@@ -179,13 +179,15 @@ Visibility: Only organizers can see the names.
    Confirmed by: Campus product team
    ```
 
-6. As the product owner, replace the recommendation with `Owner recommendation: Go`. Add the fictional observation below to the new Story, save and select **Refresh** again.
+6. To isolate the decision, select **Refresh** before editing Jira. **Launch confirmation recorded** turns green. The owner's No-go remains yellow. Replace it with `Owner recommendation: Go`. Add the fictional observation below to the new Story, save and select **Refresh** again.
 
    ```text
    Evidence: A student missed a lab after losing the room number offline.
    ```
 
 7. Look for six green checks, including **Reuse planned** and **Launch confirmation recorded**. Open **Evidence** to verify the two Story keys and the current Confluence revision. The Story stays in Backlog.
+
+Try another **Refresh** without edits. The comparison notes disappear. Reopening the panel also starts a fresh comparison. [See the four stages in Jira](release-rehearsal.md#which-edit-cleared-each-warning).
 
 **What green means** · The saved records answer the intake questions. TicketAdvisor compares the date and owner text on the accepted page. It cannot authenticate the person making the statement or verify room assignments. A triangle means some comparisons were limited. Other warnings can remain if your project contains more matches.
 

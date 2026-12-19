@@ -4,6 +4,27 @@
 
 ## Current development build
 
+### Which edit cleared each warning?
+
+Development 3.57 · Source `8976edf` · [Replay on a sandbox Story](judge-guide.md#replay-the-launch-review)
+
+We separated the two edits in the last step of the 3.56 film. The registrar can confirm the rooms while the product owner still wants to wait.
+
+| Change to the fictional example | Warnings left | What the owner saw |
+| --- | ---: | --- |
+| January 15 proposal | 4 | Owner hold, date conflict, pilot target missing and possible overlap |
+| Move to February 1, add the target and specify reuse | 2 | [No-go and room confirmation pending](rehearsal/refresh/hold-desktop.jpg) |
+| Publish room confirmation in Confluence only | 1 | [Confirmation on revision 8, No-go still in Jira](rehearsal/refresh/page-only-links.jpg) |
+| Record Go and a student example in Jira | 0 | [Six green checks and limited coverage](rehearsal/refresh/green-desktop.jpg) |
+
+![The Story edit meets the date boundary while the launch condition stays open.](rehearsal/refresh/hold-links.jpg)
+
+**Reverse check** · Removing the confirmation [reopened the yellow question](rehearsal/refresh/withdrawn.jpg) on revision 9 while Jira still said Go. We restored both records. The original four warnings returned and RULETRACE-11 stayed in Backlog.
+
+**Verification** · Forge lint, the build and 10 existing tests passed. We exercised Refresh with Enter on both tabs in Chrome at 1672 × 1003. Switching tabs kept the explanation. An unchanged Refresh cleared it. At [390 × 844](rehearsal/refresh/mobile.jpg) the Jira line wrapped and keyboard focus reached the links. The floating assistant can cover text at the bottom until the reader scrolls. A panel reload clears the comparison. We did not switch accounts or revoke a viewer’s access during this replay.
+
+## Earlier development builds
+
 ### Which Story has to wait?
 
 Development 3.56 · Source `27280b8` · [Repeat this comparison](judge-guide.md#when-similar-titles-describe-different-work)

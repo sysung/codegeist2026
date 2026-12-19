@@ -62,6 +62,7 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 
 - **Enrollment** persists as project, type, status and optional field IDs.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
+- **Refresh comparisons** use [review-changes.js](../src/review-changes.js). The mounted panel keeps one snapshot of check states, dates, source identifiers, revisions and viewer identity in memory. It compares only the same viewer and Story, then replaces the snapshot. Closing the panel or a failed review clears it. No comparison history goes to storage.
 - **Viewer review** reads live data. The model receives each Jira key, user need and outcome. A short title substitutes for a missing need. The app omits visibility rules, acceptance criteria and decision fields from the prompt. It does not persist AI output or copy it to Jira comments.
 
 A viewer review can read the Jira resolution and short decision notes on a related Story. In Teamwork Graph, only matching audience, scope and outcome can bring in a linked page or decision history. A weaker AI lead can appear as [one question in Evidence](rehearsal/graph-reliability.md#what-counts-as-overlap). It cannot set a recommendation on the current Story. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334).
