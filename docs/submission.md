@@ -88,6 +88,34 @@ Confirmed by: Campus product team
 Evidence: A student missed a lab after losing the room number offline.
 
 10. With the same matches, six checks turn green. Verify both Stories and the updated page in Evidence. The triangle indicates limited comparisons. The owner decides. Status stays unchanged.
+
+11. For the comparison at 1:44, create “Check attendees in during network outages” in the same backlog.
+
+Audience: Club organizers
+User need: Open an RSVP list at the door when Wi-Fi is down
+Outcome: Check students in during outages
+Scope: Offline event check-in
+Acceptance criteria: In airplane mode an organizer can see RSVP names and check attendees in. The list expires after the event.
+Visibility: Only organizers can see the names.
+
+12. Create “Download the shuttle timetable during network outages” with the following Description. Leave it unlinked.
+
+Audience: Students
+User need: Find the last shuttle home from the library
+Outcome: Reach the stop before the last bus leaves
+Acceptance criteria: Show the final departure time and stop for the selected day.
+Visibility: Anyone on campus can see the timetable.
+Validation: Count students who identify the last ride without help.
+Success threshold: At least four of five students find the correct stop and time.
+Existing work: Route maps show stops but omit last departures.
+Prior decisions: No related decision found during the sandbox review.
+Risks: Holiday service changes may leave a rider stranded.
+Alternatives: Link to the transport office timetable.
+Evidence: Sandbox rider missed the last bus after a late library session.
+Counterevidence: Daytime riders already use the route map.
+Uncertainty: Transport staff must confirm holiday exceptions.
+
+13. Open TicketAdvisor on the shuttle Story. Choose Compare in Evidence. Once indexed, the check-in and lab titles can both match. The shuttle should receive no lab launch date. Results can vary with other work in your project.
 ```
 
 For a Jira-only site, use the [shuttle walkthrough](judge-guide.md#replay-the-green-checks-demo) to clear three warnings without Confluence.
@@ -96,18 +124,21 @@ For a Jira-only site, use the [shuttle walkthrough](judge-guide.md#replay-the-gr
 
 **TicketAdvisor | Can we launch offline schedules on January 15?**
 
-A saved timetable with an outdated room number could send a student to the wrong lab. Follow a product owner from four warnings to six green checks in Jira.
+A saved timetable with an outdated room number could send a student to the wrong lab. Follow a product owner from four warnings to six green checks in Jira. Then see why a shuttle timetable can share the same words without inheriting the same deadline.
 
 - 0:05 · The owner has put the launch on hold. January 15 is 17 days early.
-- 0:15 · Teamwork Graph finds an unlinked Story that leads to the room decision.
+- 0:16 · Teamwork Graph finds an unlinked Story that leads to the room decision.
 - 0:34 · The owner moves the date, sets a pilot target and identifies work to reuse.
 - 0:48 · First Refresh. Two warnings remain until the team confirms rooms and the owner reconsiders.
-- 1:03 · The team records confirmation for February 1 in Confluence.
-- 1:17 · The owner adds a student example and changes the recommendation to Go.
-- 1:27 · Second Refresh. Six green checks appear at 1:34.
-- 1:42 · Evidence links both Jira Stories and the updated decision.
+- 0:58 · The team records confirmation for February 1 in Confluence.
+- 1:14 · The owner adds a student example and changes the recommendation to Go.
+- 1:25 · Second Refresh. Six green checks appear at 1:27.
+- 1:37 · Evidence links both Jira Stories and the updated decision.
+- 1:44 · Should the shuttle timetable wait for the registrar too?
+- 1:55 · Two titles match. The lab deadline stays off the shuttle Story.
+- 2:04 · The owner retains control of scheduling.
 
-The captioned demo runs about 1 minute 54 seconds. It uses fictional data in Jira Cloud development 3.55. The Story stays in Backlog. The coverage icon indicates limited comparisons.
+The captioned demo runs 2 minutes 8 seconds. It uses fictional data in Jira Cloud development 3.56. The Story stays in Backlog. The coverage icon indicates limited comparisons.
 
 ## Owner release checklist
 

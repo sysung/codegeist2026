@@ -20,7 +20,13 @@ Development 3.56 · Source `27280b8` · [Repeat this comparison](judge-guide.md#
 
 We opened **Compare in Evidence** with Enter, restored the shuttle summary and reloaded. Six green checks returned. Both Stories stayed in Backlog. The limited-comparison icon appeared on the lab Story. Chrome showed the lab links at 1672 and 390 pixels wide. Jira’s floating assistant can cover text near the bottom of a narrow screen.
 
-Local runs with sample records also showed a direct page without an intermediate ticket and a different scope without a date warning. The build, 10 existing tests and Forge lint passed. We did not replay the green launch ending on this build.
+Local runs with sample records also showed a direct page without an intermediate ticket and a different scope without a date warning. The build, 10 existing tests and Forge lint passed.
+
+### Both cases in one recording
+
+We repeated the full launch review on development 3.56. Four yellow findings became two after the first edit. After a dated confirmation, a student example and the owner’s change to Go, six green checks appeared. Evidence cited both Jira Stories and Confluence revision 6. The checks applied only to the evidence shown.
+
+The [2-minute walkthrough](submission.md#video-description) combines takes from the same development build. We held frames for reading and shortened loading waits. After restoring the original Story, title and page content, we reloaded all three records. The lab had four warnings and the shuttle had six green checks. The sandbox histories retain the edits.
 
 ### Resolving the launch warnings
 
