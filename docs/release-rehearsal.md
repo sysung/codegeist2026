@@ -4,6 +4,29 @@
 
 ## Current development build
 
+### What if the launch decision disappears?
+
+Development 3.62 · Source `b04f643` · [Repeat the check](judge-guide.md#when-the-launch-decision-disappears)
+
+On January 15 the owner needs to know whether a room change could send someone to the wrong lab. Losing the link to that decision tells us nothing about whether the rooms are ready.
+
+| Jira Cloud sandbox | What the owner saw |
+| --- | --- |
+| Start with the two offline lab Stories | January 15 is 17 days too early. The owner’s No-go is a separate warning. |
+| Change only the earlier Story’s scope to **Offline lab schedules archive** | The [AI comparison](rehearsal/launch/evidence.jpg) still found a possible overlap. The launch question cited only the current Story. The page and February date disappeared. |
+| [Refresh again](rehearsal/launch/repeat.jpg), reload and open a fresh 390 × 844 tab | **Check launch timing** stayed visible. The owner could check with the release owner or link the decision. |
+| Restore the earlier scope and refresh | The [three source links](rehearsal/launch/path.jpg) and [17-day conflict](rehearsal/launch/conflict.jpg) returned. The timing question cleared. No-go stayed. |
+
+![The phone layout identifies the unverified date, action and Story.](rehearsal/launch/phone.jpg)
+
+**Scope of the replay** · We restored the exact description and page link on RULETRACE-10. Both Stories stayed in Backlog. We changed applicability, leaving Graph and page permissions intact. No direct page link was added to RULETRACE-11.
+
+**Local checks** · With a missing second page, the first page kept its own green confirmation alongside the yellow timing question. A general comparison gap alone left a verified confirmation intact. Blank, invalid and repeated dates did not trigger this question. The build, Forge lint and ten existing tests passed. We exercised the launch cases separately.
+
+**Limit** · The app reviews the current evidence on each run. If one page disappears without any sign of a missing link and a second applicable page remains, a new panel cannot tell the first page used to exist.
+
+## Earlier development builds
+
 ### Can the same timetable serve both groups?
 
 Development 3.61 · Source `2168e95` · [Try the comparison](judge-guide.md#compare-a-detail-in-two-descriptions)
@@ -19,8 +42,6 @@ We changed only the summary of the fictional shuttle Story to **Download the las
 **Checked in Jira** · Chrome at 1672 × 947 and [390 × 844](rehearsal/requests/mobile.jpg). Enter opened Evidence on the phone layout. Restoring the original title and refreshing brought back six green checks. The Story stayed in Backlog.
 
 **Checked locally** · The [eight public request pairs](rehearsal/public-requests.md#does-the-earlier-request-cover-this-detail) used their original descriptions. Three reviews surfaced a specific phrase. Five kept the existing comparison. Forge lint, build and all ten existing tests passed. The tests cover setup and earlier decision behavior. We checked the new questions separately.
-
-## Earlier development builds
 
 ### When should I reconsider a comparison?
 

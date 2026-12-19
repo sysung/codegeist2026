@@ -191,6 +191,17 @@ Try another **Refresh** without edits. The **Story changed** and **Changed** lin
 
 **What green means** · The saved records answer the intake questions. TicketAdvisor compares the date and owner text on the accepted page. It cannot authenticate the person making the statement or verify room assignments. A triangle means some comparisons were limited. Other warnings can remain if your project contains more matches.
 
+### When the launch decision disappears
+
+Use your sandbox copies with the January 15 proposal. Keep the decision linked only to the earlier Story.
+
+1. Check that the proposal shows a 17-day conflict through the earlier timetable Story.
+2. On the **earlier** Story change only `Scope: Offline lab schedules` to `Scope: Offline lab schedules archive`. Save.
+3. On the proposal, refresh twice and reload Jira. Expect **Check launch timing** with the proposed date. A possible overlap can remain. The lab page no longer supplies a deadline.
+4. Restore the original scope, save and refresh the proposal. Check that the 17-day conflict and source links return. If the match is still missing, check the earlier Story and its page link before scheduling.
+
+[See the phone check and recovered decision](release-rehearsal.md#what-if-the-launch-decision-disappears)
+
 ### Check the other Story
 
 Open the earlier timetable Story from the same example. Its owner has yet to propose a date. If Graph finds the second Story, check that the No-go belongs to the other ticket. The February 1 boundary comes from Confluence. An overlapping request alone gives no authority to defer this one. [See the two tabs and the Rovo comparison](rehearsal/comparison.md#replay-on-development-334).
