@@ -4,6 +4,24 @@
 
 ## Current development build
 
+### Can the same timetable serve both groups?
+
+Development 3.61 · Source `2168e95` · [Try the comparison](judge-guide.md#compare-a-detail-in-two-descriptions)
+
+We changed only the summary of the fictional shuttle Story to **Download the last shuttle timetable**. Jira found the earlier lab timetable. In 3.60 the question was “Does the proposed change cover that detail?” The next build asks about the access rule that separates the two requests.
+
+![Review asks whether one feature can meet both visibility rules.](rehearsal/requests/review.jpg)
+
+**Compare in Evidence** shows that anyone on campus can see the shuttle schedule. Only an enrolled student can see their saved classes. The owner can investigate sharing the download code while keeping access separate. The lab deadline stayed off the shuttle Story.
+
+![The linked shuttle and lab Stories show who can see each schedule.](rehearsal/requests/evidence.jpg)
+
+**Checked in Jira** · Chrome at 1672 × 947 and [390 × 844](rehearsal/requests/mobile.jpg). Enter opened Evidence on the phone layout. Restoring the original title and refreshing brought back six green checks. The Story stayed in Backlog.
+
+**Checked locally** · The [eight public request pairs](rehearsal/public-requests.md#does-the-earlier-request-cover-this-detail) used their original descriptions. Three reviews surfaced a specific phrase. Five kept the existing comparison. Forge lint, build and all ten existing tests passed. The tests cover setup and earlier decision behavior. We checked the new questions separately.
+
+## Earlier development builds
+
 ### When should I reconsider a comparison?
 
 Development 3.59 · Source `e0df29c` · [Repeat in Jira](judge-guide.md#would-you-still-make-the-same-call)
@@ -23,8 +41,6 @@ The shuttle owner decided that public departure times and private lab rooms serv
 **Verification** · Chrome at 1672 × 1003 and [390 × 844](rehearsal/notes/phone.jpg). Enter opened the comparison. We fixed a Cancel bug in 3.58, then verified that Cancel restored the saved choice and reason in 3.59. We removed the test note, restored both summaries and confirmed both tickets stayed in Backlog. The shuttle returned to six green checks.
 
 Forge lint, build and 10 existing tests passed. In a local Graph example using an in-memory store, changing the viewer hid the note, timestamp-only edits stayed quiet, an acceptance edit triggered a recheck and an expired note disappeared. The hosted replay used one account and title matches. It did not exercise permission revocation or wait 12 hours for expiry.
-
-## Earlier development builds
 
 ### Which edit cleared each warning?
 

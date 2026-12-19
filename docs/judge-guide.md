@@ -213,6 +213,14 @@ After creating the [shuttle](#replay-the-green-checks-demo), [lab timetable](#re
 4. Choose **Review my note → Potential reuse** and explain what could be shared. Save. This records your assessment. Any overlap, launch checks and owner hold remain independent.
 5. Choose **Remove note** before restoring both original summaries. If a pair leaves the results, its note is hidden until that same readable pair returns or the note expires.
 
+### Compare a detail in two descriptions
+
+1. With the original lab title restored, change only the shuttle summary to **Download the last shuttle timetable**. Save and refresh.
+2. If the lab is the only similar title, check for **Can one feature meet both visibility rules?** Open **Compare in Evidence**. Which timetable is public? Which one is private?
+3. Check the source links before deciding what the team could reuse. Restore the original shuttle title and refresh. [See the Jira result](release-rehearsal.md#can-the-same-timetable-serve-both-groups).
+
+For ordinary requests without labels, try two similar titles with different descriptions. A request like “Please let me filter by request key. Keep closed items visible.” should keep both sentences in Evidence. [What a phrase match means](rehearsal/public-requests.md#does-the-earlier-request-cover-this-detail)
+
 ### Optional checks
 
 - **Dependency or duplicate?** On the two mock bookmark Stories, add an **is blocked by** link from the new request to the existing one. Refresh each panel. The new request should ask what it still needs. The earlier one should ask whether the new request still depends on it. Remove only the temporary link and refresh. The dependency should disappear even when similarity remains. [See the four directions and public examples](rehearsal/jira-links.md).

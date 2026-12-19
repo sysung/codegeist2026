@@ -18,6 +18,20 @@ In a local replay on development 3.54, we hid the original links and supplied th
 
 In a separate simulation we added a fictional No-go to the read-only request. The old Review led with that decision. The new Review kept its question and showed the vote only beside its source in Evidence. We made no edits on the public tracker. [Live Jira check with fictional Stories](../release-rehearsal.md#current-development-build)
 
+## Does the earlier request cover this detail?
+
+We repeated the eight service project comparisons on December 19 with the **original public summaries and descriptions**. The earlier run used titles alone. We removed issue links, resolution and status clues. We supplied all eight reference candidates in descending key order to the local viewer review. No requests were edited or sent to a model.
+
+| Request | Earlier request | What to check before treating it as covered |
+| --- | --- | --- |
+| [Filter by primary key](https://jira.atlassian.com/browse/JSDCLOUD-1800) | [Search other fields](https://jira.atlassian.com/browse/JSDCLOUD-3424) | Does the search include a request key? None of the three returned descriptions says “primary key”. |
+| [Sort by issue key](https://jira.atlassian.com/browse/JSDCLOUD-3183) | [Sort requests](https://jira.atlassian.com/browse/JSDCLOUD-357) | Which sort options are available? The description lacks the phrase “issue key”. |
+| [More suggested articles](https://jira.atlassian.com/browse/JSDCLOUD-8630) | [Configure search results](https://jira.atlassian.com/browse/JSDCLOUD-4263) | Does that setting also affect suggestions? The description lacks the phrase “suggested articles”. |
+
+On `4f301b1`, Review asked a general question on all eight. On `2168e95`, it picked out one two-word detail repeated in the Story title and description in these three cases. The other five questions and all rankings stayed the same. **Jira linked all three as duplicates despite the missing wording.** An owner still needs to check scope with the team. No behavior here establishes that the earlier work shipped.
+
+In a separate local example, a description explicitly said the primary key should stay hidden. TicketAdvisor counted the mention, showed both sentences and kept the comparison yellow. An incomplete second sentence or a sensitive keyword suppressed the quote. A blank description suppressed the count. The local comparison used simulated Jira responses without Graph. It measures what the panel can surface, leaving decision accuracy and time savings open.
+
 ## Results
 
 We used the duplicate links on public Jira records as reference answers. For each query, the app saw only the titles. A second reviewer chose the eight service project pairs independently. We froze the ranking before opening that set.
