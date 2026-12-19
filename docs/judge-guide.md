@@ -187,7 +187,7 @@ Visibility: Only organizers can see the names.
 
 7. Look for six green checks, including **Reuse planned** and **Launch confirmation recorded**. Open **Evidence** to verify the two Story keys and the current Confluence revision. The Story stays in Backlog.
 
-Try another **Refresh** without edits. The comparison notes disappear. Reopening the panel also starts a fresh comparison. [See the four stages in Jira](release-rehearsal.md#which-edit-cleared-each-warning).
+Try another **Refresh** without edits. The **Story changed** and **Changed** lines disappear. Your saved private notes remain available for 12 hours on readable pairs. [See the four stages in Jira](release-rehearsal.md#which-edit-cleared-each-warning).
 
 **What green means** · The saved records answer the intake questions. TicketAdvisor compares the date and owner text on the accepted page. It cannot authenticate the person making the statement or verify room assignments. A triangle means some comparisons were limited. Other warnings can remain if your project contains more matches.
 

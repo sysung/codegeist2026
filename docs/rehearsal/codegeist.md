@@ -23,6 +23,25 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 31 · Would you still make the same call?
+
+**86.67/100** · Development 3.59 at `76c056b`. Each judge independently examined 17 stills from the 3.56 film, six launch screenshots from 3.57 and six [comparison screenshots from 3.59](../release-rehearsal.md#when-should-i-reconsider-a-comparison), plus code and replay instructions. They did not install the app.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 17 | 18 | 18 | 17.67 |
+| Design | 17 | 17 | 17 | 17.00 |
+| Potential impact | 16 | 17 | 17 | 16.67 |
+| Innovation | 17 | 17 | 18 | 17.33 |
+| Presentation | 18 | 18 | 18 | 18.00 |
+| **Total** | **85** | **87** | **88** | **86.67** |
+
+**What changed** · Innovation gained two points across three judges. An earlier reason can resurface beside a changed ticket. Implementation and presentation lost one point each. The unlinked path still depends on Graph indexing and the film predates the private notes. Impact held steady. No one measured time savings with product owners.
+
+**Arena synthesis** · Both designs kept notes private. The cross-review preferred A’s pair-specific examples and fingerprints 23/25 to 21/25. We added B’s separate storage and Graph support. We read notes only for currently visible comparisons, which avoids loading hidden pairs. All three judges finished. The feedback reviewer favored B’s focus on the next owner, with C’s dated sources and A’s paired comparison.
+
+**Next experiment** · Compare a fresh reviewer’s decisions with and without an explicit handoff. Can they identify what changed and what can be reused without carrying the lab deadline into the shuttle Story? Keep private notes private. Do not post evidence into shared comments or dismiss the overlap automatically.
+
 ## Round 30 · Which edit cleared each warning?
 
 **86.67/100** · Development 3.57 at `bef4942`. Three independent AI judges reviewed the same 17 frames of the 3.56 film, then six [3.57 screenshots](../release-rehearsal.md#which-edit-cleared-each-warning), code and replay instructions. They did not install the app or time a live review.
