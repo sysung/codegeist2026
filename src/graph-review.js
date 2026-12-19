@@ -230,7 +230,12 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
     }),
   };
   const verified = { ...evidence, pages: confirmed.pages, complete: evidence.complete && confirmed.complete };
-  const review = reviewIssue(issue, verified);
+  const review = reviewIssue(issue, { ...verified, graphMatches: result.matches });
+  const reuse = review.findings.find(finding => finding.id === 'reuse' && finding.severity === 'positive');
+  if (reuse) {
+    const matched = result.matches.find(match => match.url === reuse.source.url);
+    if (matched) matched.reused = true;
+  }
   result.planning = planningAdvice(issue, review, verified, result);
   return { ...review, graph: result };
 }

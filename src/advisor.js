@@ -260,6 +260,14 @@ function quotedWords(words) {
   return new Intl.ListFormat('en').format(words.slice(0, 3).map(word => `“${word}”`));
 }
 
+function reusePlan(fields, duplicates) {
+  if (duplicates.has('reuse')) return null;
+  const entry = /^([A-Z][A-Z0-9_]*-[1-9]\d*) for ([\p{L}][\p{L} ’'-]+)\.?$/u.exec(storyQuote(fields.reuse, 100) ?? '');
+  if (!entry || entry[2].trim().split(/\s+/).length < 2 ||
+      /\b(?:tbd|pending|unknown|todo|maybe|unless|not|unconfirmed|undecided)\b/i.test(entry[2])) return null;
+  return { key: entry[1], purpose: entry[2] };
+}
+
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
   const storyDuplicates = new Set();
   const fields = storyInputs(issue, storyDuplicates);
@@ -294,6 +302,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const validation = findings.find((item) => item.id === 'validation');
   const hasMeasure = !validation.missing.includes('Validation');
   const hasThreshold = !validation.missing.includes('Success threshold');
+  const target = hasMeasure && hasThreshold && !storyDuplicates.has('validation') && !storyDuplicates.has('success threshold')
+    && storyQuote(fields['success threshold'], 78);
+  if (target && validation.severity === 'positive') validation.impact = `Pilot target · ${target}`;
   const bias = findings.find((item) => item.id === 'bias');
   const concern = !storyDuplicates.has('counterevidence') && counterpoint(fields.counterevidence);
   if (concern) bias.counterpoint = concern;
@@ -334,6 +345,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const overlap = findings.find((item) => item.id === 'overlap');
   const linkFindings = [];
   const titleMatches = [];
+  const plan = reusePlan(fields, storyDuplicates);
+  const answersOverlap = comparison => plan && comparison && comparison.items[1].label === plan.key && !comparison.items[1].history;
+  let reused = evidence.graphMatches?.find(match => match.basis === 'structured' && answersOverlap(match.comparison));
   let preferred;
   for (const related of evidence.issues) {
     const comparison = compareStories(issue, related);
@@ -361,6 +375,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     }
     const match = related.match;
     const exact = match?.kind === 'structured';
+    if (exact && answersOverlap(comparison)) {
+      reused = citation;
+      observe(related.key, 'positive', fields.reuse, citations, { ...comparison, action: `Reuse · ${plan.purpose}` });
+      continue;
+    }
     if (!exact && !hasIssueLink(issue, related)) {
       titleMatches.push(match?.unique ?? []);
       const reason = match?.shared?.length ? `Shared title words · ${quotedWords(match.shared)}` : 'Similar title wording';
@@ -370,6 +389,15 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
     if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
     observe(related.key, 'warning', comparison.action, citations, comparison);
+  }
+  if ('reuse' in fields && !evidence.provisional) {
+    const label = reused ? `Reuse planned with ${plan.key}` : 'Reuse plan unverified';
+    const impact = reused ? `Reuse · ${plan.purpose}` : 'The saved plan could not be tied to one confirmed match.';
+    const action = reused ? 'Check what the existing Story still needs to cover.'
+      : plan ? 'Check the Story key, scope and prior decision.' : 'Use one Reuse line with a Story key followed by “for” and its purpose.';
+    const citations = reused ? [...storySources, { label: reused.label, url: reused.url }] : storySources;
+    findings.push({ id: 'reuse', title: 'Related work', label, impact, action, detail: impact, missing: [],
+      severity: reused ? 'positive' : 'warning', source: citations[1], citations });
   }
   if (preferred) {
     overlap.severity = 'warning';
@@ -412,8 +440,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const applicable = record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
         !('superseded by' in record) && validDate(record['not before']);
     if (applicable && validDate(fields['proposed date'])) {
+      const decision = storyQuote(record.decision, 160);
+      const confirmed = decision && page.citation.revision && storyQuote(record.owner, 60) &&
+        !decisionDuplicates.has('launch conditions confirmed for') && !decisionDuplicates.has('confirmed by') &&
+        record['launch conditions confirmed for'] === fields['proposed date'] && record['confirmed by'] === record.owner;
       launchChecks.push({ date: record['not before'], owner: comparisonExcerpt(record.owner) ?? 'the decision owner',
-        decision: storyQuote(record.decision, 160), source: page.citation, via: page.via, citations: pageSources });
+        decision, confirmed, source: page.citation, via: page.via, citations: pageSources });
     } else if (('not before' in record || record['superseded by'] || decisionDuplicates.has('superseded by')) &&
         !boundaries.includes('different')) {
       const action = storyDuplicates.has('proposed date') ? 'Keep one proposed date on the Story and refresh.'
@@ -470,6 +502,16 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const { date, owner, decision, source, via, citations } = check;
     const days = (Date.parse(date) - Date.parse(proposed)) / 86400000;
     const early = days > 0;
+    if (!early && check.confirmed) {
+      const label = 'Launch confirmation recorded';
+      const impact = `${owner} · Conditions confirmed for ${proposed}.`;
+      findings.push({ id: `launch-confirmed-${source.url}`, title: 'Linked decision', missing: [], severity: 'positive',
+        label, impact, action: 'Check the confirmation against the release plan.', detail: impact, earliest: date, source, citations,
+        history: { label: 'Accepted decision', text: `“${decision}”`, via, source } });
+      observe(source.url, 'positive', `${impact} Earliest ${date} · ${source.revision}`, citations);
+      observe(`decision-${source.url}`, 'positive', `Accepted decision · “${decision}”`, [source]);
+      continue;
+    }
     const severity = early ? 'critical' : 'warning';
     const impact = early ? `${proposed} is ${days} ${days === 1 ? 'day' : 'days'} before ${date}.`
       : `Proposed ${proposed} · Earliest ${date}.`;
@@ -483,6 +525,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     if (decision) observe(`decision-${source.url}`, severity, `Accepted decision · “${decision}”`, [source]);
   }
   for (const item of findings) {
+    if (item.id === 'reuse') {
+      observe(item.id, item.severity, `${item.label} · ${item.impact}`, item.citations);
+      continue;
+    }
     if (item.counterpoint && !item.rates) {
       if (item.feedback) observe('evidence', item.severity, `Evidence · ${storyQuote(fields.evidence, 200) ?? 'See the saved Story.'}`, item.citations);
       observe('counterevidence', item.severity, `Counterevidence · ${item.counterpoint}`, item.citations);

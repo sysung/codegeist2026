@@ -78,7 +78,7 @@ function Evidence({ review }) {
   const { graph } = review;
   const story = review.findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const matches = (graph?.matches ?? []).map((match) => ({
-    id: match.url, severity: 'warning', text: `Teamwork Graph · Compare this proposal with “${match.title ?? match.label}”.`,
+    id: match.url, severity: match.reused ? 'positive' : 'warning', text: `Teamwork Graph · Compare this proposal with “${match.title ?? match.label}”.`,
     citations: [story, match].filter(Boolean), comparison: match.comparison, basis: match.basis,
   }));
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
@@ -143,7 +143,7 @@ function Panel() {
     ...findings.filter((f) => f.severity === 'critical'),
     ...findings.filter((f) => f.severity === 'warning').map(f => (f.rates || f.feedback) && planning ? { ...f, ...planning } : f),
     ...[planning?.demand].filter(Boolean),
-    ...(review?.graph?.matches ?? []).map((match) => ({
+    ...(review?.graph?.matches ?? []).filter(match => !match.reused).map((match) => ({
       id: match.url, label: `Possible overlap with ${match.label}`, impact: match.comparison?.impact ?? 'Check the related Story’s scope.',
       action: match.comparison?.action ?? 'Compare both requests.', source: match,
     })),

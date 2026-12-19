@@ -52,13 +52,17 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR23** · When an owner changes only the launch date, keep the accepted decision visible in both tabs. Show the proposed date, the earliest date and the link to the original record. The date comparison answers only the timing question. It cannot tell whether the registrar has confirmed the rooms. Preserve the strongest applicable date and show each source in Evidence. An ambiguous or superseded decision cannot establish that the date fits.
 
-- **IR24** · Keep a matching date and its launch terms together in a yellow advisory. Ask whether the decision owner has confirmed the conditions. Never infer confirmation or permission to launch.
+- **IR24** · A matching date alone stays yellow. Ask whether the decision owner has confirmed the conditions. A green check requires the dated record in IR28. Never infer permission to launch.
 
 - **IR25** · Ask about failures against the Story's stated outcome. A list such as “room and start time” describes two details. Never infer an attempted action from words after “and”. When the outcome cannot be quoted briefly, ask for failed and total attempts without repeating it.
 
 - **IR26** · When Jira finds similar titles without a link or a verified match on audience, scope and outcome, show one yellow comparison question. Point out words in the current title missing from the other titles when possible. Let the owner open Evidence to compare every request, with shared wording and links. Keep each ticket's decision on its own row. A title match alone cannot put a different owner's decision in Review. Preserve ranked discovery, recorded Jira relationships and independently verified launch conditions.
 
 - **IR27** · A similar title is enough to compare two requests. To follow a Confluence link through another Jira ticket, require a direct Jira relationship or a verified match on audience, scope and outcome. Recheck that basis after reading the source. A link on the current Story still works directly.
+
+- **IR28** · For each applicable accepted decision, show **Launch confirmation recorded** only when the date fits and the same readable Confluence revision contains a decision, one **Launch conditions confirmed for** date equal to the proposal, and one **Confirmed by** value matching its owner. Cite the revision. These fields record the owner's statement. They cannot authenticate a signer or override a separate hold.
+
+- **IR29** · A single **Reuse** entry naming a freshly matched Story and what will be reused can answer that comparison. Require matching audience, scope and outcome. Keep both links, prior decisions, other matches, pilot gaps and demand questions independent. If the saved reuse target cannot be verified, leave a warning.
 
 ## What would justify a Suggestions box later?
 
