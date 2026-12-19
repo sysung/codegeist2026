@@ -50,6 +50,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR22** · A date that meets the accepted boundary leaves the owner's decision intact. If this Story has a single current No-go and an unambiguous short hold note, quote the saved note under that finding and in Evidence. Keep the generic question when the note is missing or unsafe. Never invent a reason, approve the work or change its status.
 
+- **IR23** · When an owner changes only the launch date, keep the accepted decision visible in both tabs. Show the proposed date, the earliest date and the link to the original record. The date comparison answers only the timing question. It cannot tell whether the registrar has confirmed the rooms. Preserve the strongest applicable date and show each source in Evidence. An ambiguous or superseded decision cannot establish that the date fits.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

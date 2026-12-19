@@ -18,7 +18,7 @@ function priorRecord(fields, source, evidence, comparisons) {
       && record[key]?.toLowerCase() === fields[key].toLowerCase());
     const text = quote(record.decision);
     if (applies && text && !['status', 'decision', 'superseded by'].some((key) => repeated.has(key)) &&
-        !record['superseded by'] && record.status === 'Accepted') {
+        !('superseded by' in record) && record.status === 'Accepted') {
       return { text, source: page.citation, ...(page.via && { via: citation(page.via) }), label: 'Earlier decision' };
     }
   }
@@ -44,9 +44,10 @@ export function planningAdvice(issue, review, evidence, graph) {
   const prior = priorRecord(fields, source, evidence, comparisons);
   const bias = review.findings.find((f) => f.id === 'bias');
   const counterevidence = bias.counterpoint;
-  const history = prior
-    ? { ...prior, source: citation(prior.source), question: 'What has changed since then?' }
-    : { label: 'Prior review', text: 'No evaluation found in the sources checked.', question: 'What, if anything, was tried?' };
+  const alreadyShown = prior && review.findings.some((item) => item.history?.source?.url === prior.source.url);
+  const history = !prior
+    ? { label: 'Prior review', text: 'No evaluation found in the sources checked.', question: 'What, if anything, was tried?' }
+    : alreadyShown ? null : { ...prior, source: citation(prior.source), question: 'What has changed since then?' };
   const alternative = repeated.has('alternatives') ? null : quote(fields.alternatives);
   const context = { history, alternative, source: citation(source) };
   if (bias.rates) {

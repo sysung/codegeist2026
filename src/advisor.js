@@ -375,7 +375,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.impact = 'Related sources still need a viewer review.';
     overlap.action = 'Open the panel to compare accessible work.';
   }
-  const conflicts = [];
+  const launchChecks = [];
   let unverifiedObligation;
   let hasPriorDecision = false;
   for (const page of evidence.pages) {
@@ -394,16 +394,10 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
     const pageSources = [...storySources, ...(page.via ? [page.via] : []), page.citation];
     const applicable = record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
-        !record['superseded by'] && validDate(record['not before']);
+        !('superseded by' in record) && validDate(record['not before']);
     if (applicable && validDate(fields['proposed date'])) {
-      if (fields['proposed date'] < record['not before']) {
-        const citation = { ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` };
-        conflicts.push({ date: record['not before'], owner: record.owner, source: citation,
-          decision: storyQuote(record.decision, 160),
-          citations: [...(page.via ? [page.via] : []), citation] });
-      } else {
-        observe(page.id, 'context', `The proposed date meets the decision’s earliest date of ${record['not before']}.`, pageSources);
-      }
+      launchChecks.push({ date: record['not before'], owner: comparisonExcerpt(record.owner) ?? 'the decision owner',
+        decision: storyQuote(record.decision, 160), source: page.citation, via: page.via, citations: pageSources });
     } else if (('not before' in record || record['superseded by'] || decisionDuplicates.has('superseded by')) &&
         !boundaries.includes('different')) {
       const action = storyDuplicates.has('proposed date') ? 'Keep one proposed date on the Story and refresh.'
@@ -453,16 +447,24 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       detail: 'The owner recorded No-go on this Story.',
       ...(hold && { source: citations[0] }), citations });
   }
-  if (conflicts.length) {
-    conflicts.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
-    const { date, owner, source } = conflicts[0];
-    const proposed = fields['proposed date'];
+  // The strictest date leads. Meeting it says nothing about the other terms.
+  launchChecks.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
+  const proposed = fields['proposed date'];
+  for (const [index, check] of launchChecks.entries()) {
+    const { date, owner, decision, source, via, citations } = check;
     const days = (Date.parse(date) - Date.parse(proposed)) / 86400000;
-    const impact = `${proposed} is ${days} ${days === 1 ? 'day' : 'days'} before ${date}.`;
-    findings.push({ id: 'date-conflict', title: 'Linked decision', missing: [], severity: 'critical',
-      label: 'Proposed date conflicts with a decision', impact,
-      action: `Check ${date} or later with ${comparisonExcerpt(owner) ?? 'the decision owner'}.`, source,
-      detail: impact, citations: [...storySources, ...conflicts.flatMap((conflict) => conflict.citations)] });
+    const early = days > 0;
+    const severity = early ? 'critical' : 'positive';
+    const impact = early ? `${proposed} is ${days} ${days === 1 ? 'day' : 'days'} before ${date}.`
+      : `Proposed ${proposed} · Earliest ${date}.`;
+    const action = early ? `Check ${date} or later with ${owner}.` : `Check the launch conditions with ${owner}.`;
+    const label = early ? 'Proposed date conflicts with a decision' : 'Launch date meets this limit';
+    const id = early ? 'date-conflict' : 'date-met';
+    findings.push({ id: index ? `${id}-${source.url}` : id, title: 'Linked decision', missing: [], severity,
+      label, impact, action, detail: impact, earliest: date, source, citations,
+      ...(decision && { history: { label: 'Accepted decision', text: `“${decision}”`, via, source } }) });
+    observe(source.url, severity, `Proposed ${proposed} · Earliest ${date} · ${owner}`, citations);
+    if (decision) observe(`decision-${source.url}`, severity, `Accepted decision · “${decision}”`, [source]);
   }
   for (const item of findings) {
     if (item.counterpoint && !item.rates) {
@@ -494,16 +496,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       observe(item.id, item.severity, [item.label, excerpt, `${item.impact} ${item.action}`].filter(Boolean).join(' · '), item.citations);
       continue;
     }
-    if (item.id === 'decision' || item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation))) continue;
-    if (item.id === 'date-conflict') {
-      for (const { date, owner, source, citations, decision } of conflicts) {
-        observe(source.url, 'critical',
-          `Proposed ${fields['proposed date']} · Earliest ${date} · ${comparisonExcerpt(owner) ?? 'Decision owner'}`,
-          [...storySources, ...citations]);
-        if (decision) observe(`decision-${source.url}`, 'critical', `Accepted decision · “${decision}”`, [source]);
-      }
-      continue;
-    }
+    if (item.earliest || item.id === 'decision' || item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation))) continue;
     if (item.id === 'owner-stop' || item.id === 'owner-unclear' || (item.id === 'need' && item.missing.length > 1)) {
       observe(item.id, item.severity, `${item.label} · ${item.impact} ${item.action}`, item.citations);
       continue;

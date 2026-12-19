@@ -43,7 +43,7 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
             <Text as="span" weight="semibold">{finding.history.label} · </Text>
             {finding.history.text}
             {finding.history.via && <> · <Link href={finding.history.via.url} openNewTab>{finding.history.via.label}</Link></>}
-            {finding.history.source && <> · <Link href={finding.history.source.url} openNewTab>{finding.history.source.label}</Link></>}
+            {finding.history.source && <> · <Link href={finding.history.source.url} openNewTab>{finding.earliest ? 'Confluence' : finding.history.source.label}</Link></>}
           </Text>}
         </Stack>
       </Box>
