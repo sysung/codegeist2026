@@ -167,7 +167,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       const fresh = await readPage(id);
       if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) return null;
       const text = documentText(content);
-      const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}`, passage: text.slice(0, 1800) };
+      const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}` };
       return { id, text, version: page.version.number, citation, origins: pageOrigins.get(id) };
     }));
     const pages = pageResults.filter(Boolean);

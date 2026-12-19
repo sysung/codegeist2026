@@ -81,5 +81,8 @@ One owner asked how a manual list would work and questioned whether presenting i
 ## Comparing informal requests
 
 - A partial “As a student, I want …” states an audience and a need. Ask about the benefit when it is missing.
-- When a request has no structured need or scope, Evidence may quote one short plain request sentence from a readable source. Label it **Description**, keep the link and ask for confirmation. Preserve the title fallback when uncertain.
+- When a request has no structured need or scope, Evidence may quote the whole plain request from a readable source. Allow one or two complete sentences totaling at most 110 characters. If either is unsafe or incomplete, fall back to the title. Keep the link and label the quote **Description**.
+- For similar titles, look for one distinctive two-word detail repeated in the current title and description. Ask whether the earlier work covers it. Where readable descriptions allow comparison, distinguish a literal mention from a missing phrase. A mention can be a denial. Never transfer a decision or change match priority based on wording.
+- If every title comparison exposes the same kind of difference in audience, visibility or acceptance criteria, ask about that difference. The two source links let the owner check what the wording means.
+- Keep the source key, link and revision. Exclude unused raw citation passages from the panel response. Keep comparison notes private and leave model inputs unchanged.
 - A quote alone cannot validate demand, establish a duplicate or change the owner’s decision. [Worked example](../../docs/rehearsal/comparison.md#do-two-filter-requests-mean-the-same-thing)

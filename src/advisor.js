@@ -56,7 +56,7 @@ export function issueCitation(issue) {
     const base = new URL(issue.siteUrl);
     if (base.protocol !== 'https:' || base.username || base.password) return null;
     return { label: issue.key, url: new URL(`/browse/${encodeURIComponent(issue.key)}`, base).href,
-      revision: issue.fields.updated, passage: documentText(issue.fields.description).slice(0, 1000) };
+      revision: issue.fields.updated };
   } catch { return null; }
 }
 
@@ -123,9 +123,52 @@ function plainRequest(description) {
     if (node?.type !== 'text' || node.marks?.length) return null;
     text = node.text;
   }
-  if (typeof text !== 'string' || text.length > 110 || !/^[\p{L}][\p{L} ,’'-]+[.!?]$/u.test(text)) return null;
-  if (/\b(password|secret|token|credentials?|private key|api key|confidential)\b/i.test(text)) return null;
+  if (typeof text !== 'string' || text.length > 110 || sensitiveText.test(text)) return null;
+  const sentences = text.split(/(?<=[.!?]) +/);
+  if (sentences.length > 2 || !sentences.every(sentence => /^\p{L}[\p{L} ,’'-]+[.!?]$/u.test(sentence))) return null;
   return /\b(want|need|would like|would help|should|could|please|let me|allow)\b/i.test(text) ? text : null;
+}
+
+const sensitiveText = /\b(passwords?|secrets?|tokens?|credentials?|private\s+keys?|api\s+keys?|confidential)\b/i;
+
+// Only echo words from the Story title. A related description can deny the very
+// thing it mentions, so this changes the question, never the strength of a match.
+function comparisonDetail(issue, missing) {
+  const title = storyQuote(issue.fields.summary, 180);
+  if (!title || missing.length < 2 || sensitiveText.test(title)) return null;
+  const description = documentText(issue.fields.description);
+  let focus;
+  for (const [, phrase] of title.toLowerCase().matchAll(/\b(?=([a-z]+ [a-z]+)\b)/g)) {
+    if (!phrase.split(' ').every(word => missing.includes(word))) continue;
+    const literal = new RegExp('\\b' + phrase.replace(' ', '[ \\t]+') + '\\b', 'i');
+    if (!literal.test(description)) continue;
+    if (focus && focus.phrase !== phrase) return null;
+    focus = { phrase, literal };
+  }
+  return focus;
+}
+
+function focusTitleComparison(issue, missing, matches, overlap) {
+  const focus = comparisonDetail(issue, missing);
+  if (!focus) return;
+  const { phrase, literal } = focus;
+  let read = 0;
+  let mentions = 0;
+  for (const { related, row } of matches) {
+    const text = documentText(related.fields.description);
+    if (!text.trim()) continue;
+    read++;
+    const found = literal.test(text);
+    if (found) mentions++;
+    const wording = found ? `mentions “${phrase}”` : `lacks the phrase “${phrase}”`;
+    row.text = `Similar title · ${related.key} description ${wording}`;
+    row.comparison.action = row.text;
+  }
+  if (read !== matches.length) return;
+  overlap.impact = read === 1 ? `The other description ${mentions ? 'mentions' : 'lacks the phrase'} “${phrase}”.`
+    : `“${phrase}” appears in ${mentions} of ${read} descriptions.`;
+  overlap.action = read === 1 ? 'Does the other request cover that detail?'
+    : 'Which request, if any, covers that detail?';
 }
 
 export function jiraRecordExcerpt(value, limit = 100) {
@@ -201,18 +244,19 @@ export function compareStories(issue, related, { includeHistory = true } = {}) {
       ...(i === 1 && history && { history: history.text }) };
   });
   if (items.some((item) => !item) || items[0].url === items[1].url) return null;
-  const comparisonQuestion = includeHistory && related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
-    : focus === 'visibility' ? 'Can one feature meet both visibility rules?'
+  const boundaryQuestion = focus === 'visibility' ? 'Can one feature meet both visibility rules?'
     : focus === 'audience' ? 'Can the existing work serve both audiences?'
     : focus === 'acceptance criteria' ? 'Would the same change pass both acceptance checks?'
-    : 'Can one implementation cover both requests?';
+    : null;
+  const comparisonQuestion = includeHistory && related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
+    : boundaryQuestion ?? 'Can one implementation cover both requests?';
   const [goal, otherGoal] = inputs.map((fields) => comparisonExcerpt(fields.outcome));
   const shared = goal && !goal.endsWith('…') && goal === otherGoal;
   const comparisonImpact = shared ? `Same outcome · “${goal}”` : requests[1] ? `Related request · “${requests[1]}”` : items[1].request;
   const impact = history?.impact ?? (history ? `${related.key} · ${history.text}` : comparisonImpact);
   const action = requests.every(Boolean) ? history?.action ?? comparisonQuestion
     : 'Confirm both requests before reusing the work.';
-  return { items, action, impact };
+  return { items, action, impact, boundaryQuestion };
 }
 
 const linkAdvice = new Map([
@@ -276,7 +320,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const observations = [];
   function observe(id, severity, text, citations = storySources, details = {}) {
     const links = new Map(citations.map(({ label, url }) => [url, { label, url }]));
-    observations.push({ id, severity, text, citations: [...links.values()], ...details });
+    const row = { id, severity, text, citations: [...links.values()], ...details };
+    observations.push(row);
+    return row;
   }
   const findings = checklist.map(([id, title, required]) => {
     const evidenceKind = id === 'bias' ? evidenceQualification(fields.evidence) : undefined;
@@ -297,7 +343,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     return { id, title, missing, ...(counts ? { ...counts, source: origin } : intakeFinding(id, missing, fields, evidenceKind)),
       ...(evidenceKind && { evidenceKind }),
       detail: [...stated, ...(missing.length ? [`Open: ${missing.join(', ').toLowerCase()}`] : [])].join(' · ').replace(/[.?!]?$/, '.'),
-      citations: origin ? [{ ...origin, passage: required.map((field) => fields[field.toLowerCase()] ? `${field}: ${fields[field.toLowerCase()]}` : '').filter(Boolean).join('\n').slice(0, 600) || 'No structured answer found in the saved story.' }] : [] };
+      citations: [...storySources] };
   });
   const validation = findings.find((item) => item.id === 'validation');
   const hasMeasure = !validation.missing.includes('Validation');
@@ -381,9 +427,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       continue;
     }
     if (!exact && !hasIssueLink(issue, related)) {
-      titleMatches.push(match?.unique ?? []);
       const reason = match?.shared?.length ? `Title match only · ${quotedWords(match.shared)}` : 'Similar title only';
-      observe(related.key, 'warning', reason, citations, { comparison: { ...comparison, titleOnly: true, action: reason } });
+      const row = observe(related.key, 'warning', reason, citations, { comparison: { ...comparison, titleOnly: true, action: reason } });
+      titleMatches.push({ unique: match?.unique ?? [], related, row });
       continue;
     }
     const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
@@ -408,11 +454,17 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.detail += ` Compare ${overlap.source.label}.`;
   } else if (titleMatches.length) {
     const count = titleMatches.length;
-    const missing = titleMatches[0].filter(word => titleMatches.every(words => words.includes(word)));
+    const missing = titleMatches[0].unique.filter(word => titleMatches.every(entry => entry.unique.includes(word)));
     overlap.severity = 'warning';
     overlap.label = count === 1 ? '1 similar Jira title' : `${count} similar Jira titles`;
     overlap.impact = missing.length ? `Only this title mentions ${quotedWords(missing)}.` : 'Similar wording can describe different work.';
     overlap.action = count === 1 ? 'Would the same change cover both requests?' : 'Which request, if any, covers the same task?';
+    focusTitleComparison(issue, missing, titleMatches, overlap);
+    // A title lead can expose a difference to check, never the other owner's decision.
+    const question = titleMatches[0].row.comparison.boundaryQuestion;
+    if (question && titleMatches.every(({ row }) => row.comparison.boundaryQuestion === question)) {
+      overlap.action = question;
+    }
     overlap.compareTitles = true;
   } else if (evidence.provisional && !overlap.missing.length) {
     overlap.label = 'Prior work described';
@@ -499,14 +551,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       citations: storySources });
   } else if (fields['owner recommendation']?.toLowerCase() === 'no-go') {
     const hold = origin?.revision && !evidence.provisional && savedHold(fields, storyDuplicates);
-    const passage = `Owner recommendation: ${fields['owner recommendation']}` + (hold ? `\nDecision: ${hold}` : '');
-    const citations = storySources.map((source) => ({ ...source, passage }));
     findings.push({ id: 'owner-stop', title: 'Owner recommendation', missing: [], severity: 'critical',
       label: 'Owner recorded No-go',
       impact: hold ? `This Story says “${hold}”` : 'This Story records a recommendation to defer.',
       action: hold ? 'Has that condition been met?' : 'Ask the owner what would justify reopening the Story.',
       detail: 'The owner recorded No-go on this Story.',
-      ...(hold && { source: citations[0] }), citations });
+      ...(hold && { source: origin }), citations: storySources });
   }
   // The strictest date leads. Meeting it says nothing about the other terms.
   launchChecks.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
