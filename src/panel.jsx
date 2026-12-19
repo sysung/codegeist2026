@@ -31,7 +31,7 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
           <Text><Text as="span" weight="semibold">{finding.action.endsWith('?') ? 'Question · ' : 'Action · '}</Text>{finding.action}
-            {finding.source && !finding.history && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
+            {finding.source && (!finding.history || finding.rates) && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
           </Text>
           {finding.counterevidence && <Text><Text as="span" weight="semibold">Counterevidence · </Text>
             “{finding.counterevidence}” · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link>
@@ -126,10 +126,11 @@ function Panel() {
   }
   const valid = review?.kind === 'review';
   const findings = review?.findings ?? [];
+  const planning = planningFor(review);
   const warnings = [
     ...findings.filter((f) => f.severity === 'critical'),
-    ...findings.filter((f) => f.severity === 'warning'),
-    ...[planningFor(review)?.demand].filter(Boolean),
+    ...findings.filter((f) => f.severity === 'warning').map(f => f.rates && planning ? { ...f, ...planning } : f),
+    ...[planning?.demand].filter(Boolean),
     ...(review?.graph?.matches ?? []).map((match) => ({
       id: match.url, label: `Possible overlap with ${match.label}`, impact: match.comparison?.impact ?? 'Check the related Story’s scope.',
       action: match.comparison?.action ?? 'Compare both requests.', source: match,

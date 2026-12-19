@@ -55,6 +55,10 @@ export function planningAdvice(issue, review, evidence, graph) {
     : { label: 'Prior review', text: 'No evaluation found in the sources checked.', question: 'What, if anything, was tried?' };
   const alternative = quote(fields.alternatives);
   const context = { history, alternative, source: citation(source) };
+  if (bias.rates) {
+    const prose = bias.rates.length && !bias.rates.some(row => row.key === 'counterevidence');
+    return { ...context, counterevidence: prose ? counterevidence : null };
+  }
   if (!premise) return context;
 
   const task = quote(readThenAct.exec(fields['acceptance criteria'])?.[2], 45);

@@ -53,6 +53,7 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | [src/advisor.js](../src/advisor.js) and [src/finding-copy.js](../src/finding-copy.js) | Enrollment, checks, [Jira link direction](rehearsal/jira-links.md), severity and owner questions. |
 | [src/advisor-sources.js](../src/advisor-sources.js) and [src/atlassian.js](../src/atlassian.js) | Jira access, related-issue search, linked Confluence pages, and source rechecks with viewer permissions. |
 | [src/graph-review.js](../src/graph-review.js) | Teamwork Graph, exact field matches and AI comparison. The app [rechecks the source and link](rehearsal/graph-reliability.md) before displaying a decision. |
+| [src/failure-counts.js](../src/failure-counts.js) | [Failure rates by setting](rehearsal/failure-rates.md), including invalid counts and different units. |
 | [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |
 | [src/panel.jsx](../src/panel.jsx) | Review, Evidence, Refresh, and checkbox state. |
 

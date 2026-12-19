@@ -1,4 +1,5 @@
 import { intakeFinding } from './finding-copy.js';
+import { failureCounts } from './failure-counts.js';
 import { isId } from './relay.js';
 
 export const checklist = [
@@ -232,6 +233,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   const findings = checklist.map(([id, title, required]) => {
     const evidenceKind = id === 'bias' ? evidenceQualification(fields.evidence) : undefined;
+    const counts = id === 'bias' && !evidenceKind && failureCounts(fields, storyDuplicates);
     const missing = required.filter((field) => {
       const answer = fields[field.toLowerCase()]?.trim();
       if (field === 'Evidence' && evidenceKind === 'assumption') return true;
@@ -245,7 +247,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
         const snippet = value.length > 130 ? `${value.slice(0, 127).replace(/\s+\S*$/, '')}…` : value;
         return `${field}: ${snippet}`;
       });
-    return { id, title, missing, ...intakeFinding(id, missing, fields, evidenceKind),
+    return { id, title, missing, ...(counts ? { ...counts, source: origin } : intakeFinding(id, missing, fields, evidenceKind)),
       ...(evidenceKind && { evidenceKind }),
       detail: [...stated, ...(missing.length ? [`Open: ${missing.join(', ').toLowerCase()}`] : [])].join(' · ').replace(/[.?!]?$/, '.'),
       citations: origin ? [{ ...origin, passage: required.map((field) => fields[field.toLowerCase()] ? `${field}: ${fields[field.toLowerCase()]}` : '').filter(Boolean).join('\n').slice(0, 600) || 'No structured answer found in the saved story.' }] : [] };
@@ -406,6 +408,20 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       detail: impact, citations: [...storySources, ...conflicts.flatMap((conflict) => conflict.citations)] });
   }
   for (const item of findings) {
+    if (item.rates) {
+      if (!item.rates.length) observe(item.id, item.severity, `${item.impact} ${item.action}`, item.citations);
+      for (const key of ['evidence', 'counterevidence']) {
+        if (storyDuplicates.has(key)) continue;
+        const rate = item.rates.find(row => row.key === key);
+        const excerpt = comparisonExcerpt(fields[key]);
+        if (rate) {
+          observe(key, item.severity, `${rate.setting} · ${rate.failed} of ${rate.total} ${rate.unit} failed (${rate.rate})`, item.citations);
+        } else if (excerpt) {
+          observe(key, item.severity, `${key === 'evidence' ? 'Evidence' : 'Counterevidence'} · ${excerpt}`, item.citations);
+        }
+      }
+      continue;
+    }
     if (item.id === 'pilot') {
       const input = (hasMeasure && fields.validation) || (hasThreshold && fields['success threshold']) || item.impact;
       observe(item.id, item.severity, `${item.label} · ${input}`);

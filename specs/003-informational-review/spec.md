@@ -33,6 +33,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR10** · A Done status alone cannot establish that work shipped. Never choose between conflicting records by line order. Hide superseded text and ask which record is current. Keep an applicable Confluence date boundary visible even if the new Story has no launch date yet.
 - **IR11** · For a direct Jira dependency or duplicate link, identify which ticket refers to which. Quote a meaningful resolution with its own ticket. Ask what is still needed or which scope remains uncovered. A saved link alone cannot prove a live blocker or decide whether to close a request.
 - **IR12** · Use only the relationship visible on the current Story and the freshly readable linked ticket. Never infer direction from a link type name, similar wording or a resolution. Treat custom labels as ordinary comparisons. Keep both citations in Evidence. Remove the recorded relationship after unlinking, even if the tickets still look similar.
+- **IR13** · When an owner records failures out of attempts in a named setting, show both counts and the observed rate with the Story citation. With two comparable observations, keep each setting separate. Ask what accounts for the failures. Never infer the cause, expected benefit, statistical significance or a decision from the rates.
+- **IR14** · A zero denominator or more failures than attempts needs correction. Never mark it as supporting evidence. Zero failures out of a positive number is a valid observation. Keep drill results, assumptions, repeated fields and mismatched units out of a rate comparison. Preserve the original source and independent checks on refresh.
 
 ## What would justify a Suggestions box later?
 

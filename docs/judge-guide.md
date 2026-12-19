@@ -105,6 +105,8 @@ A warning icon beside **Evidence** means a comparison was incomplete. Check prio
 
 ### Check whether a feature is worth building
 
+Try the question first. Then [add two gate counts](rehearsal/failure-rates.md) to see why four failures can mean 20% or 2%.
+
 Create a Story called **Check attendees in during network outages**. Leave any separate acceptance field empty and paste these lines into Description.
 
 ```text
