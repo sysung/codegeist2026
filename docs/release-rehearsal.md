@@ -23,6 +23,8 @@ We separated the two edits in the last step of the 3.56 film. The registrar can 
 
 **Verification** · Forge lint, the build and 10 existing tests passed. We exercised Refresh with Enter on both tabs in Chrome at 1672 × 1003. Switching tabs kept the explanation. An unchanged Refresh cleared it. At [390 × 844](rehearsal/refresh/mobile.jpg) the Jira line wrapped and keyboard focus reached the links. The floating assistant can cover text at the bottom until the reader scrolls. A panel reload clears the comparison. We did not switch accounts or revoke a viewer’s access during this replay.
 
+We also called the comparison function locally with sample records. Switching viewer or Story, opening the panel and failing a review produced no comparison. Removing a page or substituting another page returned a gap without a resolution claim. Removing No-go alone produced no Go.
+
 ## Earlier development builds
 
 ### Which Story has to wait?

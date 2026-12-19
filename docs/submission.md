@@ -83,7 +83,7 @@ Room check: The registrar confirmed the revised lab rooms.
 Launch conditions confirmed for: 2027-02-01
 Confirmed by: Campus product team
 
-9. In the new Story replace No-go with Go and add the line below. Save and Refresh.
+9. Refresh before editing Jira to see the room check clear while No-go remains. In the new Story replace No-go with Go and add the line below. Save and Refresh.
 
 Evidence: A student missed a lab after losing the room number offline.
 

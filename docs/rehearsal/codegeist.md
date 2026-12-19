@@ -23,6 +23,25 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 30 · Which edit cleared each warning?
+
+**86.67/100** · Development 3.57 at `bef4942`. Three independent AI judges reviewed the same 17 frames of the 3.56 film, then six [3.57 screenshots](../release-rehearsal.md#which-edit-cleared-each-warning), code and replay instructions. They did not install the app or time a live review.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 18 | 18 | 18 | 18.00 |
+| Design | 17 | 17 | 17 | 17.00 |
+| Potential impact | 16 | 17 | 17 | 16.67 |
+| Innovation | 17 | 16 | 17 | 16.67 |
+| Presentation | 18 | 18 | 19 | 18.33 |
+| **Total** | **86** | **86** | **88** | **86.67** |
+
+**Why the score held** · The replay showed that confirming rooms leaves No-go intact, and that withdrawing confirmation reopens a warning. The film still combines the final two edits. The extra explanation repeats some evidence, and we have no comparison of owner decisions with ordinary Jira search.
+
+**Arena synthesis** · The cross-review favored B’s inline explanation 22/25 to 18/25. We paired it with A’s Story summary and page-specific comparison. An unchanged Refresh clears the notes. All judges finished and all scores counted. The feedback reviewer tied B and C at 24/25 and chose C for its smaller scope.
+
+**Next experiment** · Let owners record why work is separate or worth reusing, as C proposed. Use B’s idea to flag a changed source behind that choice. Compare mistaken reuse and unnecessary reconsideration across changed and unchanged examples. Keep the owner in control. A’s authenticated sign-off would expand the app’s role beyond intake review.
+
 ## Round 29 · Which Story has to wait?
 
 **86.67/100** · Development 3.56 at `489ac32`. Three independent AI judges reviewed the same 17 frames from the [combined lab and shuttle walkthrough](../submission.md#testing-instructions-field), source changes and replay instructions. They did not watch continuous playback or install the app.
