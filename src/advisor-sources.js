@@ -1,5 +1,5 @@
 import api, { route } from '@forge/api';
-import { documentText, hasIssueLink, issueCitation, issueLinkTarget } from './advisor.js';
+import { documentText, hasIssueLink, issueCitation, issueLinkTarget, storyQuote } from './advisor.js';
 import { comparisonConflict, comparisonFields } from './comparison-fields.js';
 
 const commonWords = new Set([
@@ -24,10 +24,13 @@ function hasTitleOverlap(terms, candidateTitle) {
 // Keep the JQL query literal. Only compare inflections after Jira returns results.
 const filler = new Set(['ability', 'able', 'and', 'are', 'can', 'for', 'have', 'the', 'upon', 'when', 'while', 'would']);
 
+function stem(term) {
+  return term.replace(/([^aeiou])ies$/, '$1y').replace(/(?<![siu])s$/, '')
+    .replace(/^([a-z]{3,}?)(?:ing|ed|ion|e)$/, '$1');
+}
+
 function comparisonTerms(summary) {
-  return new Set(titleTerms(summary).filter(term => !filler.has(term)).map(term =>
-    term.replace(/([^aeiou])ies$/, '$1y').replace(/(?<![siu])s$/, '')
-      .replace(/^([a-z]{3,}?)(?:ing|ed|ion|e)$/, '$1')));
+  return new Set(titleTerms(summary).filter(term => !filler.has(term)).map(stem));
 }
 
 function titleScore(request, other, literal) {
@@ -35,6 +38,26 @@ function titleScore(request, other, literal) {
   if (!shared) return 0;
   if (!literal && (shared < 2 || shared * 2 < request.size)) return 0;
   return shared + shared / (request.size + other.size);
+}
+
+const vagueWords = new Set([...filler, 'only', 'more', 'one', 'within', 'other', 'provide', 'jira', 'new', 'during']);
+
+function matchKind(issue, fields, candidate) {
+  const other = comparisonFields(candidate);
+  if (fields && other && fields.every((value, i) => value === other[i])) return 'structured';
+  return hasIssueLink(issue, candidate) ? 'linked' : 'title';
+}
+
+function matchBasis(issue, fields, candidate) {
+  const kind = matchKind(issue, fields, candidate);
+  if (kind !== 'title') return { kind };
+  const title = storyQuote(issue.fields.summary, 180);
+  const target = storyQuote(candidate.fields.summary, 180);
+  if (!title || !target) return { kind: 'title', shared: [], unique: [] };
+  const words = titleTerms(title).filter(word => !vagueWords.has(word) && /^[a-z]{3,20}$/.test(word));
+  const present = new Set(titleTerms(target));
+  const stems = comparisonTerms(target);
+  return { kind: 'title', shared: words.filter(word => present.has(word)), unique: words.filter(word => !stems.has(stem(word))) };
 }
 
 async function read(response) {
@@ -229,7 +252,8 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       if (discovered.size > 6) complete = false;
       const candidates = [...discovered.values()].slice(0, 6);
       if (!issueCitation(issue)) coverage.push('The site URL could not be verified. Citation links and Confluence discovery are unavailable.');
-      const linked = await linkedPages(issue, [issue, ...candidates]);
+      const pageSources = candidates.filter(candidate => matchKind(issue, fields, candidate) !== 'title');
+      const linked = await linkedPages(issue, [issue, ...pageSources]);
       complete &&= linked.complete;
       const issues = [];
       const refreshed = await Promise.all(candidates.map((candidate) => readIssue(candidate.id)));
@@ -237,10 +261,11 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         const fresh = refreshed[index];
         if (fresh?.id === candidate.id && fresh.key === candidate.key &&
             fresh.fields.project?.id === settings.projectId && fresh.fields.updated === candidate.fields.updated &&
-            isRelevant(fresh)) issues.push(fresh);
-        else complete = false;
+            isRelevant(fresh)) {
+          issues.push({ ...fresh, match: matchBasis(issue, fields, fresh) });
+        } else complete = false;
       }
-      const readableOrigins = new Set([issue.id, ...issues.map((candidate) => candidate.id)]);
+      const readableOrigins = new Set([issue.id, ...issues.filter(candidate => candidate.match.kind !== 'title').map(candidate => candidate.id)]);
       const pages = linked.pages
         .map((page) => ({ ...page, origins: page.origins.filter((id) => readableOrigins.has(id)) }))
         .filter(({ origins }) => origins.length);

@@ -12,7 +12,7 @@ const inset = xcss({ paddingInlineStart: 'space.300' });
 
 const advisoryColor = 'color.text.accent.yellow';
 
-function FindingGroup({ label, advisory = false, summary, findings, marks, toggle }) {
+function FindingGroup({ label, advisory = false, summary, findings, marks, toggle, onCompare }) {
   if (!findings.length) return null;
   const prefix = advisory ? 'ta-warning' : 'ta-met';
   return <Stack space="space.100">
@@ -37,6 +37,9 @@ function FindingGroup({ label, advisory = false, summary, findings, marks, toggl
           <Text><Text as="span" weight="semibold">{finding.action.endsWith('?') ? 'Question · ' : 'Action · '}</Text>{finding.action}
             {finding.source && (!finding.history || finding.rates || finding.feedback) && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
           </Text>
+          {finding.compareTitles && <Inline>
+            <Button appearance="link" spacing="none" onClick={onCompare}>Compare in Evidence</Button>
+          </Inline>}
           {finding.counterevidence && <Text><Text as="span" weight="semibold">Counterevidence · </Text>
             “{finding.counterevidence}” · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link>
           </Text>}
@@ -62,7 +65,7 @@ function ScopeComparison({ comparison, basis }) {
     <Text weight="semibold">{comparison.relation ?? heading}</Text>
     {comparison.items.map(({ request, description, boundary, history, url, label }) => <React.Fragment key={url}>
       <Text>{description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link></Text>
-      {history && <Text>{history} · <Link href={url} openNewTab>{label}</Link></Text>}
+      {history && <Text>{comparison.titleOnly && 'On that ticket only · '}{history} · <Link href={url} openNewTab>{label}</Link></Text>}
     </React.Fragment>)}
   </Stack>;
 }
@@ -172,7 +175,7 @@ function Panel() {
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
     {valid && (tab === 'Review' ? <Stack space="space.150">
-        <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} />
+        <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} onCompare={() => setTab('Evidence')} />
         <FindingGroup label="Checks met" findings={met} marks={marks} toggle={toggle}
           summary={!warnings.length ? 'No intake warnings in the evidence reviewed.' : null} />
         {!warnings.length && !met.length && <Text>No intake checks confirmed yet.</Text>}

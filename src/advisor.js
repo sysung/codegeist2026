@@ -256,6 +256,10 @@ export function relationsChanged(issue, fresh, related) {
     recordedRelations(issue, other).join() !== recordedRelations(fresh, other).join());
 }
 
+function quotedWords(words) {
+  return new Intl.ListFormat('en').format(words.slice(0, 3).map(word => `“${word}”`));
+}
+
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
   const storyDuplicates = new Set();
   const fields = storyInputs(issue, storyDuplicates);
@@ -329,6 +333,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   const overlap = findings.find((item) => item.id === 'overlap');
   const linkFindings = [];
+  const titleMatches = [];
   let preferred;
   for (const related of evidence.issues) {
     const comparison = compareStories(issue, related);
@@ -354,14 +359,17 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       observe(related.key, 'warning', record, citations, { ...comparison, action, impact, relation: record });
       continue;
     }
-    const candidate = storyInputs(related);
-    const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
-    const titleOnly = !exact && !hasIssueLink(issue, related);
-    const priority = 2 * Number(exact) + Number(!titleOnly && Boolean(comparison.items[1].history));
+    const match = related.match;
+    const exact = match?.kind === 'structured';
+    if (!exact && !hasIssueLink(issue, related)) {
+      titleMatches.push(match?.unique ?? []);
+      const reason = match?.shared?.length ? `Shared title words · ${quotedWords(match.shared)}` : 'Similar title wording';
+      observe(related.key, 'warning', reason, citations, { ...comparison, titleOnly: true, action: reason });
+      continue;
+    }
+    const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
     if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
-    // A title hit can inform its own comparison without becoming the current Story's history.
-    observe(related.key, 'warning', comparison.action, citations,
-      { ...comparison, titleOnly });
+    observe(related.key, 'warning', comparison.action, citations, comparison);
   }
   if (preferred) {
     overlap.severity = 'warning';
@@ -370,6 +378,14 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.source = preferred.items[1];
     overlap.action = preferred.action;
     overlap.detail += ` Compare ${overlap.source.label}.`;
+  } else if (titleMatches.length) {
+    const count = titleMatches.length;
+    const missing = titleMatches[0].filter(word => titleMatches.every(words => words.includes(word)));
+    overlap.severity = 'warning';
+    overlap.label = count === 1 ? '1 similar Jira title' : `${count} similar Jira titles`;
+    overlap.impact = missing.length ? `Only this title mentions ${quotedWords(missing)}.` : 'Similar wording can describe different work.';
+    overlap.action = count === 1 ? 'Would the same change cover both requests?' : 'Which request, if any, covers the same task?';
+    overlap.compareTitles = true;
   } else if (evidence.provisional && !overlap.missing.length) {
     overlap.label = 'Prior work described';
     overlap.impact = 'Related sources still need a viewer review.';

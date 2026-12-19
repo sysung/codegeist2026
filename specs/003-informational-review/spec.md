@@ -56,6 +56,10 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR25** · Ask about failures against the Story's stated outcome. A list such as “room and start time” describes two details. Never infer an attempted action from words after “and”. When the outcome cannot be quoted briefly, ask for failed and total attempts without repeating it.
 
+- **IR26** · When Jira finds similar titles without a link or a verified match on audience, scope and outcome, show one yellow comparison question. Point out words in the current title missing from the other titles when possible. Let the owner open Evidence to compare every request, with shared wording and links. Keep each ticket's decision on its own row. A title match alone cannot put a different owner's decision in Review. Preserve ranked discovery, recorded Jira relationships and independently verified launch conditions.
+
+- **IR27** · A similar title is enough to compare two requests. To follow a Confluence link through another Jira ticket, require a direct Jira relationship or a verified match on audience, scope and outcome. Recheck that basis after reading the source. A link on the current Story still works directly.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
