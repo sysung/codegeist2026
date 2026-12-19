@@ -4,10 +4,11 @@ Starting with round 27, three independent AI judges use the [Codegeist 2026 judg
 
 ## How to score each round
 
-1. Give all three judges the same commit, demo footage or frames, replay instructions and evidence. Keep previous scores and the other judges’ feedback hidden until all three finish.
-2. Each judge scores all five criteria out of 20 and explains each mark. Collect all three complete scorecards before publishing the result.
+1. Give each judge the [independent brief](judge-brief.md), the five rubric questions below, the same commit, footage or frames, replay instructions and evidence. Keep past scores and peer feedback hidden. Send only the questions from this page.
+2. In chat and in the round report, show one row per judge with their score, change, main criticism and the evidence that could change their mind. Link all five marks and supporting examples for each judge. Ask the same judge to explain unsupported deductions before reporting. Flag any remaining gaps.
 3. Add the three totals and divide by three. Average each criterion the same way. Round only the displayed means to two decimal places.
-4. Use Arena to compare the feedback and choose one improvement to test. The cross-review has no vote. Keep all three scores, including outliers.
+4. After scoring, compare each prior request with the new evidence. Mark it **resolved**, **open** or **untested**. Explain a lower mark with the changed evidence. If the same evidence received a different score, flag scoring variation. Never count variation alone as a product regression.
+5. Use Arena to choose one improvement and its observable check before building. The feedback reviewer has no vote. Keep all three scores, including outliers.
 
 ## What counts for the hackathon?
 
@@ -36,11 +37,21 @@ The [earlier release rehearsal](../judging.md) asked for measured adoption and i
 | Presentation | 18 | 18 | 18 | 18.00 |
 | **Total** | **85** | **87** | **88** | **86.67** |
 
+### What each judge found wrong
+
+| Judge | Main concern | What would change their mind |
+| --- | --- | --- |
+| A · 85 | Ranking seven of eight reference titles first tells us little about an owner’s decision. Mobile Evidence takes scrolling. | Compare correct triage and time on unfamiliar requests. Jump straight to the changed source on a phone. |
+| B · 87 | The demo uses carefully labeled Stories. It leaves open how a colleague would recover the reason for a decision. | Try an ordinary backlog request without rewriting it. Show a second owner reconsidering the earlier call. |
+| C · 88 | The reuse line requires exact syntax. A 12-hour note can expire between planning sessions. | Show an owner recording reuse without memorizing field syntax, then a later source change reaching the next reviewer. |
+
+[All 15 marks, evidence and next-point checks](round-31-feedback.md) · All three judges found the video missing the note workflow. All three also acknowledged that their original innovation comments left the exact deductions unsupported. We kept the original scores.
+
 **What changed** · Innovation gained two points across three judges. An earlier reason can resurface beside a changed ticket. Implementation and presentation lost one point each. The unlinked path still depends on Graph indexing and the film predates the private notes. Impact held steady. No one measured time savings with product owners.
 
 **Arena synthesis** · Both designs kept notes private. The cross-review preferred A’s pair-specific examples and fingerprints 23/25 to 21/25. We added B’s separate storage and Graph support. We read notes only for currently visible comparisons, which avoids loading hidden pairs. All three judges finished. The feedback reviewer favored B’s focus on the next owner, with C’s dated sources and A’s paired comparison.
 
-**Next experiment** · Compare a fresh reviewer’s decisions with and without an explicit handoff. Can they identify what changed and what can be reused without carrying the lab deadline into the shuttle Story? Keep private notes private. Do not post evidence into shared comments or dismiss the overlap automatically.
+**Next experiment** · Start with an existing informal request. Can an owner use its citations to distinguish a genuine hold from reusable work without rewriting the request? Change one source and check whether the owner sees why the decision needs review. Keep private notes private.
 
 ## Round 30 · Which edit cleared each warning?
 
