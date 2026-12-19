@@ -78,13 +78,16 @@ function FindingGroup({ label, advisory = false, summary, findings, marks, toggl
 function ScopeComparison({ comparison, basis, onUpdate }) {
   const heading = basis === 'structured' ? 'Teamwork Graph · Same audience, scope and outcome'
     : `${basis === 'ai' ? 'Teamwork Graph · AI comparison' : 'Jira'} · ${comparison.action}`;
+  const recheck = Boolean(comparison.note?.changes?.length);
+  const note = comparison.note && <ComparisonNote note={comparison.note} label={comparison.items[1].label} onUpdate={onUpdate} />;
   return <Stack space="space.025">
     <Text weight="semibold">{comparison.relation ?? heading}</Text>
+    {recheck && note}
     {comparison.items.map(({ request, description, boundary, history, url, label }) => <React.Fragment key={url}>
       <Text>{description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link></Text>
       {history && <Text>{comparison.titleOnly && 'On that ticket only · '}{history} · <Link href={url} openNewTab>{label}</Link></Text>}
     </React.Fragment>)}
-    {comparison.note && <ComparisonNote note={comparison.note} label={comparison.items[1].label} onUpdate={onUpdate} />}
+    {!recheck && note}
   </Stack>;
 }
 

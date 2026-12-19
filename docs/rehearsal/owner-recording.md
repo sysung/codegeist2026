@@ -52,7 +52,29 @@ This shorter exercise uses [the shuttle Story](https://one-atlas-rqpr.atlassian.
 
 **If you get a different result**, keep that moment in the recording. Tell us what you expected, what you saw and which decision was harder to make.
 
-### What happened in the sandbox
+### Current build · Development 3.64
+
+The changed rule, question, earlier note and **Review my note** now come first within an affected comparison. The two linked requests follow. Below is the opening view at 390 × 844 in Chrome after selecting **Recheck my notes**, before scrolling. Jira's floating assistant can still cover part of a lower description.
+
+![Changed visibility and earlier note above the edit button on a phone](recheck/open.jpg)
+
+### Optional second edit
+
+Want to try a different requirement? Before resetting the shuttle Story, change its summary to **Download the shuttle timetable during network outages**. Refresh. The sandbox matched the check-in and lab requests. Review and save the lab note against this new title. Then replace just the original acceptance line and refresh.
+
+```text
+Acceptance criteria: Show the final departure and stop in airplane mode.
+```
+
+![The lab comparison asks what can still be reused. The RSVP pair has no note.](recheck/criteria.jpg)
+
+In this rehearsal we chose to investigate offline storage and keep stop data separate. That was the simulated owner's choice. The app never verified that the storage could be shared.
+
+![Revised note on the lab pair only](recheck/outcome.jpg)
+
+Remove your test note and restore all three fields. If Jira says **Note not updated**, refresh first and check the latest reason before trying again. We saw this once when removing a newly saved note. Refresh and a second removal succeeded. We confirmed both comparisons were empty and restored the original Story with six checks in Backlog.
+
+### Earlier rehearsal · Development 3.63
 
 Development 3.63 found the unlinked lab Story by title. We acted out a possible owner response. We did not measure an independent owner's decision or verify an existing shared sign-in implementation.
 

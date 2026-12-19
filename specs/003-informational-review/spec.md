@@ -75,6 +75,7 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR34** · When a saved comparison is still readable, identify changes to explicit Visibility or Acceptance criteria in Description and to the separate Jira acceptance field. Link the current ticket and quote only a short, safe current value. Store fingerprints for comparison, without retaining previous rule text.
 - Ask whether the earlier choice still fits. Keep the note private and show its expiry. Only the viewer can revise the choice. An edited requirement alone cannot change the owner's recommendation or clear an overlap warning.
 - Fall back to a general field change when the old note lacks rule fingerprints, labels repeat or a field reading is unavailable. Hide the note if either ticket leaves the readable pair.
+- Show the changed rule, question, earlier reason and edit action before the two source descriptions in the affected comparison. Keep all inline links. Preserve ordinary comparison order for a current note.
 
 ## What would justify a Suggestions box later?
 
