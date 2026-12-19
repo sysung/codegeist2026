@@ -1,6 +1,13 @@
 # Codegeist judge rehearsal
 
-Two independent AI reviewers use the [Codegeist 2026 judging questions](https://codegeist2026.devpost.com/#judging-criteria). These are internal scores. Devpost has not evaluated this entry. Read the [submission checklist](../submission.md) separately.
+Starting with round 27, three independent AI judges use the [Codegeist 2026 judging questions](https://codegeist2026.devpost.com/#judging-criteria). These are internal practice scores. Read the [submission checklist](../submission.md) separately.
+
+## How to score each round
+
+1. Give all three judges the same commit, demo footage or frames, replay instructions and evidence. Keep previous scores and the other judges’ feedback hidden until all three finish.
+2. Each judge scores all five criteria out of 20 and explains each mark. Collect all three complete scorecards before publishing the result.
+3. Add the three totals and divide by three. Average each criterion the same way. Round only the displayed means to two decimal places.
+4. Use Arena to compare the feedback and choose one improvement to test. The cross-review has no vote. Keep all three scores, including outliers.
 
 ## What counts for the hackathon?
 
@@ -14,9 +21,30 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 | Innovation | How does the Jira workflow differ from existing ways of checking earlier work? |
 | Presentation | Does the video show one complete workflow and explain the problem, audience and stakes? |
 
-The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. Those are useful product questions. The hackathon evaluates potential impact based on the demonstration. We rescored the same starting build here and compare changes only within this table.
+The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
-## Feedback and changes
+## Round 27 · Three-judge baseline
+
+**84.67/100** · Development 3.55 at `d3f8a52`. The panel reviewed the same build as round 26 with the completed [replay instructions](../judge-guide.md#replay-the-launch-review). The panel changed, so comparing these two scores cannot establish a product regression.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 17 | 18 | 18 | 17.67 |
+| Design | 16 | 16 | 16 | 16.00 |
+| Potential impact | 17 | 17 | 17 | 17.00 |
+| Innovation | 16 | 16 | 16 | 16.00 |
+| Presentation | 18 | 18 | 18 | 18.00 |
+| **Total** | **84** | **85** | **85** | **84.67** |
+
+The panel used GPT-6.1 Sol (A), GPT-6 Astra (B) and GPT-6.2 Sol (C). All three examined nine frames from the recorded launch demo, the source change, the [sandbox record](../release-rehearsal.md#current-development-build), the [public replay](public-requests.md) and the judge and submission guides. They did not run a fresh install or watch the full video.
+
+- **What worked** · The owner followed an unlinked Story to a decision, corrected a 17-day conflict and kept the hold until the team recorded confirmation.
+- **What cost points** · The edits require exact field names. The coverage icon is easy to miss and some close-ups clip text. The public replay measures ranking among supplied titles. Live discovery can still miss a Story.
+- **Next experiment** · Show the lab and shuttle reviews side by side. Ask an owner which sources TicketAdvisor checked and why the lab deadline applies to only one Story. Repeat with the direct page link and check whether they can tell when Graph missed the earlier Story.
+
+**Arena synthesis** · The cross-review favored C’s question about what green covers. The maintainer favored B’s shuttle example for its small scope. We used C’s question with B’s example and A’s missed-Story case. A new Story picker would add UI before we know where owners need help. All three scorecards passed the arithmetic check. The mean is (84 + 85 + 85) ÷ 3.
+
+## Earlier two-judge rounds
 
 Scores follow the order above. Each review uses the app evidence and the supplied video or selected frames. The mean gives both reviewers equal weight.
 
