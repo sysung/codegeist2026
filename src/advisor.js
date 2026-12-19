@@ -137,6 +137,16 @@ function jiraRecordExcerpt(value, limit = 100) {
   return text;
 }
 
+function savedHold(fields, duplicates) {
+  if ('superseded by' in fields || duplicates.has('decision') || duplicates.has('status') ||
+      /\b(superseded|withdrawn|replaced|obsolete|cancelled|canceled|reopened|approved|overruled)\b/i.test(fields.status ?? '')) return null;
+  const note = jiraRecordExcerpt(fields.decision);
+  // Only quote a single confirmation condition. Other notes stay in Jira.
+  if (!note || !/^(?:hold|defer|pause|postpone|wait) until (?:[\p{L}’'-]+ ){1,5}(?:confirms?|verif(?:y|ies)|validates?) [\p{L} ’'-]+\.?$/iu.test(note) ||
+      /\b(and|or|but|then|unless|superseded|withdrawn|obsolete|overruled|go ahead|proceed|resume|approved|pii|personal data|medical|diagnosis|salary|unknown|tbd|todo)\b/i.test(note)) return null;
+  return note;
+}
+
 function jiraResolution(issue) {
   const resolution = jiraRecordExcerpt(issue.fields.resolution?.name, 45);
   return resolution && !/^(?:done|closed|resolved|unresolved|open|complete|completed)[.!?]*$/i.test(resolution) ? resolution : null;
@@ -433,11 +443,15 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       action: 'Which decision is current?', detail: 'Owner recommendation appears more than once.',
       citations: storySources });
   } else if (fields['owner recommendation']?.toLowerCase() === 'no-go') {
+    const hold = origin?.revision && !evidence.provisional && savedHold(fields, storyDuplicates);
+    const passage = `Owner recommendation: ${fields['owner recommendation']}` + (hold ? `\nDecision: ${hold}` : '');
+    const citations = storySources.map((source) => ({ ...source, passage }));
     findings.push({ id: 'owner-stop', title: 'Owner recommendation', missing: [], severity: 'critical',
-      label: 'Owner recorded No-go', impact: 'This Story records a recommendation to defer.',
-      action: 'Ask the owner what would justify reopening the Story.',
+      label: 'Owner recorded No-go',
+      impact: hold ? `This Story says “${hold}”` : 'This Story records a recommendation to defer.',
+      action: hold ? 'Has that condition been met?' : 'Ask the owner what would justify reopening the Story.',
       detail: 'The owner recorded No-go on this Story.',
-      citations: storySources.map((source) => ({ ...source, passage: `Owner recommendation: ${fields['owner recommendation']}` })) });
+      ...(hold && { source: citations[0] }), citations });
   }
   if (conflicts.length) {
     conflicts.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));

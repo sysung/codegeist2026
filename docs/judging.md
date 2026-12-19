@@ -1,4 +1,6 @@
-# TicketAdvisor judging rehearsal
+# TicketAdvisor release rehearsal
+
+**For Codegeist scoring, use [the hackathon rubric and feedback](rehearsal/codegeist.md).** The historical scores below use stricter internal release checks.
 
 Five simulated reviewers each score one [Codegeist criterion](https://codegeist2026.devpost.com/). These are internal evidence standards. Devpost has not scored this project.
 

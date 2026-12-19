@@ -1,0 +1,36 @@
+# Codegeist judge rehearsal
+
+Two independent AI reviewers use the [Codegeist 2026 judging questions](https://codegeist2026.devpost.com/#judging-criteria). These are internal scores. Devpost has not evaluated this entry. Read the [submission checklist](../submission.md) separately.
+
+## What counts for the hackathon?
+
+Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 for a superficial example, 10 for a partial demonstration, 15 for a compelling example with gaps, and 20 for a complete answer. They explain intermediate scores with an observation.
+
+| Criterion | What the reviewer checks |
+| --- | --- |
+| Implementation | Does the working app handle different requests, sources and failures beyond a scripted path? |
+| Design | Can a product owner understand the finding, check it and finish the review in Jira? |
+| Potential impact | Is the audience specific? Does the demonstration address a credible problem and show what the owner can do with the answer? |
+| Innovation | How does the Jira workflow differ from existing ways of checking earlier work? |
+| Presentation | Does the video show one complete workflow and explain the problem, audience and stakes? |
+
+The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. Those are useful product questions. The hackathon evaluates potential impact based on the demonstration. We rescored the same starting build here and compare changes only within this table.
+
+## Feedback and changes
+
+Scores follow the order above. Each review uses the app evidence and the supplied video or selected frames. The mean gives both reviewers equal weight.
+
+| Build | Product owner | Software team | Mean | What drove the next change |
+| --- | --- | --- | ---: | --- |
+| Baseline · `4494b21` | 18/17/16/16/16 | 18/17/17/16/15 | 83 | The video switches Stories. Show the owner following the evidence and reaching a decision. Establish the problem with real requests. |
+| 18 · `defac15` | 18/17/17/16/16 | 18/17/18/16/15 | 84 | [Seven of eight unseen reference titles ranked first](public-requests.md). Both reviewers still wanted the owner to check the registrar condition and explain why the corrected date alone was insufficient. |
+
+### What changed in round 18?
+
+The two candidate implementations each retained only two development references. A cross-review preferred A 19/25 over B 18/25. The maintainer scored both 16. The final version keeps A’s ordering, uses B’s validated fields and avoids throwing out long references solely for their length. We saw a gain on a separate set of eight public requests. The comparison measures title ranking inside supplied results. It provides no estimate of team adoption.
+
+### Why keep the owner's reason in the finding?
+
+A product owner can move a launch date to satisfy one rule and still need confirmation from someone else. A separate Suggestions box would put another recommendation beside the owner's own call. Instead, Review quotes the saved condition and asks whether it has been met. Evidence gives the same question and a link back to the Story.
+
+The round 19 cross-review scored the two implementations 21/25 and 18/25. Both repeated a contradictory test note. We kept the shorter layout, required a cited version of the current Story and limited excerpts to a single confirmation condition. Other wording keeps the generic question. This narrow wording check can miss valid reasons and cannot classify every sensitive phrase. The owner can always read the original Story.

@@ -48,6 +48,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR21** · When several Jira titles match, prefer the request with more shared content words. Allow common word endings to vary. Keep recency as the last tie-breaker. A weak title match must never move up just because its owner recorded a recommendation. Preserve verified field matches, explicit relationships and the current viewer’s access checks.
 
+- **IR22** · A date that meets the accepted boundary leaves the owner's decision intact. If this Story has a single current No-go and an unambiguous short hold note, quote the saved note under that finding and in Evidence. Keep the generic question when the note is missing or unsafe. Never invent a reason, approve the work or change its status.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
