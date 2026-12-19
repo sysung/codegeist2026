@@ -13,7 +13,11 @@ An organizer asks for an offline RSVP list. The Story describes the feature and 
 | What changed? | A question about what is different since the earlier record. A missing record leaves novelty unknown. |
 | What else could work? | An alternative only when the team has recorded one. Ask which failures remain with it. |
 
-A rehearsal with mock names measures whether staff can operate a fallback. It cannot establish the rate of failures at actual events. The owner can seek that information, compare options or proceed. TicketAdvisor never selects an option, estimates a financial return or changes Jira.
+**Example for a product owner** · Ask organizers for counts of failed and delayed check-ins out of all attempts, split by entrance. Check whether the cause was connectivity, a stale RSVP or something else. Look for earlier trials and ask what has changed.
+
+A manual checklist would mean giving a door volunteer a list of fictional attendees, turning off connectivity and timing name lookups and check-offs. Reconcile the marks with the normal process afterward to find missed or duplicate entries. This exercise can test the speed and accuracy of a fallback. It cannot establish the frequency or cost of real outages.
+
+Frequent failures that the current process cannot handle could justify a pilot. If a staffed entrance already solves the issue, the owner might narrow the scope or defer. Either decision needs evidence. TicketAdvisor never selects an option, estimates a financial return or changes Jira.
 
 ## Acceptance criteria
 
@@ -31,3 +35,9 @@ A rehearsal with mock names measures whether staff can operate a fallback. It ca
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
 
 [Sandbox cases and observed results](../../docs/rehearsal/mvp-cases.md) · [Scoring](../../docs/judging.md)
+
+## Comparing informal requests
+
+- A partial “As a student, I want …” states an audience and a need. Ask about the benefit when it is missing.
+- When a request has no structured need or scope, Evidence may quote one short plain request sentence from a readable source. Label it **Description**, keep the link and ask for confirmation. Preserve the title fallback when uncertain.
+- A quote alone cannot validate demand, establish a duplicate or change the owner’s decision. [Worked example](../../docs/rehearsal/comparison.md#do-two-filter-requests-mean-the-same-thing)

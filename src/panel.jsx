@@ -53,8 +53,8 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
 function ScopeComparison({ comparison, viaGraph }) {
   return <Stack space="space.025">
     <Text weight="semibold">{viaGraph ? 'Teamwork Graph' : 'Jira'} · {comparison.action}</Text>
-    {comparison.items.map(({ request, boundary, url, label }) => <Text key={url}>
-      {request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link>
+    {comparison.items.map(({ request, description, boundary, url, label }) => <Text key={url}>
+      {description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link>
     </Text>)}
   </Stack>;
 }

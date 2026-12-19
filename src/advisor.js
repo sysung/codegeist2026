@@ -62,12 +62,12 @@ export function issueCitation(issue) {
 export function storyInputs(issue, duplicates) {
   const description = documentText(issue.fields.description);
   const fields = namedFields(description, duplicates);
-  const story = /^As (?:an? )?([^,\n]+),\s*I (?:want|need) (.+?) so that (.+?)(?:[.!?]?(?:\n|$))/im.exec(description);
+  const story = /^(?:As (?:an? )?([^,\n]+),\s*)?I (?:want|need|would like) (.+?)(?: so that (.+?))?[.!?]?$/im.exec(description);
   const need = story ?? /^([^.!?\n]+?) should be able to (.+?) so (?:that )?([^.!?\n]+)/im.exec(description);
   if (need) {
-    fields.audience ||= need[1];
+    if (need[1]) fields.audience ||= need[1];
     fields['user need'] ||= need[2];
-    fields.outcome ||= need[3];
+    if (need[3]) fields.outcome ||= need[3];
   }
   const customAcceptance = documentText(issue.fields.acceptanceCriteria).trim();
   if (customAcceptance) fields['acceptance criteria'] = customAcceptance;
@@ -101,6 +101,21 @@ function comparisonExcerpt(value) {
   return text.length > 100 ? `${text.slice(0, 97).replace(/\s+\S*$/, '')}…` : text;
 }
 
+// A short description can help a reader compare sources without counting as a parsed requirement.
+function plainRequest(description) {
+  let text = description;
+  if (description?.type === 'doc' && description.content?.length === 1) {
+    const [paragraph] = description.content;
+    if (paragraph?.type !== 'paragraph' || paragraph.content?.length !== 1) return null;
+    const [node] = paragraph.content;
+    if (node?.type !== 'text' || node.marks?.length) return null;
+    text = node.text;
+  }
+  if (typeof text !== 'string' || text.length > 110 || !/^[\p{L}][\p{L} ,’'-]+[.!?]$/u.test(text)) return null;
+  if (/\b(password|secret|token|credentials?|private key|api key|confidential)\b/i.test(text)) return null;
+  return /\b(want|need|would like|would help|should|could|please|let me|allow)\b/i.test(text) ? text : null;
+}
+
 export function compareStories(issue, related) {
   const stories = [issue, related];
   const inputs = stories.map((story) => storyInputs(story));
@@ -116,6 +131,7 @@ export function compareStories(issue, related) {
     const boundary = focus && comparisonExcerpt(inputs[i][focus]);
     const title = comparisonExcerpt(story.fields.summary);
     return { label: source.label, url: source.url,
+      description: requests[i] ? null : plainRequest(story.fields.description),
       request: requests[i] ?? (title ? `Title only · ${title}` : 'Request unclear'),
       boundary: boundary && boundary !== requests[i] ? boundary : null };
   });

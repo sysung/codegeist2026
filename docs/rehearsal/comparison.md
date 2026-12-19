@@ -51,3 +51,18 @@ The reviewer was an isolated agent given the information in order. The last step
 The shuttle Story (9) stayed quiet. The event shortlist (8) surfaced the campus overview through 7 as documentation, without raising a date warning. The source Story (10) lacked a proposed date and prompted verification.
 
 The independent comparison scored A 18/25 and B 17/25. The maintainer scored A 4/4/4/3/4 and B 4/2/4/4/3. A rechecks remote links and preserves the baseline if a Graph page disappears. B contributed the background guard and early exit at the shared three-page limit. The final build checks links against refreshed Stories. No second viewer was available.
+
+## Do two filter requests mean the same thing?
+
+Atlassian closed [JSDCLOUD-5546](https://jira.atlassian.com/browse/JSDCLOUD-5546) as a duplicate of [JSDCLOUD-4090](https://jira.atlassian.com/browse/JSDCLOUD-4090). A customer wanted to filter requests by attributes such as priority and version. An administrator wanted to define choices for the portal. The owner still needs to check whether the available presets cover the customer's use case.
+
+We supplied this known pair to the local comparison function using short paraphrases. We did not run Graph on Atlassian's tracker or use its resolution as input.
+
+| Local input | First result | Revised Evidence |
+| --- | --- | --- |
+| It would help customers to filter their requests by release, priority or another field. | Title only | The full sentence, labeled Description |
+| As an administrator, I want to define a filter for the portal so users can choose it from the list. | Title only | The administrator's request |
+
+Both versions ask the owner to confirm the requests. The change makes the difference visible. This exercise tests what the app shows **after** retrieval. It provides no measurement of discovery accuracy or time saved.
+
+Two reviewers scored the labeled excerpt 23/25 each. Keeping titles alone scored 20 and 21. The main objection was exposure of unnecessary free text. The fallback accepts a short, plain request sentence from a readable Story. It skips rich text, links, multiple lines, common secret labels and unclear formats. The filter cannot detect every sensitive phrase. Use synthetic examples for demos.
