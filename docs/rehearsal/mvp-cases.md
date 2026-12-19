@@ -70,6 +70,8 @@ Use [the launch comparison](comparison.md#would-january-15-work) for the source 
 | D2 | Open 11 with January 15 proposed | Critical conflict with February 1 and a possible overlap with 10. Both survived Refresh. |
 | D3 | Open 8 with its possible overlap with 7 | The campus overview appears as context. No date conflict. The missing pilot threshold remains. |
 
+From development 3.45 onward, an AI comparison alone in D3 cannot pull in a linked page. Verify the two Story links and the missing pilot threshold.
+
 To reproduce D2, publish the following fictional decision in your test space. Paste the page link as a hyperlink on the earlier Story only.
 
 ```text

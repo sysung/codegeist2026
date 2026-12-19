@@ -140,3 +140,25 @@ We separately restored the temporary “relates to” link from 11 to 10 that ha
 **Controlled replay** · We forced the model to select the other ticket in 12 pairs. The shuttle could appear as an unverified Evidence question, with no warning. The same rule kept a potentially useful lead for “save a draft” and “preserve an incomplete form.” Both event directions remained warnings. A conflicting RSVP and timetable pair disappeared entirely. When the second read denied access, all 12 pairs lost the candidate. This simulated response does not establish what a second Jira account can see.
 
 **Tradeoff** · Similar wording can coincide by chance. A genuine paraphrase can rank too low, and an AI question can be irrelevant. The independent reviewer scored A 20/25 and B 15/25. The maintainer scored A 20 and B 17. Both designs lost the draft pair. The final version uses A’s task comparison and B’s excerpt validation, with a single lower-priority question for weak matches. The check uses one model call.
+
+## Can a title change bring in the wrong decision?
+
+Yes. We temporarily renamed the fictional RSVP Story **Keep RSVP lists available without Wi-Fi**. The lab Story is **Keep practical sessions available without Wi-Fi**. A title search connected them. Their audiences, scopes and outcomes all differ.
+
+| In Jira Cloud | What the organizer saw |
+| --- | --- |
+| 3.45, reworded title | A comparison with the lab timetable and its No-go. The demand question repeated that recommendation. |
+| 3.46, same saved Story, Refresh and reopen | “What share of attempts to check attendees in failed for this reason?” Neither tab mentioned the lab Story. The limited evidence icon remained. |
+| 3.46, original title restored | The same demand question. Story 11 retained its own No-go and its 17-day conflict, with the earlier ticket and accepted decision linked. |
+
+We restored **Check attendees in during network outages** and verified the saved title after reloading Jira. Across Stories 7 through 12, one open and two refreshes each preserved the 18 expected signals. The extra title case shows a specific correction on fictional data. We did not observe an owner change a real decision.
+
+### What happens to deliberate links?
+
+A recorded Jira link can explain why different requests matter to each other. TicketAdvisor keeps that relationship and checks that it survives both rereads. The shared comparison rule screens a search result before following its page links when all three fields disagree. A weaker title match can still carry a recommendation in its own comparison. It cannot supply the explanation under the demand question.
+
+We ran 16 local variations with simulated Jira and Graph responses. An identical title alone could not override three conflicting fields. Matching fields, valid “relates to” and duplicate links retained the comparison. Removing a link during review returned a stale result. A wrong key and a malformed two-ended link failed to establish a relationship.
+
+**Limit** · This rule compares recorded wording. Three paraphrased fields could hide relevant work. When fields are incomplete, unrelated title matches can still appear. Check the source before deciding.
+
+The independent reviewer preferred A 22/25 to B 19/25. The maintainer scored them 22 and 20. We kept A’s discovery and reread checks, added B’s link validation and shared field parser, and separated title matches from the demand history.

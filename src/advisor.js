@@ -212,16 +212,29 @@ const linkAdvice = new Map([
   ['is duplicated by', ['Both requests may involve the same work.', 'Does this Story cover all of the linked request?']],
 ]);
 
+export function issueLinkTarget(link) {
+  const inward = link?.inwardIssue;
+  const outward = link?.outwardIssue;
+  if (Boolean(inward) === Boolean(outward)) return null;
+  const target = inward ?? outward;
+  return isId(target.id) ? target : null;
+}
+
+function linksTo(link, related) {
+  const target = issueLinkTarget(link);
+  return Boolean(target && target.id === related.id && (!target.key || target.key === related.key));
+}
+
+export function hasIssueLink(issue, related) {
+  return (issue.fields.issuelinks ?? []).some((link) => linksTo(link, related));
+}
+
 // Jira administrators can rename either end independently of the link type.
 function recordedRelations(issue, related) {
   const labels = new Set();
   for (const link of issue.fields.issuelinks ?? []) {
-    const inward = link?.inwardIssue;
-    const outward = link?.outwardIssue;
-    if (Boolean(inward) === Boolean(outward)) continue;
-    const target = inward ?? outward;
-    if (!isId(target.id) || target.id !== related.id || (target.key && target.key !== related.key)) continue;
-    const value = inward ? link.type?.inward : link.type?.outward;
+    if (!linksTo(link, related)) continue;
+    const value = link.inwardIssue ? link.type?.inward : link.type?.outward;
     const label = typeof value === 'string' && value.trim().toLowerCase();
     if (linkAdvice.has(label)) labels.add(label);
   }
@@ -229,7 +242,8 @@ function recordedRelations(issue, related) {
 }
 
 export function relationsChanged(issue, fresh, related) {
-  return related.some((other) => recordedRelations(issue, other).join() !== recordedRelations(fresh, other).join());
+  return related.some((other) => hasIssueLink(issue, other) !== hasIssueLink(fresh, other) ||
+    recordedRelations(issue, other).join() !== recordedRelations(fresh, other).join());
 }
 
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
@@ -334,7 +348,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
     const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
     if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
-    observe(related.key, 'warning', comparison.action, citations, comparison);
+    // A title hit can inform its own comparison without becoming the current Story's history.
+    observe(related.key, 'warning', comparison.action, citations,
+      { ...comparison, titleOnly: !exact && !hasIssueLink(issue, related) });
   }
   if (preferred) {
     overlap.severity = 'warning';

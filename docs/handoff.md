@@ -52,6 +52,7 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | [src/index.js](../src/index.js) and [src/enrollment.jsx](../src/enrollment.jsx) | Resolver, Jira admin authorization, and per-installation enrollment. The creation trigger produces an issue-only review in Forge KVS. |
 | [src/advisor.js](../src/advisor.js) and [src/finding-copy.js](../src/finding-copy.js) | Enrollment, checks, [Jira link direction](rehearsal/jira-links.md), severity and owner questions. |
 | [src/advisor-sources.js](../src/advisor-sources.js) and [src/atlassian.js](../src/atlassian.js) | Jira access, related-issue search, linked Confluence pages, and source rechecks with viewer permissions. |
+| [src/comparison-fields.js](../src/comparison-fields.js) | Decides when Jira search and Graph should exclude [an unrelated request](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision). |
 | [src/graph-review.js](../src/graph-review.js) | Teamwork Graph, exact field matches and AI comparison. The app [rechecks the source and link](rehearsal/graph-reliability.md) before displaying a decision. |
 | [src/failure-counts.js](../src/failure-counts.js) | [Failure rates by setting](rehearsal/failure-rates.md), including invalid counts and different units. |
 | [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |

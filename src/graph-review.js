@@ -1,7 +1,8 @@
 import api from '@forge/api';
 import { planningAdvice } from './planning.js';
 import { chat } from '@forge/llm';
-import { compareStories, documentText, isUnresolved, issueCitation, namedFields, relationsChanged, reviewIssue, storyInputs, storyQuote } from './advisor.js';
+import { compareStories, issueCitation, relationsChanged, reviewIssue, storyInputs, storyQuote } from './advisor.js';
+import { comparisonConflict, comparisonFields } from './comparison-fields.js';
 
 const limit = 12;
 const operationName = 'TicketAdvisor_projectWork';
@@ -84,28 +85,6 @@ function supportsOverlap(left, right) {
     firstOutcome.some((word) => word.length >= 5 && secondOutcome.includes(word)));
 }
 
-const genericField = {
-  audience: /^(?:(?:all |end )?users?|all|everyone|anyone|people|audience)$/,
-  scope: /^(?:the |this )?(?:scope|feature|project|story|work|mvp|generic|general)$/,
-  outcome: /^(?:outcome|fix it|save time|user value|deliver value|as expected|make (?:it|things|the app) better|(?:improve|enhance) (?:the )?(?:user experience|usability|experience|workflow)|(?:same|desired|intended) outcome)$/,
-};
-
-function comparisonFields(issue) {
-  const duplicates = new Set();
-  const fields = namedFields(documentText(issue.fields.description), duplicates);
-  const values = Object.keys(genericField).map((field) => {
-    const value = fields[field]?.trim().replace(/\s+/g, ' ').toLowerCase();
-    if (duplicates.has(field) || isUnresolved(value) ||
-        !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ,.'’()–—-]*$/u.test(value) ||
-        /\b(?:tbd|todo|tba|placeholder|unspecified)\b|^(?:unknown|pending|to be (?:decided|defined|confirmed|determined))\b/.test(value) ||
-        /^(?:add|describe|enter|specify|insert|fill in|define) (?:the )?(?:intended |desired |target )?(?:audience|scope|outcome)\b/.test(value) ||
-        /\b(?:either|or (?:send|export|enable|disable|create|delete|remove|add|show|hide))\b/.test(value) ||
-        genericField[field].test(value.replace(/[.]+$/, ''))) return null;
-    return value;
-  });
-  return values.every(Boolean) && values[2].includes(' ') ? values : null;
-}
-
 async function advise(issue, candidates) {
   const result = await chat({
     model: 'claude-haiku-5-5',
@@ -163,7 +142,7 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
   for (const candidate of candidates) {
     const other = comparisonFields(candidate);
     const exact = fields && other && fields.every((value, index) => value === other[index]);
-    const conflict = fields && other && fields.every((value, index) => value !== other[index]);
+    const conflict = comparisonConflict(fields, other);
     if (exact) selected.set(candidate.id, { candidate, basis: 'structured' });
     const candidateIntent = intent(candidate);
     if (!conflict && (candidateIntent.need || candidateIntent.title)) {

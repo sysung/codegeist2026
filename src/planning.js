@@ -39,6 +39,7 @@ export function planningAdvice(issue, review, evidence, graph) {
 
   // Keep model-only suggestions in their own comparison, outside the Story's history.
   const comparisons = [...review.observations, ...graph.matches.filter(match => match.basis === 'structured')]
+    .filter(({ comparison }) => !comparison?.titleOnly)
     .map(({ comparison }) => comparison?.items[1]).filter(Boolean);
   const prior = priorRecord(fields, source, evidence, comparisons);
   const bias = review.findings.find((f) => f.id === 'bias');

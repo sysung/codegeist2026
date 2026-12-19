@@ -1,5 +1,6 @@
 import api, { route } from '@forge/api';
-import { documentText, issueCitation } from './advisor.js';
+import { documentText, hasIssueLink, issueCitation, issueLinkTarget } from './advisor.js';
+import { comparisonConflict, comparisonFields } from './comparison-fields.js';
 
 const commonWords = new Set([
   'allow', 'allows', 'want', 'with', 'from', 'their', 'that', 'this', 'into', 'user', 'users',
@@ -178,17 +179,28 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       if (matches.length !== searchCount) {
         coverage.push(`Screened out ${searchCount - matches.length} keyword hits without a strong title match. Graph can check differently worded work.`);
       }
-      const linkedIds = (issue.fields.issuelinks ?? []).map((link) => (link.inwardIssue ?? link.outwardIssue)?.id).filter(Boolean);
+      const linkedIds = [...new Set((issue.fields.issuelinks ?? []).map((link) => issueLinkTarget(link)?.id).filter(Boolean))];
       if (linkedIds.length > 4) complete = false;
-      const linkedResults = await Promise.all(linkedIds.slice(0, 4).map(readIssue));
-      for (const linked of linkedResults) {
-        if (linked?.fields?.project?.id === settings.projectId) matches.unshift(linked);
+      const requestedLinks = linkedIds.slice(0, 4);
+      const linkedResults = await Promise.all(requestedLinks.map(readIssue));
+      for (const [index, linked] of linkedResults.entries()) {
+        if (linked?.id === requestedLinks[index] && linked.fields.project?.id === settings.projectId && hasIssueLink(issue, linked)) {
+          matches.unshift(linked);
+        } else complete = false;
+      }
+
+      // Prefer a direct read over a search snapshot. Shared words alone cannot override conflicting fields.
+      const fields = comparisonFields(issue);
+      const isRelevant = candidate => hasIssueLink(issue, candidate) ||
+        !comparisonConflict(fields, comparisonFields(candidate));
+      const discovered = new Map();
+      for (const candidate of matches) {
+        if (candidate.id === issue.id || candidate.fields?.project?.id !== settings.projectId || discovered.has(candidate.id)) continue;
+        if (isRelevant(candidate)) discovered.set(candidate.id, { ...candidate, siteUrl });
         else complete = false;
       }
-      matches = matches.map((candidate) => ({ ...candidate, siteUrl }));
-      const discovered = [...new Map(matches.filter((item) => item.id !== issue.id && item.fields?.project?.id === settings.projectId).map((item) => [item.id, item])).values()];
-      if (discovered.length > 6) complete = false;
-      const candidates = discovered.slice(0, 6);
+      if (discovered.size > 6) complete = false;
+      const candidates = [...discovered.values()].slice(0, 6);
       if (!issueCitation(issue)) coverage.push('The site URL could not be verified. Citation links and Confluence discovery are unavailable.');
       const linked = await linkedPages(issue, [issue, ...candidates]);
       complete &&= linked.complete;
@@ -196,7 +208,9 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       const refreshed = await Promise.all(candidates.map((candidate) => readIssue(candidate.id)));
       for (const [index, candidate] of candidates.entries()) {
         const fresh = refreshed[index];
-        if (fresh?.id === candidate.id && fresh.fields.project?.id === settings.projectId && fresh.fields.updated === candidate.fields.updated) issues.push(fresh);
+        if (fresh?.id === candidate.id && fresh.key === candidate.key &&
+            fresh.fields.project?.id === settings.projectId && fresh.fields.updated === candidate.fields.updated &&
+            isRelevant(fresh)) issues.push(fresh);
         else complete = false;
       }
       const readableOrigins = new Set([issue.id, ...issues.map((candidate) => candidate.id)]);

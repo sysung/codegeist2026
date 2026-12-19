@@ -44,6 +44,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR19** · A shared audience or a detail in a visibility rule cannot justify an overlap warning. Compare the saved task and outcome, using the title for sparse requests. If AI alone sees a connection, show at most one short question with its source in Evidence. Never infer an earlier decision or follow page links from an AI selection alone. This narrows IR9 to Jira links, Jira search and verified field matches. Withhold conflicting triples entirely.
 
+- **IR20** · Rewording the title alone must never import a recommendation from a request with a different recorded audience, scope and outcome. Apply the same rule to Jira search and Graph before following page links. Keep a partial title match and its recommendation in their own comparison, outside the demand question. Keep explicit Jira relationships visible, even when the fields differ. Confirm the relationship on reread. If it vanishes during review, ask the owner to refresh.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
