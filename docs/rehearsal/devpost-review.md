@@ -11,6 +11,7 @@ Two independent AI reviewers assessed the same two builds and then reviewed the 
 | Round 9 · Related recommendations | 90 | 92.5 | 91.25 |
 | Round 10 · Verified matches · `8d2433c` | 92.5 | 92.5 | 92.5 |
 | Round 11 · [Jira link direction](jira-links.md) · `bb67eda` | 92.5 | 92.5 | 92.5 |
+| Round 12 · [Reported failures](failure-rates.md) · `8054a2c` | 92.5 | 92.5 | 92.5 |
 
 The public example raised the credibility of the problem. We supplied the two records in a local comparison, so both reviewers kept the real decision improvement question at zero.
 
@@ -21,7 +22,7 @@ The [release rehearsal](../judging.md) uses different anchors. It rose from 64 t
 | Criterion | Earlier mean / 20 | Final mean / 20 | What the reviewers saw |
 | --- | ---: | ---: | --- |
 | Implementation | 13.75 | 17.5 | [Controlled failures and a warehouse example](graph-reliability.md) raised one reviewer’s implementation score. The two builds tied on live detection. No outside admin has verified installation. |
-| Design | 17.5 | 20 | Correcting one date preserves unrelated findings. The desktop clip does not establish mobile usability. |
+| Design | 17.5 | 20 | Correcting one date preserves unrelated findings. A 430 px browser check kept each rate together. Native mobile remains untested. |
 | Impact | 11.25 | 15 | A [public Jira duplicate](comparison.md#do-two-filter-requests-mean-the-same-thing) shows the triage problem exists outside the sandbox. We observed no decision improvement on a real backlog. |
 | Innovation | 12.5 | 20 | [Three matched Rovo chats](comparison.md#round-9--which-decision-belongs-to-this-story) showed the workflow difference. TicketAdvisor surfaced the cited recommendation on open. Rovo found both dates and broader access context when asked. |
 | Presentation | 20 | 20 | Round 6 paired a new video with obsolete chapters. The updated guide covers both examples, and the revised caption explains the illustrative next step. |

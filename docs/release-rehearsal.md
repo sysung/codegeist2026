@@ -4,7 +4,9 @@
 
 ## Current development build
 
-Development 3.38 runs application source `bb67eda`. [The Jira link walkthrough](rehearsal/jira-links.md) shows how the question changes when a team records a dependency, records a duplicate or removes a link. We restored both Stories to their original unlinked state.
+Development 3.40 runs application source `8054a2c`. [Compare two gates](rehearsal/failure-rates.md) to see which failures might justify offline access. We restored the original Story after checking both tabs.
+
+[The Jira link walkthrough](rehearsal/jira-links.md) shows how the question changes when a team records a dependency, records a duplicate or removes a link. We restored both Stories to their original unlinked state.
 
 [Nine live reviews and controlled failures](rehearsal/graph-reliability.md) on 3.36 distinguish a match on three Story fields from an AI comparison.
 
