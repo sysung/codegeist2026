@@ -2,7 +2,7 @@
 
 TicketAdvisor checks new Jira backlog Stories for missing essentials, related work, and decision conflicts. The product owner decides what happens next.
 
-[Developer handoff](docs/handoff.md) · [Judge walkthrough](docs/judge-guide.md) · [Submission package](docs/submission.md) · [Scoring and evidence](docs/judging.md)
+[Developer handoff](docs/handoff.md) · [Judge walkthrough](docs/judge-guide.md) · [Submission package](docs/submission.md) · [Scoring and evidence](docs/rehearsal/codegeist.md)
 
 ## Run your first Jira review
 

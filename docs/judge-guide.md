@@ -125,19 +125,19 @@ Visibility: Only organizers can see the names.
 
 [More sandbox scenarios](rehearsal/mvp-cases.md) cover multiple warnings, conflicting dates and corrections.
 
-### Replay the 55-second launch review
+### Replay the launch review
 
 1. Copy the [two timetable Stories and Confluence decision](rehearsal/mvp-cases.md#follow-a-prior-decision). Link the page only to the earlier Story. Leave the two Stories unlinked.
 2. On the new Story look for a 17-day conflict. Open **Evidence**. Follow both Jira links and check the team's **Not before** date and room requirement on Confluence. If Graph misses the earlier Story, use the [direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision) and record which path worked.
-3. Replace the proposed date line with these three lines.
+3. Change only `Proposed date` to `2027-02-01`. Save and choose **Refresh**. The conflict clears. **Date fits · Check launch conditions** still quotes the decision. Open **Evidence** and check the two Story keys and Confluence link again.
+4. As the owner, add the following lines to the new Story.
 
    ```text
-   Proposed date: 2027-02-01
    Owner recommendation: No-go
    Decision: Hold until the registrar confirms lab room changes.
    ```
 
-4. Save and choose **Refresh**. Expect the timing conflict to clear. Confirm that both tabs still quote your hold, ask whether the condition has been met and link to the new Story. Check that its Jira status has stayed the same.
+5. Save and refresh. **Owner recorded No-go** cites your Story. The timing advisory still cites Confluence. Both tabs keep the records separate. Confirm the Jira status stayed the same.
 
 **Who decides?** Ask the registrar whether room assignments are final. The owner can keep the hold, change it or revisit the rollout. The app cannot confirm room assignments.
 

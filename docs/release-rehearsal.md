@@ -4,11 +4,21 @@
 
 ## Current development build
 
-Development 3.49 runs application source `335a3c2`. In the [55-second replay](judge-guide.md#replay-the-55-second-launch-review), two unlinked Stories led to the accepted Confluence decision. Saving February 1 and a new owner hold cleared the January 15 conflict. Both tabs showed the saved condition, the question and the current Story link. We restored all nine original lines on RULETRACE-11 and reloaded. The No-go, date conflict, missing pilot threshold and RULETRACE-10 overlap returned.
+Development 3.51 runs application source `a33fe72`. The [81-second demo](judge-guide.md#replay-the-launch-review) shows an unlinked Story, the 17-day conflict, a date-only correction and a separate owner edit. We opened the actual linked Confluence record in its own tab. The recording switches to that page for the source check.
 
-Development 3.47 ran `defac15`. [The public Jira replay](rehearsal/public-requests.md) isolates ranking within a fixed candidate pool.
+| Sandbox check | Observed in 3.51 |
+| --- | --- |
+| RULETRACE-11 · Change only the date | Review kept the room condition in yellow. Evidence linked both Stories and Confluence. |
+| RULETRACE-11 · Add an owner hold | Both tabs attributed the hold to 11. The launch terms still came from Confluence. |
+| RULETRACE-11 · Restore and reload | All nine original lines matched. The hold, date conflict, missing pilot threshold and overlap returned. |
+| RULETRACE-12 · Offline RSVP list | The question asked for failed and total attempts when Wi-Fi was down. No evaluation surfaced in the checked sources. |
+| RULETRACE-9 · Quiet control | Six checks met and no warnings. |
 
 ### Earlier rehearsals
+
+Development 3.49 ran application source `335a3c2`. In the [55-second replay](judge-guide.md#replay-the-launch-review), two unlinked Stories led to the accepted Confluence decision. Saving February 1 and a new owner hold cleared the January 15 conflict. Both tabs showed the saved condition, the question and the current Story link. We restored all nine original lines on RULETRACE-11 and reloaded. The No-go, date conflict, missing pilot threshold and RULETRACE-10 overlap returned.
+
+Development 3.47 ran `defac15`. [The public Jira replay](rehearsal/public-requests.md) isolates ranking within a fixed candidate pool.
 
 Development 3.46 ran application source `ac6bcc0`. [Changing only the RSVP title](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision) exposed an unrelated lab recommendation on 3.45. The new build removed it from both tabs. We restored the title and confirmed the expected findings in 18 reviews across six Stories.
 

@@ -52,15 +52,16 @@ Open the installation link as a Jira Cloud site admin. A Jira administrator with
 
 A Jira Story has no link to the earlier request. Follow TicketAdvisor through that request to the Confluence decision that changes the launch plan. Watch the product owner save a new date and explain why the rollout still needs to wait.
 
-- 0:00 · A product owner reviews offline lab schedules
-- 0:07 · January 15 is 17 days early
-- 0:14 · Teamwork Graph connects two Stories
-- 0:23 · Confluence explains the room confirmation requirement
-- 0:33 · The owner changes the date and records the hold
-- 0:43 · Refresh checks the saved Story
-- 0:48 · The date conflict clears and the owner’s hold remains
+- 0:00 · A product owner reviews a Story with no linked work
+- 0:09 · January 15 is 17 days early
+- 0:16 · Teamwork Graph connects two Stories
+- 0:25 · Confluence explains why the team needs room confirmation
+- 0:34 · The owner moves the proposed date to February 1
+- 0:45 · The conflict clears. The room condition remains visible.
+- 1:02 · The owner records a hold in Jira
+- 1:13 · The panel shows the owner’s decision and the original source separately
 
-The 55-second captioned demo uses fictional data in Jira Cloud development 3.49. The owner edits the Story. TicketAdvisor has no permission to change its status.
+The 81-second captioned demo uses fictional Stories in Jira Cloud development 3.51. The owner makes both edits. TicketAdvisor leaves Jira status unchanged.
 
 ## Owner release checklist
 
