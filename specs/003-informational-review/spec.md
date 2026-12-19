@@ -52,6 +52,10 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR23** · When an owner changes only the launch date, keep the accepted decision visible in both tabs. Show the proposed date, the earliest date and the link to the original record. The date comparison answers only the timing question. It cannot tell whether the registrar has confirmed the rooms. Preserve the strongest applicable date and show each source in Evidence. An ambiguous or superseded decision cannot establish that the date fits.
 
+- **IR24** · Keep a matching date and its launch terms together in a yellow advisory. Ask whether the decision owner has confirmed the conditions. Never infer confirmation or permission to launch.
+
+- **IR25** · Ask about failures against the Story's stated outcome. A list such as “room and start time” describes two details. Never infer an attempted action from words after “and”. When the outcome cannot be quoted briefly, ask for failed and total attempts without repeating it.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

@@ -25,6 +25,7 @@ Scores follow the order above. Each review uses the app evidence and the supplie
 | Baseline · `4494b21` | 18/17/16/16/16 | 18/17/17/16/15 | 83 | The video switches Stories. Show the owner following the evidence and reaching a decision. Establish the problem with real requests. |
 | 18 · `defac15` | 18/17/17/16/16 | 18/17/18/16/15 | 84 | [Seven of eight unseen reference titles ranked first](public-requests.md). Both reviewers still wanted the owner to check the registrar condition and explain why the corrected date alone was insufficient. |
 | 19 · `e1df89d` | 19/17/18/17/19 | 18/17/17/16/18 | 88 | [One owner follows the source and saves a hold](../judge-guide.md#replay-the-55-second-launch-review). The software reviewer asked what happens if the owner changes only the date. The product reviewer wanted the demo to explain earlier that the Stories had no link. |
+| 20 · `7eb86ac` | 19/18/19/18/19 | 19/17/18/17/18 | 91 | Both reviewers examined the new date-only result and the same 3.49 film. The source stayed visible. A green date check still risked suggesting clearance. Both reviewers flagged a question that treated “start time” as an action. |
 
 ### What changed in round 18?
 
@@ -35,3 +36,9 @@ The two candidate implementations each retained only two development references.
 A product owner can move a launch date to satisfy one rule and still need confirmation from someone else. A separate Suggestions box would put another recommendation beside the owner's own call. Instead, Review quotes the saved condition and asks whether it has been met. Evidence gives the same question and a link back to the Story.
 
 The round 19 cross-review scored the two implementations 21/25 and 18/25. Both repeated a contradictory test note. We kept the shorter layout, required a cited version of the current Story and limited excerpts to a single confirmation condition. Other wording keeps the generic question. This narrow wording check can miss valid reasons and cannot classify every sensitive phrase. The owner can always read the original Story.
+
+### What happens if the owner edits the date alone?
+
+The 3.49 review removed the conflicting date after the edit. An owner who had yet to write a hold could miss the other requirement in Review. On 3.50 we changed only the date on RULETRACE-11. Both tabs kept the accepted room condition. Evidence linked the current Story, the unlinked earlier request and the Confluence decision. We then saved an owner hold. It appeared separately. We restored the original nine lines and checked the four original warnings. RULETRACE-9 had six checks met and no warnings.
+
+The independent reviewer preferred the version that kept the source with its observation, 20/25 to 19/25. Both versions added extra material outside the requested two groups. We kept the original checkbox layout and borrowed the other version's strictest-date-first order. Nine local comparisons covered early, equal and later dates, two applicable decisions, a mixed pair, supersession, duplicate wording, missing sources and an owner hold.

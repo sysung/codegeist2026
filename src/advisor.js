@@ -128,7 +128,7 @@ function plainRequest(description) {
   return /\b(want|need|would like|would help|should|could|please|let me|allow)\b/i.test(text) ? text : null;
 }
 
-function jiraRecordExcerpt(value, limit = 100) {
+export function jiraRecordExcerpt(value, limit = 100) {
   const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
   if (isUnresolved(text) || text.length > limit || !/\p{L}/u.test(text) ||
       !/^[\p{L}\p{M}\p{N} ,.!?;:'’"“”()–—-]+$/u.test(text) ||
@@ -454,11 +454,11 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const { date, owner, decision, source, via, citations } = check;
     const days = (Date.parse(date) - Date.parse(proposed)) / 86400000;
     const early = days > 0;
-    const severity = early ? 'critical' : 'positive';
+    const severity = early ? 'critical' : 'warning';
     const impact = early ? `${proposed} is ${days} ${days === 1 ? 'day' : 'days'} before ${date}.`
       : `Proposed ${proposed} · Earliest ${date}.`;
-    const action = early ? `Check ${date} or later with ${owner}.` : `Check the launch conditions with ${owner}.`;
-    const label = early ? 'Proposed date conflicts with a decision' : 'Launch date meets this limit';
+    const action = early ? `Check ${date} or later with ${owner}.` : `Has ${owner} confirmed the launch conditions?`;
+    const label = early ? 'Proposed date conflicts with a decision' : 'Date fits · Check launch conditions';
     const id = early ? 'date-conflict' : 'date-met';
     findings.push({ id: index ? `${id}-${source.url}` : id, title: 'Linked decision', missing: [], severity,
       label, impact, action, detail: impact, earliest: date, source, citations,
