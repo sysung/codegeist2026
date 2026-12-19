@@ -9,7 +9,8 @@ const commonWords = new Set([
 ]);
 const issueFields = 'summary,description,project,issuetype,status,updated,issuelinks';
 
-function titleTerms(summary = '') {
+function titleTerms(summary) {
+  if (typeof summary !== 'string') return [];
   return [...new Set((summary.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [])
     .filter((term) => !commonWords.has(term)))];
 }
@@ -19,6 +20,23 @@ function hasTitleOverlap(terms, candidateTitle) {
   const shared = terms.filter((term) => other.has(term));
   return shared.length >= 2 || (terms.length === 1 && shared.length === 1);
 }
+
+// Keep the JQL query literal. Only compare inflections after Jira returns results.
+const filler = new Set(['ability', 'able', 'and', 'are', 'can', 'for', 'have', 'the', 'upon', 'when', 'while', 'would']);
+
+function comparisonTerms(summary) {
+  return new Set(titleTerms(summary).filter(term => !filler.has(term)).map(term =>
+    term.replace(/([^aeiou])ies$/, '$1y').replace(/(?<![siu])s$/, '')
+      .replace(/^([a-z]{3,}?)(?:ing|ed|ion|e)$/, '$1')));
+}
+
+function titleScore(request, other, literal) {
+  const shared = [...request].filter(term => other.has(term)).length;
+  if (!shared) return 0;
+  if (!literal && (shared < 2 || shared * 2 < request.size)) return 0;
+  return shared + shared / (request.size + other.size);
+}
+
 async function read(response) {
   if (!response?.ok) return null;
   try { return await response.json(); } catch { return null; }
@@ -175,7 +193,17 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         coverage.push(`Searched title terms: ${terms.join(', ')}. The search includes open and completed work visible to you.`);
       } else { complete = false; coverage.push('No usable search terms in the title.'); }
       const searchCount = matches.length;
-      matches = matches.filter((candidate) => hasTitleOverlap(title, candidate.fields?.summary));
+      const request = comparisonTerms(issue.fields.summary);
+      const fields = comparisonFields(issue);
+      matches = matches.map(candidate => {
+        const summary = candidate.fields?.summary;
+        const other = candidate.fields && comparisonFields(candidate);
+        const exact = fields && other && fields.every((value, index) => value === other[index]);
+        const literal = hasTitleOverlap(title, summary);
+        const known = literal && (exact || hasIssueLink(issue, candidate));
+        return { candidate, score: known ? Infinity : titleScore(request, comparisonTerms(summary), literal) };
+      }).filter(entry => entry.score > 0)
+        .sort((left, right) => right.score - left.score).map(entry => entry.candidate);
       if (matches.length !== searchCount) {
         coverage.push(`Screened out ${searchCount - matches.length} keyword hits without a strong title match. Graph can check differently worded work.`);
       }
@@ -190,7 +218,6 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       }
 
       // Prefer a direct read over a search snapshot. Shared words alone cannot override conflicting fields.
-      const fields = comparisonFields(issue);
       const isRelevant = candidate => hasIssueLink(issue, candidate) ||
         !comparisonConflict(fields, comparisonFields(candidate));
       const discovered = new Map();

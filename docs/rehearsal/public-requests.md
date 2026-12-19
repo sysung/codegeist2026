@@ -1,0 +1,51 @@
+# Which earlier request should the owner check first?
+
+A team asked for control over [comment order](https://jira.atlassian.com/browse/JSDCLOUD-507). Atlassian linked it to a [discussion of ordering comments in the portal](https://jira.atlassian.com/browse/JSDCLOUD-8484). With the link hidden, the original title search missed that discussion. The revised ranking put it first. The owner can check whether the portal design covers the request before scheduling it again.
+
+## Results
+
+We used the duplicate links on public Jira records as reference answers. For each query, the app saw only the titles. A second reviewer chose the eight service project pairs independently. We froze the ranking before opening that set.
+
+| Set | Reference first | Anywhere in Evidence | Other comparisons |
+| --- | ---: | ---: | ---: |
+| Eight development pairs | 4 → 6 | 5 → 6 | 7 → 6 |
+| Eight unseen pairs | **6 → 7** | **7 → 8** | 3 → 3 |
+
+The result is small and mixed. For [filtering by primary key](https://jira.atlassian.com/browse/JSDCLOUD-1800), the revised first choice concerned [read-only fields](https://jira.atlassian.com/browse/JSDCLOUD-4328). The linked reference came second. Removing the reference still produced a comparison in two of eight unseen queries on both versions. Other comparisons can be related. An absent link cannot establish irrelevance.
+
+## How to read the comparison
+
+- We ran the viewer review and source selection locally with simulated Jira responses. We used the saved public titles and removed all descriptions, issue links, resolutions and status clues. Each record played the role of a Story. No data was added to an Atlassian site.
+- We supplied the distinct reference titles from that set, in descending key order. We also restricted the pool to titles containing a literal term from the generated Jira query. Both modes produced the table above. Reversing input order reduced the original development first choices from four to three. All other aggregate counts held.
+- The app now ranks meaningful shared words first, then how much of both titles they cover. It recognizes some common inflections. One earlier owner's recommendation cannot make a weaker title match outrank a stronger one. Both initial Arena candidates returned only two of eight development references. We kept A’s ordering and B’s validation of structured fields, and removed the strict coverage threshold for existing matches.
+- This isolates ranking inside the supplied result set. It cannot establish live Jira retrieval, Teamwork Graph recall, global accuracy or time saved. The normal project search still reads at most 20 results. We verified core behavior separately on six fictional Stories in Jira Cloud development 3.47.
+
+## Source records and rank
+
+The baseline is `4494b21`. Each row shows the reference position in the comparison list before and after the change. The published link direction defines the reference, regardless of ticket age.
+
+### Development
+
+| Request | Reference | Rank |
+| --- | --- | --- |
+| [JRACLOUD-76793](https://jira.atlassian.com/browse/JRACLOUD-76793) | [JRACLOUD-87269](https://jira.atlassian.com/browse/JRACLOUD-87269) | 1 → 1 |
+| [JRACLOUD-87231](https://jira.atlassian.com/browse/JRACLOUD-87231) | [JRACLOUD-87269](https://jira.atlassian.com/browse/JRACLOUD-87269) | 1 → 1 |
+| [JRACLOUD-91291](https://jira.atlassian.com/browse/JRACLOUD-91291) | [JRACLOUD-87269](https://jira.atlassian.com/browse/JRACLOUD-87269) | 2 → 1 |
+| [JRACLOUD-90791](https://jira.atlassian.com/browse/JRACLOUD-90791) | [JRACLOUD-90824](https://jira.atlassian.com/browse/JRACLOUD-90824) | Miss → 1 |
+| [JRACLOUD-90893](https://jira.atlassian.com/browse/JRACLOUD-90893) | [JRACLOUD-90892](https://jira.atlassian.com/browse/JRACLOUD-90892) | 1 → 1 |
+| [JRACLOUD-92301](https://jira.atlassian.com/browse/JRACLOUD-92301) | [JRACLOUD-92311](https://jira.atlassian.com/browse/JRACLOUD-92311) | 1 → 1 |
+| [JRACLOUD-88845](https://jira.atlassian.com/browse/JRACLOUD-88845) | [JRACLOUD-87945](https://jira.atlassian.com/browse/JRACLOUD-87945) | Miss → Miss |
+| [JRACLOUD-85667](https://jira.atlassian.com/browse/JRACLOUD-85667) | [JRACLOUD-85702](https://jira.atlassian.com/browse/JRACLOUD-85702) | Miss → Miss |
+
+### Unseen
+
+| Request | Reference | Rank |
+| --- | --- | --- |
+| [JSDCLOUD-1800](https://jira.atlassian.com/browse/JSDCLOUD-1800) | [JSDCLOUD-3424](https://jira.atlassian.com/browse/JSDCLOUD-3424) | 3 → 2 |
+| [JSDCLOUD-1107](https://jira.atlassian.com/browse/JSDCLOUD-1107) | [JSDCLOUD-4328](https://jira.atlassian.com/browse/JSDCLOUD-4328) | 1 → 1 |
+| [JSDCLOUD-507](https://jira.atlassian.com/browse/JSDCLOUD-507) | [JSDCLOUD-8484](https://jira.atlassian.com/browse/JSDCLOUD-8484) | Miss → 1 |
+| [JSDCLOUD-1050](https://jira.atlassian.com/browse/JSDCLOUD-1050) | [JSDCLOUD-195](https://jira.atlassian.com/browse/JSDCLOUD-195) | 1 → 1 |
+| [JSDCLOUD-652](https://jira.atlassian.com/browse/JSDCLOUD-652) | [JSDCLOUD-1106](https://jira.atlassian.com/browse/JSDCLOUD-1106) | 1 → 1 |
+| [JSDCLOUD-3183](https://jira.atlassian.com/browse/JSDCLOUD-3183) | [JSDCLOUD-357](https://jira.atlassian.com/browse/JSDCLOUD-357) | 1 → 1 |
+| [JSDCLOUD-8630](https://jira.atlassian.com/browse/JSDCLOUD-8630) | [JSDCLOUD-4263](https://jira.atlassian.com/browse/JSDCLOUD-4263) | 1 → 1 |
+| [JSDCLOUD-5339](https://jira.atlassian.com/browse/JSDCLOUD-5339) | [JSDCLOUD-4642](https://jira.atlassian.com/browse/JSDCLOUD-4642) | 1 → 1 |

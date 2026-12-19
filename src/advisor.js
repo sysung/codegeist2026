@@ -346,11 +346,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     }
     const candidate = storyInputs(related);
     const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
-    const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
+    const titleOnly = !exact && !hasIssueLink(issue, related);
+    const priority = 2 * Number(exact) + Number(!titleOnly && Boolean(comparison.items[1].history));
     if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
     // A title hit can inform its own comparison without becoming the current Story's history.
     observe(related.key, 'warning', comparison.action, citations,
-      { ...comparison, titleOnly: !exact && !hasIssueLink(issue, related) });
+      { ...comparison, titleOnly });
   }
   if (preferred) {
     overlap.severity = 'warning';

@@ -46,6 +46,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR20** · Rewording the title alone must never import a recommendation from a request with a different recorded audience, scope and outcome. Apply the same rule to Jira search and Graph before following page links. Keep a partial title match and its recommendation in their own comparison, outside the demand question. Keep explicit Jira relationships visible, even when the fields differ. Confirm the relationship on reread. If it vanishes during review, ask the owner to refresh.
 
+- **IR21** · When several Jira titles match, prefer the request with more shared content words. Allow common word endings to vary. Keep recency as the last tie-breaker. A weak title match must never move up just because its owner recorded a recommendation. Preserve verified field matches, explicit relationships and the current viewer’s access checks.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
