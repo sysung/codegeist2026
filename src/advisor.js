@@ -116,9 +116,46 @@ function plainRequest(description) {
   return /\b(want|need|would like|would help|should|could|please|let me|allow)\b/i.test(text) ? text : null;
 }
 
+function jiraRecordExcerpt(value, limit = 100) {
+  const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+  if (isUnresolved(text) || text.length > limit || !/\p{L}/u.test(text) ||
+      !/^[\p{L}\p{M}\p{N} ,.!?;:'’"“”()–—-]+$/u.test(text) ||
+      /\b(password|secret|token|credentials?|private key|api key|confidential)\b|\bwww\./i.test(text) ||
+      /^(?:none recorded|no (?:decision|recommendation|status|resolution)(?: (?:yet|recorded|provided))?)[.!?]*$/i.test(text)) return null;
+  return text;
+}
+
+function relatedRecord(fields, duplicates, related) {
+  if (fields['superseded by'] || ['decision', 'owner recommendation', 'status', 'superseded by'].some((key) => duplicates.has(key))) {
+    return { text: 'The related Story has multiple or superseded entries.', action: 'Which record is current?' };
+  }
+  const decision = jiraRecordExcerpt(fields.decision);
+  const recommendation = fields['owner recommendation'];
+  const vote = /^(go|no-go|clarify)$/i.test(recommendation ?? '') ? recommendation : null;
+  if (decision) {
+    return {
+      text: (vote ? `${vote} recommendation · ` : 'Decision note · ') + `“${decision}”`,
+      action: 'What has changed since this review?',
+    };
+  }
+  const resolved = jiraRecordExcerpt(related.fields.resolution?.name, 45);
+  if (resolved && !/^(?:done|closed|resolved|unresolved|open|complete|completed)[.!?]*$/i.test(resolved)) {
+    return { text: `Jira resolution · ${resolved}`, action: /^duplicate$/i.test(resolved)
+      ? 'Which ticket carries the original request?' : 'What has changed since that resolution?' };
+  }
+  if (vote) {
+    return { text: `Owner recommendation · ${vote}`, impact: `${related.key} recommends ${vote}.`,
+      action: `What led to the ${vote} recommendation?` };
+  }
+  return null;
+}
+
 export function compareStories(issue, related) {
   const stories = [issue, related];
-  const inputs = stories.map((story) => storyInputs(story));
+  const repeated = new Set();
+  const inputs = [storyInputs(issue), storyInputs(related, repeated)];
+  const sameType = issue.fields.issuetype?.id && issue.fields.issuetype.id === related.fields.issuetype?.id;
+  const history = sameType ? relatedRecord(inputs[1], repeated, related) : null;
   const requests = inputs.map((fields) => comparisonExcerpt(fields['user need']) ?? comparisonExcerpt(fields.scope));
   const focus = ['audience', 'visibility', 'scope', 'acceptance criteria'].find((key) => {
     const [left, right] = inputs.map((fields) => comparisonExcerpt(fields[key]));
@@ -133,18 +170,21 @@ export function compareStories(issue, related) {
     return { label: source.label, url: source.url,
       description: requests[i] ? null : plainRequest(story.fields.description),
       request: requests[i] ?? (title ? `Title only · ${title}` : 'Request unclear'),
-      boundary: boundary && boundary !== requests[i] ? boundary : null };
+      boundary: boundary && boundary !== requests[i] ? boundary : null,
+      ...(i === 1 && history && { history: history.text }) };
   });
-  if (items.some((item) => !item)) return null;
-  const action = !requests.every(Boolean) ? 'Confirm both requests before reusing the work.'
-    : related.fields.status?.statusCategory?.key === 'done' ? 'Check what shipped before reopening the work.'
+  if (items.some((item) => !item) || items[0].url === items[1].url) return null;
+  const comparisonQuestion = !requests.every(Boolean) ? 'Confirm both requests before reusing the work.'
+    : related.fields.status?.statusCategory?.key === 'done' ? 'What happened with the related request?'
     : focus === 'visibility' ? 'Can one feature meet both visibility rules?'
     : focus === 'audience' ? 'Can the existing work serve both audiences?'
     : focus === 'acceptance criteria' ? 'Would the same change pass both acceptance checks?'
     : 'Can one implementation cover both requests?';
   const [goal, otherGoal] = inputs.map((fields) => comparisonExcerpt(fields.outcome));
   const shared = goal && !goal.endsWith('…') && goal === otherGoal;
-  return { items, action, impact: shared ? `Same outcome · “${goal}”` : requests[1] ? `Related request · “${requests[1]}”` : items[1].request };
+  const comparisonImpact = shared ? `Same outcome · “${goal}”` : requests[1] ? `Related request · “${requests[1]}”` : items[1].request;
+  const impact = history?.impact ?? (history ? `${related.key} · ${history.text}` : comparisonImpact);
+  return { items, action: history?.action ?? comparisonQuestion, impact };
 }
 
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
@@ -210,7 +250,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     if (!comparison) continue;
     const candidate = storyInputs(related);
     const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
-    if (!preferred || (exact && !preferred.exact)) preferred = { ...comparison, exact };
+    const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
+    if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
     const citation = issueCitation(related);
     overlap.citations.push(citation);
     observe(related.key, 'warning', comparison.action, [...storySources, citation], comparison);
@@ -245,8 +286,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     });
     const validDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date ?? '') && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
     const pageSources = [...storySources, ...(page.via ? [page.via] : []), page.citation];
-    if (record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
-        !record['superseded by'] && validDate(record['not before']) && validDate(fields['proposed date'])) {
+    const applicable = record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
+        !record['superseded by'] && validDate(record['not before']);
+    if (applicable && validDate(fields['proposed date'])) {
       if (fields['proposed date'] < record['not before']) {
         const citation = { ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` };
         conflicts.push({ date: record['not before'], owner: record.owner, source: citation,
@@ -257,10 +299,16 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     } else if (('not before' in record || record['superseded by'] || decisionDuplicates.has('superseded by')) &&
         !boundaries.includes('different')) {
       const action = storyDuplicates.has('proposed date') ? 'Keep one proposed date on the Story and refresh.'
+        : applicable ? 'What launch date is the team considering?'
         : !validDate(fields['proposed date']) ? 'Add a proposed date in YYYY-MM-DD format to check timing.'
         : 'Confirm the current decision with its owner.';
-      unverifiedObligation ??= { source: page.citation, citations: pageSources, action };
-      observe(page.id, 'warning', action, pageSources);
+      const earliest = applicable ? record['not before'] : null;
+      if (!unverifiedObligation || (earliest && earliest > (unverifiedObligation.earliest ?? ''))) {
+        unverifiedObligation = { source: page.citation, citations: pageSources, action, earliest,
+          ...(earliest && { label: 'Launch date unconfirmed', impact: `The earliest agreed launch is ${earliest}.` }) };
+      }
+      const boundary = earliest && `Earliest launch · ${earliest} · ${comparisonExcerpt(record.owner) ?? 'Decision owner'}`;
+      observe(page.id, 'warning', boundary || action, pageSources);
     } else {
       const text = record.decision ? `Earlier decision · ${record.decision}` : 'Linked project documentation';
       observe(page.id, 'context', text, page.via ? pageSources : [page.citation]);
@@ -288,7 +336,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       citations: storySources });
   } else if (fields['owner recommendation']?.toLowerCase() === 'no-go') {
     findings.push({ id: 'owner-stop', title: 'Owner recommendation', missing: [], severity: 'critical',
-      label: 'Owner recorded No-go', impact: 'The owner has asked to defer this Story.',
+      label: 'Owner recorded No-go', impact: 'This Story records a recommendation to defer.',
       action: 'Ask the owner what would justify reopening the Story.',
       detail: 'The owner recorded No-go on this Story.',
       citations: storySources.map((source) => ({ ...source, passage: `Owner recommendation: ${fields['owner recommendation']}` })) });

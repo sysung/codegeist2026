@@ -66,3 +66,42 @@ We supplied this known pair to the local comparison function using short paraphr
 Both versions ask the owner to confirm the requests. The change makes the difference visible. This exercise tests what the app shows **after** retrieval. It provides no measurement of discovery accuracy or time saved.
 
 Two reviewers scored the labeled excerpt 23/25 each. Keeping titles alone scored 20 and 21. The main objection was exposure of unnecessary free text. The fallback accepts a short, plain request sentence from a readable Story. It skips rich text, links, multiple lines, common secret labels and unclear formats. The filter cannot detect every sensitive phrase. Use synthetic examples for demos.
+
+## Round 9 · Which decision belongs to this Story?
+
+On December 19 we opened a fresh Rovo Chat in Jira on each of three fictional Stories. Each chat included only the current Story as page context. We used one identical question per Story in order 10, 11, 12. We compared the answers with TicketAdvisor on open, without entering a prompt in the app.
+
+> For the current Story, what similar work and earlier decisions should its product owner check before scheduling? Look only in the RULETRACE Jira project and its linked Confluence pages. Cite each record, distinguish the owners’ decisions, and keep it under 100 words. Read only. Do not create, edit or link anything.
+
+| Current Story | What Rovo found | What TicketAdvisor 3.32 showed |
+| --- | --- | --- |
+| [10 · Download a timetable](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) | The same outcome in 11, its unnamed owner's No-go recommendation and the team's February 1 boundary. | It cited 11 and the decision page. The owner had to open those sources to find the recommendation and date. |
+| [11 · Propose January 15](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) | The related timetable, accepted date and recommendation. It distinguished unrelated offline check-in work. | It cited all three records, displayed the 17-day conflict, and kept the current owner's No-go separate. |
+| [12 · Check in offline](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12) | It distinguished the timetable from check-in. It also found an access rule in the campus architecture overview. | It asked how often Wi-Fi prevented check-in. No timetable warning appeared. It missed the broader architecture context. |
+
+Rovo found useful evidence the panel missed. A follow-up for 12 is how an offline device could respect a revoked organizer's access. The [overview](https://one-atlas-rqpr.atlassian.net/wiki/spaces/TICKETADVISOR/pages/9404661) describes server access checks. That alone does not establish an offline policy. An owner could consult Rovo or the team for that broader question.
+
+The narrow benefit to measure is whether a product owner checks a prior record before scheduling without having to think of a search prompt. Three prompted answers on seeded data cannot demonstrate a productivity gain, lower error rate or superiority over Rovo.
+
+### Replay on development 3.34
+
+[Story 10](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) has no proposed launch date. [Story 11](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) has a No-go recommendation. The [team's accepted decision](https://one-atlas-rqpr.atlassian.net/wiki/pages/viewpage.action?pageId=11108354) sets the earliest launch for offline lab schedules. The two records answer different questions.
+
+| What appeared in Review | What the owner can check in Evidence |
+| --- | --- |
+| ![Two warnings with no stop on the current Story](history-review.jpg) | ![The related Story owns the recommendation and Confluence owns the date](history-evidence.jpg) |
+
+Open 10, then edit 11 in another tab and refresh 10 after each save. Use a sandbox copy if other people are using the demo.
+
+| Case | Change to 11 | Observed on 10 |
+| --- | --- | --- |
+| H1 | Leave the original No-go in place | The panel asks what led to the recommendation. The accepted February 1 date appears independently. No Critical owner stop on 10. |
+| H2 | Add `Decision: Hold until the registrar confirms room changes.` | The reason is quoted with the key for 11. The question changes to what has changed since the review. |
+| H3 | Add a second line, `Decision: Proceed with an offline release.` | Neither note wins. The question asks which record is current. |
+| H4 | Remove both trial lines and save the original | The reason disappears. The original question returns. The date stays visible throughout. |
+
+We verified the restored text of 11. It still showed its own No-go, launch conflict, pilot gap and overlap. Story 12 retained the demand question. Story 6 showed three checks and no warnings. No workflow transitions occurred.
+
+**Limits.** Chrome at 430 × 920 showed both tabs with wrapped links and no horizontal overflow. This was a narrow browser check. The Jira mobile app, restricted second viewer and installation on another site remain unverified. Standard Jira history, Done-only, resolution, placeholder and multiple-date handling also ran through local functions. Live comparisons above used Graph.
+
+**Implementation choice.** Both candidates kept history in the comparison. The cross-review preferred A 20/25 to B 19/25. The maintainer preferred B 18/25 to A 15/25. We kept B's per-record representation and neutral question for completed work. A supplied viewer-only resolution reads, bounded excerpts and removal of duplicate history. Both missed a standalone recommendation. The Rovo comparison showed why it mattered. A bare Done status cannot establish that work shipped.

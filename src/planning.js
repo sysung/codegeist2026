@@ -13,7 +13,7 @@ function citation({ label, url }) {
   return { label, url };
 }
 
-function priorRecord(fields, source, evidence, matches) {
+function priorRecord(fields, source, evidence, comparisons) {
   const prior = quote(fields['prior decisions']);
   if (prior) return { text: prior, source, label: 'Prior review notes' };
   for (const page of evidence.pages) {
@@ -29,11 +29,9 @@ function priorRecord(fields, source, evidence, matches) {
   }
   const existing = quote(fields['existing work']);
   if (existing) return { text: existing, source, label: 'Existing work' };
-  const related = evidence.issues.find((item) =>
-    storyInputs(item).outcome?.toLowerCase() === fields.outcome.toLowerCase());
-  const match = related ? issueCitation(related) : matches[0];
-  const title = quote(related?.fields.summary ?? match?.title);
-  return match && title ? { text: title, source: match, label: 'Related Story' } : null;
+  const recorded = comparisons.find((item) => item.history);
+  const related = recorded ?? comparisons[0];
+  return related ? { text: recorded?.history ?? related.request, source: related, label: 'Related Story', inComparison: true } : null;
 }
 
 export function planningAdvice(issue, review, evidence, graph) {
@@ -44,7 +42,9 @@ export function planningAdvice(issue, review, evidence, graph) {
   const fields = storyInputs(issue, repeated);
   if (['audience', 'user need', 'outcome', 'scope', 'prior decisions'].some((key) => repeated.has(key))) return null;
 
-  const prior = priorRecord(fields, source, evidence, graph.matches);
+  const comparisons = [...review.observations, ...graph.matches]
+    .map(({ comparison }) => comparison?.items[1]).filter(Boolean);
+  const prior = priorRecord(fields, source, evidence, comparisons);
   const bias = review.findings.find((f) => f.id === 'bias');
   const counter = quote(fields.counterevidence, 200);
   const counterevidence = /^(?:no counterevidence|none)(?: known| observed| recorded| reported| found)?[.!?]*$/i.test(counter ?? '') ? null : counter;

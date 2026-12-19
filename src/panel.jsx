@@ -31,7 +31,7 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
           <Text><Text as="span" weight="semibold">{finding.action.endsWith('?') ? 'Question · ' : 'Action · '}</Text>{finding.action}
-            {finding.source && !finding.history && <> · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link></>}
+            {finding.source && !finding.history && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
           </Text>
           {finding.counterevidence && <Text><Text as="span" weight="semibold">Counterevidence · </Text>
             “{finding.counterevidence}” · <Link href={finding.source.url} openNewTab>{finding.source.label}</Link>
@@ -53,9 +53,10 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
 function ScopeComparison({ comparison, viaGraph }) {
   return <Stack space="space.025">
     <Text weight="semibold">{viaGraph ? 'Teamwork Graph' : 'Jira'} · {comparison.action}</Text>
-    {comparison.items.map(({ request, description, boundary, url, label }) => <Text key={url}>
-      {description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link>
-    </Text>)}
+    {comparison.items.map(({ request, description, boundary, history, url, label }) => <React.Fragment key={url}>
+      <Text>{description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link></Text>
+      {history && <Text>{history} · <Link href={url} openNewTab>{label}</Link></Text>}
+    </React.Fragment>)}
   </Stack>;
 }
 
@@ -84,11 +85,12 @@ function Evidence({ review }) {
     extra.push({ id: 'alternative', severity: 'context', text: `Alternative in this Story · ${planning.alternative}`, citations: [planning.source] });
   }
   const prior = planning?.history;
-  if (prior) {
-    extra.push({ id: 'history', severity: 'context', text: `${prior.label} · ${prior.text} ${prior.question}`,
+  if (prior && !prior.inComparison) {
+    const date = review.findings.find((item) => item.earliest && item.source.url === prior.source?.url);
+    extra.push({ id: 'history', severity: date ? 'warning' : 'context', text: `${prior.label} · ${prior.text} ${prior.question}`,
       citations: prior.source ? [prior.source] : [] });
   }
-  const rows = [...matches, ...extra, ...review.observations].sort((a, b) => rank[a.severity] - rank[b.severity]);
+  const rows = [...matches, ...review.observations, ...extra].sort((a, b) => rank[a.severity] - rank[b.severity]);
   const unique = [...new Map(rows.map((row) => [JSON.stringify([row.text, row.citations.map((c) => c.url)]), row])).values()];
   if (!unique.length) return <Text>No supporting sources were found for this Story.</Text>;
   return <List type="unordered">{unique.map((row) => <ListItem key={row.id}>

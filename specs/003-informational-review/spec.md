@@ -29,6 +29,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR6** · Use yellow text and a clickable, keyboard-operable label for warnings. Reserve Critical for a recorded owner stop or a verified conflict. Never block work.
 - **IR7** · Refresh after saving changes. Preserve unrelated warnings, clear obsolete findings and keep citations aligned to the new revision.
 - **IR8** · If the owner recommendation appears twice, ask which entry is current. Line order alone cannot establish a decision. Keep independent launch conflicts visible.
+- **IR9** · For a readable Jira or Graph match, attribute a recorded recommendation, decision note or meaningful Jira resolution to that specific ticket. Ask what changed or which reason still applies. Keep the current Story's recommendation independent.
+- **IR10** · A Done status alone cannot establish that work shipped. Never choose between conflicting records by line order. Hide superseded text and ask which record is current. Keep an applicable Confluence date boundary visible even if the new Story has no launch date yet.
 
 ## What would justify a Suggestions box later?
 

@@ -77,7 +77,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         if (acceptanceFields.length > 1) { acceptanceUnavailable = true; acceptanceFields = []; }
       }
     }
-    const requested = [issueFields, ...acceptanceFields].join(',');
+    const requested = [issueFields, ...(!background ? ['resolution'] : []), ...acceptanceFields].join(',');
     const issue = await read(await actor.requestJira(route`/rest/api/3/issue/${id}?fields=${requested}`));
     if (!issue?.fields) return null;
     return { ...issue, siteUrl, fields: { ...issue.fields,
