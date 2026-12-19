@@ -1,12 +1,13 @@
 # TicketAdvisor MVP scenarios
 
-Use three Stories to cover different decisions. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
+These 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
 
 | Sandbox Story | Product owner’s question |
 | --- | --- |
 | [9 · Last shuttle](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9) | What do I need to add before refinement? |
 | [10 · Lab timetable](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) | Is a prior decision relevant? |
 | [11 · Practical sessions](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) | Can we reuse 10 and still meet the proposed date? |
+| [12 · Offline check-in](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12) | How often did a network outage actually prevent check-in? |
 
 ## Start with a clean Story
 
@@ -134,7 +135,7 @@ Validation: Count students who find the room offline.
 
 ## Test incomplete answers
 
-Development 3.24 exercised the following in Jira.
+We ran A1–A4 on development 3.24 and A5 on 3.28 in Jira.
 
 | Case | Change | What appeared |
 | --- | --- | --- |
@@ -142,6 +143,7 @@ Development 3.24 exercised the following in Jira.
 | A2 | On 11 enter both February 1 and January 15 as Proposed date lines. | Verify the decision and keep one date. The overlap stays visible. Earlier versions treated the last date as authoritative. |
 | A3 | On 9 set Validation to TBD and Success threshold to “To be determined.” | One warning asks for both. |
 | A4 | On G2 use “Only enrolled students can see pending items.” for Visibility. | Six checks met. A word inside a real answer did not trigger a warning. |
+| A5 | On C3 add a second Owner recommendation of Go. Reverse the order and refresh. Remove Go. | Both orders ask “Which decision is current?” The independent date conflict, overlap and pilot gap stay visible. Removing Go restores the recorded No-go. |
 
 We restored G2 on 9 and C3 on 11, then reopened 6, 7 and 8. The profile Story stayed quiet and the event pair still appeared in both directions.
 

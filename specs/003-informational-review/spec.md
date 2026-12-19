@@ -24,6 +24,7 @@ A rehearsal with mock names measures whether staff can operate a fallback. It ca
 - **IR5** · Show a saved alternative as supplied. Remove generated workarounds, numeric targets and model-written next actions. Graph and AI can surface candidates on open and Refresh. Code assigns severity.
 - **IR6** · Use yellow text and a clickable, keyboard-operable label for warnings. Reserve Critical for a recorded owner stop or a verified conflict. Never block work.
 - **IR7** · Refresh after saving changes. Preserve unrelated warnings, clear obsolete findings and keep citations aligned to the new revision.
+- **IR8** · If the owner recommendation appears twice, ask which entry is current. Line order alone cannot establish a decision. Keep independent launch conflicts visible.
 
 ## What would justify a Suggestions box later?
 

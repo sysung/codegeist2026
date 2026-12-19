@@ -123,6 +123,12 @@ Visibility: Only organizers can see the names.
 
 [More sandbox scenarios](rehearsal/mvp-cases.md) cover multiple warnings, conflicting dates and corrections.
 
+### Replay the second half of the video
+
+1. Use the [two timetable Stories and the Confluence decision](rehearsal/mvp-cases.md#follow-a-prior-decision). Link the page only from the earlier Story. Add the [two lines from case C3](rehearsal/mvp-cases.md#combine-failures-and-correct-one-at-a-time) to the new Story.
+2. Open the new Story. Find the owner's recorded No-go and the January 15 conflict. In **Evidence**, follow the two Jira links and the February 1 decision. If Graph has yet to find the earlier Story, use the direct link fallback in the case instructions and record which path worked.
+3. Change only the proposed date to `2027-02-01`. Save and refresh. The conflict should clear. The No-go still belongs to the owner. A corrected date gives no permission to restart work.
+
 ### Optional checks
 
 - **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. On opening its panel, the model can surface **Possible overlap with** one of the bookmark Stories. Open **Evidence** if it does and compare both cited issues. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)

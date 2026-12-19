@@ -5,7 +5,7 @@
 | Field | Entry |
 | --- | --- |
 | Project name | TicketAdvisor |
-| Tagline | Review new Jira Stories for missing details and overlapping work before refinement. |
+| Tagline | See what a Jira Story assumes, what the team already decided and which evidence to check. |
 | Category | Apps for Software Teams |
 | Bonus prize | Best apps with Teamwork Graph integration |
 | Forge app ID | `420f1c51-7ce6-4975-ac9e-1e5c774bf35f` |
@@ -15,7 +15,9 @@
 
 ### Project description and category fit
 
-Different wording can make the same idea look like new work in Jira. TicketAdvisor helps product owners and engineering teams review new Stories before refinement. In one enrolled Jira backlog, **Review** flags missing details such as acceptance criteria or a pilot success threshold. **Evidence** explains findings and links to the Stories or linked Confluence decisions that support them. After saving an edit in Jira, the owner can refresh both views.
+A team can implement an offline RSVP list exactly as specified and still leave the real check-in problem unsolved. How often did Wi-Fi actually prevent someone from getting in? Has anyone investigated it before?
+
+TicketAdvisor puts questions like these inside the Jira Story before a product owner schedules work. **Review** separates assumptions from reported observations and flags conflicts with earlier decisions. **Evidence** links each finding to the Jira Stories or Confluence pages the viewer can read. Refresh after a saved edit to see which concerns remain. The product owner decides whether to investigate, reuse existing work or proceed.
 
 In an earlier seeded Campus Commons trial, TicketAdvisor’s title-based Jira search returned no candidates for RULETRACE-8, **Revisit gatherings**. The Teamwork Graph comparison surfaced RULETRACE-7, **Bookmark an event**. Both Stories describe returning to a saved event before deciding whether to attend. The product owner opens both issues, compares who they serve and what each covers, and decides whether to fold the new request into the existing Story or refine it separately. TicketAdvisor leaves Jira content and status under the owner’s control.
 
@@ -46,24 +48,25 @@ Open the installation link as a Jira Cloud site admin. A Jira administrator with
 
 ## Video description
 
-**TicketAdvisor | Would you build the same feature twice?**
+**TicketAdvisor | Does offline check-in merit a build?**
 
-A student wants to save an event before deciding whether to attend. A product owner is ready to schedule it. Watch TicketAdvisor find an earlier request written in different words, then follow the evidence back to Jira.
+An organizer wants to check students in during an outage. See what the Story leaves unanswered. Then follow an offline timetable request through a related Jira Story to a Confluence decision. Watch what happens when the owner fixes the date.
 
-- 0:00 · Review the new Story
-- 0:09 · Check the pilot target and possible overlap
-- 0:20 · Trace the Teamwork Graph result to both Stories
-- 0:27 · Refresh the evidence
-- 0:37 · Compare the original bookmark request and decide
+- 0:00 · What would justify offline check-in?
+- 0:06 · Find the missing failure rate and check the source
+- 0:19 · Review a proposed January 15 timetable release
+- 0:30 · Follow the Graph match to the February 1 decision
+- 0:37 · Save the corrected date and refresh
+- 0:52 · The date warning clears. The owner's No-go remains.
 
-The recording uses synthetic Stories on an Atlassian sandbox. The final decision illustrates one owner's response.
+This 58-second recording uses fictional Stories in Jira Cloud. The owner’s next step is illustrative. The No-go was already saved on the second Story. TicketAdvisor leaves Jira status unchanged.
 
 ## Owner release checklist
 
 Submit by **Tuesday, December 22, 2026 at noon Pacific (20:00 UTC)**. [Codegeist overview](https://codegeist2026.devpost.com/) · [Official rules](https://codegeist2026.devpost.com/rules) · [Organizer submission checklist](https://codegeist2026.devpost.com/updates/47935-one-week-left-your-codegeist-submission-checklist)
 
 - [ ] Review the vendor name, support email or URL, privacy policy and terms fields. Confirm the personal data declaration against the actual [storage and model behavior](handoff.md#what-stays-in-forge). Do not rely on the form default.
-- [ ] After owner review, open [Distribution](https://developer.atlassian.com/console/myapps/420f1c51-7ce6-4975-ac9e-1e5c774bf35f/manage/distribution), choose **Edit → Sharing with anyone**, and confirm the submitted link works for a site admin outside the app owner’s organization. Check Jira installation, enrollment, and the walkthrough on a fresh site. Confirm the optional Confluence connection separately. [Forge distribution guide](https://developer.atlassian.com/platform/forge/distribute-your-apps/#start-sharing-your-app)
+- [ ] Deploy the reviewed build to production and repeat both demo cases. The private production rehearsal used an earlier build. After owner review, open [Distribution](https://developer.atlassian.com/console/myapps/420f1c51-7ce6-4975-ac9e-1e5c774bf35f/manage/distribution), choose **Edit → Sharing with anyone**, and confirm the submitted link works for a site admin outside the app owner’s organization. Check Jira installation, enrollment, and the walkthrough on a fresh site. Confirm the optional Confluence connection separately. [Forge distribution guide](https://developer.atlassian.com/platform/forge/distribute-your-apps/#start-sharing-your-app)
 - [ ] Paste the standalone instructions into Devpost. If the field is too short, supply the judge guide through a judge-accessible link. Include the approved source archive if supplying the independent install option. [Judge guide](judge-guide.md) · [Developer handoff](handoff.md)
 - [ ] After owner review, publish the live Jira demo to YouTube as **Public**. Keep it under five minutes, show the Teamwork Graph comparison and the owner’s decision, and check playback signed out. Use English or provide English translations, and use media you have permission to include. [Sandbox verification](../specs/002-refresh-ticket-review/verification.md)
 - [ ] Confirm the production app ID against Developer Console. Paste the category explanation and Teamwork Graph write-up, replace the link placeholders, and confirm every listed teammate has accepted their invitation, if applicable.

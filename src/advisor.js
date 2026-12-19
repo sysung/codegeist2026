@@ -265,7 +265,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     if (!evidence.issues.length) overlap.severity = 'context';
   }
 
-  if (fields['owner recommendation']?.toLowerCase() === 'no-go') {
+  if (storyDuplicates.has('owner recommendation')) {
+    findings.push({ id: 'owner-unclear', title: 'Owner recommendation', missing: [], severity: 'warning',
+      label: 'Multiple owner recommendations', impact: 'The Story lists more than one owner decision.',
+      action: 'Which decision is current?', detail: 'Owner recommendation appears more than once.',
+      citations: storySources });
+  } else if (fields['owner recommendation']?.toLowerCase() === 'no-go') {
     findings.push({ id: 'owner-stop', title: 'Owner recommendation', missing: [], severity: 'critical',
       label: 'Owner recorded No-go', impact: 'The owner has asked to defer this Story.',
       action: 'Ask the owner what would justify reopening the Story.',
@@ -303,7 +308,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       }
       continue;
     }
-    if (item.id === 'owner-stop' || (item.id === 'need' && item.missing.length > 1)) {
+    if (item.id === 'owner-stop' || item.id === 'owner-unclear' || (item.id === 'need' && item.missing.length > 1)) {
       observe(item.id, item.severity, `${item.label} · ${item.impact} ${item.action}`, item.citations);
       continue;
     }
