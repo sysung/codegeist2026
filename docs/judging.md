@@ -53,6 +53,7 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Round 12 · Development 3.39–3.40 | 80 / 80 / 40 / 80 / 60 | 68 | [The two gates](rehearsal/failure-rates.md) had equal failures and different rates. Jira showed both denominators and asked which failures offline access could prevent. The data was fictional. |
 | Round 13 · Development 3.41–3.42 | 80 / 80 / 40 / 80 / 60 | 68 | One reviewer can raise both points. Jira displayed the concern correctly. One Graph run showed an unrelated timetable No-go on the check-in request. |
 | Round 14 · Development 3.43 | 80 / 80 / 40 / 80 / 60 | 68 | [Controlled replay and 18 Jira reviews](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) kept the timetables off the RSVP request and retained the intended matches. No outside installation or owner decision was observed. |
+| Round 15 · Development 3.44 | 80 / 80 / 40 / 80 / 60 | 68 | Jira and Graph both cited the ticket carrying the Confluence link. A controlled unlink removed the outdated warning. One live run also suggested the unrelated shuttle. |
 
 ### Why the score stopped moving
 
