@@ -29,6 +29,22 @@ Scores follow the order above. Each review uses the app evidence and the supplie
 | 21 · `a33fe72` | 19/19/19/18/20 | 19/19/18/17/19 | 93.5 | Reviewers inspected selected frames from the new 81-second demo. The question now asks for an outcome and a count. The next gaps are reproducing the filmed workflow and seeing it used in a real backlog outside the campus example. |
 | 22 · same application | 19/19/19/18/20 | 19/19/18/17/19 | 93.5 | Judges now have [all inputs in the testing field](../submission.md#testing-instructions-field). A local replay confirmed the behavior. Neither reviewer awarded points for another rehearsal of the same example. |
 
+## Can the owner trust a match based on a title?
+
+Two fresh AI reviewers scored all three checkpoints in order. They used the same five questions and examined selected frames from both demos, the source changes and supplied replay records. The new pair gave 3.52 a lower starting score than the earlier panel. Compare changes within this group. A change of reviewers can change the score even when the app stays the same.
+
+| Round | Product owner | Software team | Mean | What changed |
+| --- | --- | --- | ---: | --- |
+| 23 · 3.52 · `b03b97d` | 18/17/17/16/18 | 18/18/17/17/18 | 87 | The owner filled in three requirements. Refresh turned three warnings green. |
+| 24 · 3.53 · development only | 17/16/15/17/18 | 16/17/16/17/18 | 83.5 | Both judges caught a misleading result. The unrelated lab page asked the shuttle owner for a launch date. |
+| 25 · 3.54 · `87f6972` | 19/17/18/18/18 | 19/18/18/17/18 | 90 | The shuttle owner could inspect both requests without inheriting a deadline. The lab owner still saw the 17-day conflict. |
+
+Impact went from 17 to 18 for both reviewers. Innovation moved from 16 to 18 for one and held at 17 for the other. The new information is the difference between the words that found a request and the evidence that makes a decision apply. Both reviewers still want to see an owner use a source to change a real backlog decision. The [public replay](public-requests.md#would-the-same-change-cover-both-requests) checks one known classification. The [sandbox replay](../release-rehearsal.md#current-development-build) shows what the owner sees. Neither measures adoption.
+
+**Design choice** · Both proposals grouped similar titles. The cross-reviewer preferred A, 23/25 to 22/25. The maintainer scored A 22 and B 21. We kept A’s compact question and keyboard-accessible button for Evidence, plus B’s source-specific history and validation of repeated fields. We kept search order and left out confidence scores. The first live run caught the unrelated deadline. We then required an explicit link or matching audience, scope and outcome before following another ticket to Confluence.
+
+## Earlier feedback
+
 ### What changed in round 18?
 
 The two candidate implementations each retained only two development references. A cross-review preferred A 19/25 over B 18/25. The maintainer scored both 16. The final version keeps A’s ordering, uses B’s validated fields and avoids throwing out long references solely for their length. We saw a gain on a separate set of eight public requests. The comparison measures title ranking inside supplied results. It provides no estimate of team adoption.

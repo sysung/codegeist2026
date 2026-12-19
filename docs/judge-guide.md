@@ -171,6 +171,14 @@ Visibility: Only organizers can see the names.
 
 Open the earlier timetable Story from the same example. Its owner has yet to propose a date. If Graph finds the second Story, check that the No-go belongs to the other ticket. The February 1 boundary comes from Confluence. An overlapping request alone gives no authority to defer this one. [See the two tabs and the Rovo comparison](rehearsal/comparison.md#replay-on-development-334).
 
+### When similar titles describe different work
+
+After completing the [shuttle](#replay-the-green-checks-demo), [lab timetable](#replay-the-launch-review) and [check-in](#check-whether-a-feature-is-worth-building) examples, temporarily change just the shuttle summary to **Download the shuttle timetable during network outages**. Save and refresh.
+
+- **Review** should highlight “shuttle” when the other two titles match. The lab launch condition belongs to a different request.
+- Choose **Compare in Evidence**. One pair shares “network” and “outages”. The other shares “download” and “timetable”. Check the linked tasks before deciding whether either covers a ride home.
+- Restore the original shuttle summary and refresh. Other tickets in your project can change the matches.
+
 ### Optional checks
 
 - **Dependency or duplicate?** On the two mock bookmark Stories, add an **is blocked by** link from the new request to the existing one. Refresh each panel. The new request should ask what it still needs. The earlier one should ask whether the new request still depends on it. Remove only the temporary link and refresh. The dependency should disappear even when similarity remains. [See the four directions and public examples](rehearsal/jira-links.md).

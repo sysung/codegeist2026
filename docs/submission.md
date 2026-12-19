@@ -19,7 +19,9 @@ A product owner is about to schedule offline timetables for January 15. Students
 
 TicketAdvisor finds the other Story through Teamwork Graph and follows its link to an accepted Confluence decision. The audience and scope match. The launch is 17 days early. In Jira the owner can inspect both requests and the original decision, change the date, and record why the team is still waiting. TicketAdvisor checks the saved change. The owner decides when to proceed.
 
-The same problem shows up in public Jira requests. Would [control over comment order](https://jira.atlassian.com/browse/JSDCLOUD-507) be covered by [the earlier portal discussion](https://jira.atlassian.com/browse/JSDCLOUD-8484)? In a local replay with the links hidden, TicketAdvisor's revised ranking put that discussion first. Across eight unseen pairs, first-place matches rose from six to seven. We supplied candidate titles. This measures ranking inside that small pool. It cannot tell us how much time teams save.
+Two tickets can use similar words and still have different launch rules. In our Jira sandbox, a shuttle request matched both a lab timetable and an event check-in list. TicketAdvisor showed why each matched and kept the lab deadline out of the shuttle review. The lab owner still saw the 17-day conflict.
+
+We also replayed eight public Jira requests with their duplicate links hidden. Seven references ranked first among the supplied titles. For the eighth, a [request to filter by key](https://jira.atlassian.com/browse/JSDCLOUD-1800), the first result concerned read-only fields. TicketAdvisor highlighted the missing words and showed the [linked search request](https://jira.atlassian.com/browse/JSDCLOUD-3424) alongside the other candidates. An owner can check whether search covers the key before scheduling a second build. This local comparison measures ranking within the supplied titles.
 
 ### How it meets the Forge requirement
 

@@ -2,6 +2,22 @@
 
 A team asked for control over [comment order](https://jira.atlassian.com/browse/JSDCLOUD-507). Atlassian linked it to a [discussion of ordering comments in the portal](https://jira.atlassian.com/browse/JSDCLOUD-8484). With the link hidden, the original title search missed that discussion. The revised ranking put it first. The owner can check whether the portal design covers the request before scheduling it again.
 
+## Would the same change cover both requests?
+
+An owner is considering a [filter by request key](https://jira.atlassian.com/browse/JSDCLOUD-1800). The closest title is about [showing read-only fields](https://jira.atlassian.com/browse/JSDCLOUD-4328). The second is about [searching other fields](https://jira.atlassian.com/browse/JSDCLOUD-3424). Both mention the customer portal. Only the second has Jira’s duplicate link.
+
+In a local replay on development 3.54, we hid the original links and supplied the eight reference titles below. The app kept the same ranking in either input order. Review showed one question instead of featuring the read-only request.
+
+> **3 similar Jira titles**
+>
+> **Impact** · Only this title mentions “filter”, “primary”, and “key”.
+>
+> **Question** · Which request, if any, covers the same task?
+
+**Compare in Evidence** pairs each request with its source. The third [suggestion about comment order](https://jira.atlassian.com/browse/JSDCLOUD-8484) shares “portal”. An owner can now ask the search team whether the key is searchable before treating filtering as covered. The public link records how the tickets were classified. It cannot establish which fields the product supports.
+
+In a separate simulation we added a fictional No-go to the read-only request. The old Review led with that decision. The new Review kept its question and showed the vote only beside its source in Evidence. We made no edits on the public tracker. [Live Jira check with fictional Stories](../release-rehearsal.md#current-development-build)
+
 ## Results
 
 We used the duplicate links on public Jira records as reference answers. For each query, the app saw only the titles. A second reviewer chose the eight service project pairs independently. We froze the ranking before opening that set.

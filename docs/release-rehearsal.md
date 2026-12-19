@@ -4,9 +4,22 @@
 
 ## Current development build
 
-Development 3.52 · In the [52-second Jira demo](judge-guide.md#replay-the-green-checks-demo), RULETRACE-9 starts with three yellow warnings. After the owner saved the outcome, acceptance criteria and visibility rule and chose Refresh, the three matching checks turned green. The empty warning heading disappeared. The Story stayed in Backlog. We toggled the acceptance checkbox by keyboard and restored the original 14 lines. On reload, all six original checks returned.
+Development 3.54 · Source `87f6972`. We changed only the summary on RULETRACE-9 to **Download the shuttle timetable during network outages**. Neither of the two matching Stories links directly to the shuttle request.
+
+| Owner check | What happened in Jira Cloud |
+| --- | --- |
+| Why did two requests appear? | Review highlighted “shuttle” as the missing word. Pressing Enter on **Compare in Evidence** showed the RSVP request (network, outages) and lab request (download, timetable), each beside the shuttle request with inline Jira links. |
+| Does the lab launch rule apply? | In 3.53, the shuttle owner was asked for a launch date. On 3.54, both comparisons stayed visible and the lab page and date question disappeared. |
+| Did we lose a real warning? | RULETRACE-11 still showed the 17-day conflict through RULETRACE-10, the accepted decision and the owner’s separate No-go. |
+| What happened after restoration? | RULETRACE-9 returned to six green checks, zero warnings and Backlog after a reload. |
+
+We inspected Review and Evidence in Chrome at 1672 and 390 pixels wide. The question and links wrapped at phone width. Jira’s floating assistant can cover the end of lower lines until the reader scrolls. We did not exercise the native mobile app.
+
+Local viewer runs with simulated source responses kept the linked page for a direct Jira relationship and a matching audience, scope and outcome. A title alone or repeated outcome skipped the candidate’s page lookup. When the fields disappeared on reread, the page disappeared from the review. [Public title replay](rehearsal/public-requests.md#would-the-same-change-cover-both-requests)
 
 ### Earlier rehearsals
+
+Development 3.52 · In the [52-second Jira demo](judge-guide.md#replay-the-green-checks-demo), RULETRACE-9 starts with three yellow warnings. After the owner saved the outcome, acceptance criteria and visibility rule and chose Refresh, the three matching checks turned green. The empty warning heading disappeared. The Story stayed in Backlog. We toggled the acceptance checkbox by keyboard and restored the original 14 lines. On reload, all six original checks returned.
 
 Development 3.51 ran application source `a33fe72`. The [81-second demo](judge-guide.md#replay-the-launch-review) shows an unlinked Story, the 17-day conflict, a date-only correction and a separate owner edit. We opened the actual linked Confluence record in its own tab. The recording switches to that page for the source check.
 
