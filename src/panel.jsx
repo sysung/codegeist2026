@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, { Box, Button, Checkbox, Heading, Icon, Inline, Label, Link, List, ListItem, Lozenge, SectionMessage, Spinner, Stack, Text, Tooltip, xcss } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { reviewChanges } from './review-changes.js';
 
 const messages = {
   setup: 'Ask a Jira administrator to configure TicketAdvisor in Apps administration.',
@@ -12,17 +13,22 @@ const inset = xcss({ paddingInlineStart: 'space.300' });
 
 const advisoryColor = 'color.text.accent.yellow';
 
-function DecisionPath({ path, story }) {
-  return <Text>
-    <Text as="span" weight="semibold">Applies to · </Text>{path.match} · {story
-      ? <Link href={story.url} openNewTab>{story.label}</Link>
-      : 'This Story'}
-    {path.via && <> → <Link href={path.via.url} openNewTab>{path.via.label}</Link></>}
-    {' → '}<Link href={path.page.url} openNewTab>{story ? path.page.label : 'Confluence'}</Link>
-  </Text>;
+function DecisionPath({ path, story, change }) {
+  return <>
+    {change && <Text><Text as="span" weight="semibold">Changed · </Text>{change.text}
+      {' · '}<Link href={path.page.url} openNewTab>{change.revision}</Link>
+    </Text>}
+    <Text>
+      <Text as="span" weight="semibold">Applies to · </Text>{path.match} · {story
+        ? <Link href={story.url} openNewTab>{story.label}</Link>
+        : 'This Story'}
+      {path.via && <> → <Link href={path.via.url} openNewTab>{path.via.label}</Link></>}
+      {' → '}<Link href={path.page.url} openNewTab>{story ? path.page.label : 'Confluence'}</Link>
+    </Text>
+  </>;
 }
 
-function FindingGroup({ label, advisory = false, summary, findings, marks, toggle, onCompare }) {
+function FindingGroup({ label, advisory = false, summary, findings, marks, toggle, onCompare, changes }) {
   if (!findings.length) return null;
   const prefix = advisory ? 'ta-warning' : 'ta-met';
   return <Stack space="space.100">
@@ -61,7 +67,7 @@ function FindingGroup({ label, advisory = false, summary, findings, marks, toggl
             {finding.history.text}
             {finding.history.source && !finding.decisionPath && <> · <Link href={finding.history.source.url} openNewTab>{finding.history.source.label}</Link></>}
           </Text>}
-          {finding.decisionPath && <DecisionPath path={finding.decisionPath} />}
+          {finding.decisionPath && <DecisionPath path={finding.decisionPath} change={changes?.launches.get(finding.decisionPath.page.url)} />}
         </Stack>
       </Box>
     </Stack>)}
@@ -84,9 +90,8 @@ function planningFor(review) {
   return review?.findings?.some((f) => f.severity === 'critical') ? null : review?.graph?.planning;
 }
 
-function Evidence({ review }) {
+function Evidence({ review, story }) {
   const { graph } = review;
-  const story = review.findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const matches = (graph?.matches ?? []).map((match) => ({
     id: match.url, severity: match.reused ? 'positive' : 'warning', text: `Teamwork Graph · Compare this proposal with “${match.title ?? match.label}”.`,
     citations: [story, match].filter(Boolean), comparison: match.comparison, basis: match.basis,
@@ -119,7 +124,7 @@ function Evidence({ review }) {
   return <List type="unordered">{unique.map((row) => <ListItem key={row.id}>
     {row.decisionPath ? <Stack space="space.025">
       <Text>{row.text}</Text>
-      <DecisionPath path={row.decisionPath} story={story} />
+      <DecisionPath path={row.decisionPath} story={story} change={review.changes?.launches.get(row.decisionPath.page.url)} />
     </Stack> : row.comparison ? <ScopeComparison comparison={row.comparison} basis={row.basis} /> : <Text>{row.text}
       {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
     </Text>}
@@ -132,13 +137,17 @@ function Panel() {
   const [tab, setTab] = useState('Review');
   const [marks, setMarks] = useState({});
   const busy = useRef(true);
+  const previous = useRef(null);
   useEffect(() => {
     let active = true;
     invoke('getReview').catch(() => ({ kind: 'unavailable' })).then((value) => {
       if (!active) return;
       busy.current = false;
       setMarks({});
-      setReview(value);
+      const changes = reviewChanges(previous.current, value);
+      const { snapshot, issueId, storyUrl, revision } = value ?? {};
+      previous.current = snapshot ? { ...snapshot, issueId, storyUrl, revision } : null;
+      setReview({ ...value, changes });
     });
     return () => { active = false; };
   }, [run]);
@@ -150,6 +159,7 @@ function Panel() {
   }
   const valid = review?.kind === 'review';
   const findings = review?.findings ?? [];
+  const story = findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const met = findings.filter((f) => f.severity === 'positive');
   const planning = planningFor(review);
   const warnings = [
@@ -161,7 +171,7 @@ function Panel() {
       action: match.comparison?.action ?? 'Compare both requests.', source: match,
     })),
   ];
-  const limited = valid && (!review.coverageComplete || review.graph?.status !== 'complete' || !review.graph?.compared);
+  const limited = valid && (review.changes?.missing || !review.coverageComplete || review.graph?.status !== 'complete' || !review.graph?.compared);
   const toggle = (id) => setMarks((previous) => ({ ...previous, [id]: !previous[id] }));
   return <Stack space="space.050">
     {review ? <Inline spread="space-between" alignBlock="center" space="space.100" shouldWrap>
@@ -187,12 +197,17 @@ function Panel() {
       </Inline>
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
+    {story && review.changes?.story && <Text>
+      <Text as="span" weight="semibold">Story changed · </Text>{review.changes.story}
+      {' · '}<Link href={story.url} openNewTab>{story.label}</Link>
+    </Text>}
+    {review?.changes?.missing && <Text color={advisoryColor}>A previous launch check could not be repeated.</Text>}
     {valid && (tab === 'Review' ? <Stack space="space.150">
-        <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} onCompare={() => setTab('Evidence')} />
-        <FindingGroup label="Checks met" findings={met} marks={marks} toggle={toggle}
+        <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} changes={review.changes} onCompare={() => setTab('Evidence')} />
+        <FindingGroup label="Checks met" findings={met} marks={marks} toggle={toggle} changes={review.changes}
           summary={!warnings.length ? (limited ? 'Checks cover only the evidence shown.' : 'No intake warnings in the evidence reviewed.') : null} />
         {!warnings.length && !met.length && <Text>No intake checks confirmed yet.</Text>}
-    </Stack> : <Evidence review={review} />)}
+    </Stack> : <Evidence review={review} story={story} />)}
   </Stack>;
 }
 

@@ -66,6 +66,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR30** · Explain why a launch date applies. Show the audience and scope shared by the Story and the accepted decision, then link the verified path to Confluence. Distinguish a page on this Story from one reached through another ticket. Label title-only comparisons and keep their launch conditions out of this review. When a readable decision names a different audience or scope, show the difference in Evidence without applying its date. Preserve the limited-comparison indicator independently.
 
+- **IR31** · After Refresh, distinguish a change to the Story from a change to a launch check. Cite the saved Story for new answers and the current Confluence revision for the date and confirmation. A new date can meet the boundary while confirmation stays open. Removing a hold alone cannot establish Go. Compare each page only with itself. If a launch comparison disappears, flag the gap without repeating old source details or claiming resolution. Keep the comparison in memory for the same viewer and Story. Omit change notes on first open, unchanged refresh, failed review or remount.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

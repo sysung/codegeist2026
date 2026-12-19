@@ -27,9 +27,11 @@ function withViewer(operation) {
 
 const getReview = withViewer(async (context) => {
   const settings = await kvs.get(settingsKey);
-  return reviewForViewer({ issueId: context.extension?.issue?.id,
+  const review = await reviewForViewer({ issueId: context.extension?.issue?.id,
     sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
     enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) });
+  if (review.snapshot) review.snapshot.viewer = context.accountId;
+  return review;
 });
 const getEnrollment = withViewer(async () => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };

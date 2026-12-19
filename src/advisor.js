@@ -584,8 +584,19 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     observe(item.id, item.severity, text);
   }
   if (hasMeasure && hasThreshold) observe('pilot-target', 'positive', `Pilot success threshold · ${fields['success threshold']}`);
+  const recommendation = !storyDuplicates.has('owner recommendation') && fields['owner recommendation']?.toLowerCase();
+  const snapshot = {
+    owner: ['go', 'no-go'].includes(recommendation) ? recommendation : null,
+    pilot: Boolean(target),
+    reuse: reused ? plan.key : null,
+    checks: findings.filter(f => ['need', 'validation', 'access', 'bias'].includes(f.id) && f.severity === 'positive')
+      .map(f => f.id),
+    launches: launchChecks.map(({ source, date, confirmed }) => ({
+      url: source.url, revision: source.revision, earliest: date, proposed, confirmed: Boolean(confirmed),
+    })),
+  };
   return { kind: 'review', observations, coverageComplete: evidence.complete, issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated,
-    findings: [...findings, ...linkFindings], coverage: evidence.coverage };
+    findings: [...findings, ...linkFindings], coverage: evidence.coverage, snapshot };
 }
 
 export async function prepareCreatedIssue({ issueId, sources, settings, store }) {
