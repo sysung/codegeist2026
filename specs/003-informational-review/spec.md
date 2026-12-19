@@ -31,6 +31,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 - **IR8** · If the owner recommendation appears twice, ask which entry is current. Line order alone cannot establish a decision. Keep independent launch conflicts visible.
 - **IR9** · For a readable Jira or Graph match, attribute a recorded recommendation, decision note or meaningful Jira resolution to that specific ticket. Ask what changed or which reason still applies. Keep the current Story's recommendation independent.
 - **IR10** · A Done status alone cannot establish that work shipped. Never choose between conflicting records by line order. Hide superseded text and ask which record is current. Keep an applicable Confluence date boundary visible even if the new Story has no launch date yet.
+- **IR11** · For a direct Jira dependency or duplicate link, identify which ticket refers to which. Quote a meaningful resolution with its own ticket. Ask what is still needed or which scope remains uncovered. A saved link alone cannot prove a live blocker or decide whether to close a request.
+- **IR12** · Use only the relationship visible on the current Story and the freshly readable linked ticket. Never infer direction from a link type name, similar wording or a resolution. Treat custom labels as ordinary comparisons. Keep both citations in Evidence. Remove the recorded relationship after unlinking, even if the tickets still look similar.
 
 ## What would justify a Suggestions box later?
 

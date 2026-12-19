@@ -125,6 +125,11 @@ function jiraRecordExcerpt(value, limit = 100) {
   return text;
 }
 
+function jiraResolution(issue) {
+  const resolution = jiraRecordExcerpt(issue.fields.resolution?.name, 45);
+  return resolution && !/^(?:done|closed|resolved|unresolved|open|complete|completed)[.!?]*$/i.test(resolution) ? resolution : null;
+}
+
 function relatedRecord(fields, duplicates, related) {
   if (fields['superseded by'] || ['decision', 'owner recommendation', 'status', 'superseded by'].some((key) => duplicates.has(key))) {
     return { text: 'The related Story has multiple or superseded entries.', action: 'Which record is current?' };
@@ -138,8 +143,8 @@ function relatedRecord(fields, duplicates, related) {
       action: 'What has changed since this review?',
     };
   }
-  const resolved = jiraRecordExcerpt(related.fields.resolution?.name, 45);
-  if (resolved && !/^(?:done|closed|resolved|unresolved|open|complete|completed)[.!?]*$/i.test(resolved)) {
+  const resolved = jiraResolution(related);
+  if (resolved) {
     return { text: `Jira resolution · ${resolved}`, action: /^duplicate$/i.test(resolved)
       ? 'Which ticket carries the original request?' : 'What has changed since that resolution?' };
   }
@@ -186,6 +191,33 @@ export function compareStories(issue, related) {
   const action = requests.every(Boolean) ? history?.action ?? comparisonQuestion
     : 'Confirm both requests before reusing the work.';
   return { items, action, impact };
+}
+
+const linkAdvice = new Map([
+  ['is blocked by', ['This Story may need to wait for the linked work.', 'What, if anything, do we still need from that ticket?']],
+  ['blocks', ['A delay here could affect the linked work.', 'Does the linked ticket still depend on this Story?']],
+  ['duplicates', ['The linked work may already cover this need.', 'What, if anything, is missing from that ticket?']],
+  ['is duplicated by', ['Both requests may involve the same work.', 'Does this Story cover all of the linked request?']],
+]);
+
+// Jira administrators can rename either end independently of the link type.
+function recordedRelations(issue, related) {
+  const labels = new Set();
+  for (const link of issue.fields.issuelinks ?? []) {
+    const inward = link?.inwardIssue;
+    const outward = link?.outwardIssue;
+    if (Boolean(inward) === Boolean(outward)) continue;
+    const target = inward ?? outward;
+    if (!isId(target.id) || target.id !== related.id || (target.key && target.key !== related.key)) continue;
+    const value = inward ? link.type?.inward : link.type?.outward;
+    const label = typeof value === 'string' && value.trim().toLowerCase();
+    if (linkAdvice.has(label)) labels.add(label);
+  }
+  return [...labels].sort();
+}
+
+export function relationsChanged(issue, fresh, related) {
+  return related.some((other) => recordedRelations(issue, other).join() !== recordedRelations(fresh, other).join());
 }
 
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
@@ -245,17 +277,37 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     validation.detail = 'Acceptance criteria could not be verified. Check the configured Jira field or add criteria to the description.';
   }
   const overlap = findings.find((item) => item.id === 'overlap');
+  const linkFindings = [];
   let preferred;
   for (const related of evidence.issues) {
     const comparison = compareStories(issue, related);
     if (!comparison) continue;
+    const citation = issueCitation(related);
+    const citations = [...storySources, citation];
+    overlap.citations.push(citation);
+    const relations = recordedRelations(issue, related);
+    if (relations.length) {
+      const [relation] = relations;
+      const multiple = relations.length > 1;
+      const label = multiple ? `Multiple links to ${related.key}` : `Jira link · ${relation} ${related.key}`;
+      const [effect, action] = multiple ? ['The tickets have more than one relationship.', 'Which link still applies?'] : linkAdvice.get(relation);
+      const record = relations.map((text) => `${issue.key} ${text} ${related.key}`).join(' · ');
+      const resolution = jiraResolution(related);
+      const target = comparison.items[1];
+      const impact = resolution ? `${related.key} resolution · ${resolution}` : target.history ?? effect;
+      if (resolution && target.history !== `Jira resolution · ${resolution}`) {
+        target.history = [target.history, `Jira resolution · ${resolution}`].filter(Boolean).join(' · ');
+      }
+      linkFindings.push({ id: `jira-link-${related.id}`, title: label, label, severity: 'warning', impact, action,
+        detail: impact, source: citation, citations, missing: [] });
+      observe(related.key, 'warning', record, citations, { ...comparison, action, impact, relation: record });
+      continue;
+    }
     const candidate = storyInputs(related);
     const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
     const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
     if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
-    const citation = issueCitation(related);
-    overlap.citations.push(citation);
-    observe(related.key, 'warning', comparison.action, [...storySources, citation], comparison);
+    observe(related.key, 'warning', comparison.action, citations, comparison);
   }
   if (preferred) {
     overlap.severity = 'warning';
@@ -385,7 +437,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   }
   if (hasMeasure && hasThreshold) observe('pilot-target', 'positive', `Pilot success threshold · ${fields['success threshold']}`);
   return { kind: 'review', observations, coverageComplete: evidence.complete, issueId: issue.id, storyUrl: origin?.url, revision: issue.fields.updated,
-    findings, coverage: evidence.coverage };
+    findings: [...findings, ...linkFindings], coverage: evidence.coverage };
 }
 
 export async function prepareCreatedIssue({ issueId, sources, settings, store }) {
@@ -408,7 +460,8 @@ export async function reviewForViewer({ issueId, sources, settings, store, enhan
   const automatic = await store.get(issueId).catch(() => null);
   const evidence = await sources.evidence(issue, settings);
   const fresh = await sources.readIssue(issueId);
-  if (!fresh || fresh.fields.updated !== issue.fields.updated) return { kind: 'stale' };
+  if (!fresh || fresh.id !== issue.id || fresh.fields.updated !== issue.fields.updated ||
+      relationsChanged(issue, fresh, evidence.issues)) return { kind: 'stale' };
   let current = reviewIssue(fresh, evidence);
   if (enhance) {
     const { linkedPages, ...graph } = await enhance({ issue: fresh, evidence, review: current, sources, settings });

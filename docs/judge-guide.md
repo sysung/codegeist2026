@@ -135,6 +135,7 @@ Open the earlier timetable Story from the same example. Its owner has yet to pro
 
 ### Optional checks
 
+- **Dependency or duplicate?** On the two mock bookmark Stories, add an **is blocked by** link from the new request to the existing one. Refresh each panel. The new request should ask what it still needs. The earlier one should ask whether the new request still depends on it. Remove only the temporary link and refresh. The dependency should disappear even when similarity remains. [See the four directions and public examples](rehearsal/jira-links.md).
 - **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. On opening its panel, the model can surface **Possible overlap with** one of the bookmark Stories. Open **Evidence** if it does and compare both cited issues. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
 - **Linked Confluence decision.** Publish a readable Confluence page on the same site with the lines below. Add a hyperlink to it in the new bookmark Story’s Description, add `Proposed date: 2027-01-15` on its own line, and save. Refresh TicketAdvisor and look for **Critical · Proposed date conflicts with a decision** and the page link under **Evidence**. Change the proposed date to `2027-02-01`, save, and refresh to clear the conflict.
 

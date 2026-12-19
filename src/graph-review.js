@@ -1,7 +1,7 @@
 import api from '@forge/api';
 import { planningAdvice } from './planning.js';
 import { chat } from '@forge/llm';
-import { compareStories, documentText, isUnresolved, issueCitation, namedFields } from './advisor.js';
+import { compareStories, documentText, isUnresolved, issueCitation, namedFields, relationsChanged } from './advisor.js';
 
 const limit = 12;
 const operationName = 'TicketAdvisor_projectWork';
@@ -170,11 +170,13 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   const changed = (current, index) => !current || current.id !== priorReads[index].id ||
     current.key !== priorReads[index].key || current.fields.project?.id !== settings.projectId ||
     current.fields.issuetype?.id !== priorReads[index].fields.issuetype?.id ||
+    current.fields.resolution?.name !== priorReads[index].fields.resolution?.name ||
     current.fields.updated !== priorReads[index].fields.updated || issueCitation(current)?.url !== issueCitation(priorReads[index])?.url;
   const freshPageIds = new Set(priorPages.filter(({ id, version }, index) =>
     pages[index]?.id === id && pages[index].status === 'current' && pages[index].version?.number === version
   ).map(({ id }) => id));
   if (refreshed.slice(0, 1 + evidence.issues.length).some(changed) ||
+      relationsChanged(issue, refreshed[0], evidence.issues) ||
       evidence.pages.some(({ id }) => !freshPageIds.has(id))) return { ...graph, stale: true };
   const offset = 1 + evidence.issues.length;
   const freshCandidates = new Map(refreshed.slice(offset)

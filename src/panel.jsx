@@ -54,7 +54,7 @@ function ScopeComparison({ comparison, basis }) {
   const heading = basis === 'structured' ? 'Teamwork Graph · Same audience, scope and outcome'
     : `${basis === 'ai' ? 'Teamwork Graph · AI comparison' : 'Jira'} · ${comparison.action}`;
   return <Stack space="space.025">
-    <Text weight="semibold">{heading}</Text>
+    <Text weight="semibold">{comparison.relation ?? heading}</Text>
     {comparison.items.map(({ request, description, boundary, history, url, label }) => <React.Fragment key={url}>
       <Text>{description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link></Text>
       {history && <Text>{history} · <Link href={url} openNewTab>{label}</Link></Text>}
