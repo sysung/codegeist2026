@@ -4,6 +4,28 @@
 
 ## Current development build
 
+### When should I reconsider a comparison?
+
+Development 3.59 · Source `e0df29c` · [Repeat in Jira](judge-guide.md#would-you-still-make-the-same-call)
+
+The shuttle owner decided that public departure times and private lab rooms served different needs. We then added **shuttle** to the lab ticket’s title. The original reasoning about access still held, but the two teams might share download code.
+
+![Evidence shows the new title, links to RULETRACE-10 and retains the earlier reason.](rehearsal/notes/changed.jpg)
+
+| What we did in Jira | What happened |
+| --- | --- |
+| [Recorded Different needs](rehearsal/notes/saved.jpg) and reopened the Story | The reason stayed with the lab comparison. The check-in pair had no note. |
+| [Saved a draft after the lab title changed](rehearsal/notes/stale.jpg) | The panel rejected the edit and kept the original note. |
+| [Refreshed Review](rehearsal/notes/review.jpg) | The recheck action opened the updated title in Evidence. The lab deadline stayed off the shuttle Story. |
+| [Recorded Potential reuse](rehearsal/notes/updated.jpg) | The recheck cleared. The ordinary overlap question remained. |
+| Restored both original titles, then recreated the match | The note disappeared with the pair and returned for the same tickets. Removing the note survived a reload. |
+
+**Verification** · Chrome at 1672 × 1003 and [390 × 844](rehearsal/notes/phone.jpg). Enter opened the comparison. We fixed a Cancel bug in 3.58, then verified that Cancel restored the saved choice and reason in 3.59. We removed the test note, restored both summaries and confirmed both tickets stayed in Backlog. The shuttle returned to six green checks.
+
+Forge lint, build and 10 existing tests passed. In a local Graph example using an in-memory store, changing the viewer hid the note, timestamp-only edits stayed quiet, an acceptance edit triggered a recheck and an expired note disappeared. The hosted replay used one account and title matches. It did not exercise permission revocation or wait 12 hours for expiry.
+
+## Earlier development builds
+
 ### Which edit cleared each warning?
 
 Development 3.57 · Source `8976edf` · [Replay on a sandbox Story](judge-guide.md#replay-the-launch-review)
@@ -24,8 +46,6 @@ We separated the two edits in the last step of the 3.56 film. The registrar can 
 **Verification** · Forge lint, the build and 10 existing tests passed. We exercised Refresh with Enter on both tabs in Chrome at 1672 × 1003. Switching tabs kept the explanation. An unchanged Refresh cleared it. At [390 × 844](rehearsal/refresh/mobile.jpg) the Jira line wrapped and keyboard focus reached the links. The floating assistant can cover text at the bottom until the reader scrolls. A panel reload clears the comparison. We did not switch accounts or revoke a viewer’s access during this replay.
 
 We also called the comparison function locally with sample records. Switching viewer or Story, opening the panel and failing a review produced no comparison. Removing a page or substituting another page returned a gap without a resolution claim. Removing No-go alone produced no Go.
-
-## Earlier development builds
 
 ### Which Story has to wait?
 

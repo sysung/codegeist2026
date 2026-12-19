@@ -56,11 +56,13 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | [src/graph-review.js](../src/graph-review.js) | Teamwork Graph, exact field matches and AI comparison. The app [rechecks the source and link](rehearsal/graph-reliability.md) before displaying a decision. |
 | [src/failure-counts.js](../src/failure-counts.js) | [Failure rates by setting](rehearsal/failure-rates.md), including invalid counts and different units. |
 | [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |
+| [src/ComparisonNote.jsx](../src/ComparisonNote.jsx) and [src/comparison-notes.js](../src/comparison-notes.js) | Private notes on Jira pairs, changes to either ticket and stale-save checks. |
 | [src/panel.jsx](../src/panel.jsx) | Review, Evidence, Refresh, and checkbox state. |
 
 ### What stays in Forge
 
 - **Enrollment** persists as project, type, status and optional field IDs.
+- **Personal notes** keep the viewer’s choice, their reason (up to 160 characters), fingerprints of Jira inputs and an expiry in Forge storage for 12 hours. A hash of the authenticated viewer and ordered issue IDs selects the entry. Use fictional, non-sensitive text in the pilot. Notes stay out of Jira, Confluence and model prompts. Save and removal refresh the panel. A changed pair or note version can reject the edit. Simultaneous saves can still race.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
 - **Refresh comparisons** use [review-changes.js](../src/review-changes.js). The mounted panel keeps one snapshot of check states, dates, source identifiers, revisions and viewer identity in memory. It compares only the same viewer and Story, then replaces the snapshot. Closing the panel or a failed review clears it. No comparison history goes to storage.
 - **Viewer review** reads live data. The model receives each Jira key, user need and outcome. A short title substitutes for a missing need. The app omits visibility rules, acceptance criteria and decision fields from the prompt. It does not persist AI output or copy it to Jira comments.

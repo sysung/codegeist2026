@@ -203,7 +203,15 @@ After creating the [shuttle](#replay-the-green-checks-demo), [lab timetable](#re
 
 - **Review** should highlight “shuttle” when the other two titles match. The lab launch condition belongs to a different request.
 - Choose **Compare in Evidence**. Look for **Title match only**. One pair shares “network” and “outages”. The other shares “download” and “timetable”. Check the linked tasks before deciding whether either covers a ride home.
-- Restore the original shuttle summary and refresh. Other tickets in your project can change the matches.
+- Keep these titles for the comparison below, then restore the originals. Other tickets in your project can change the matches.
+
+### Would you still make the same call?
+
+1. On the shuttle Story, open **Evidence**. Under the lab timetable pair choose **Record comparison → Different needs**. Enter “Riders need a public departure time. Lab rooms are private to enrolled students.” Select **Save my note**.
+2. Reopen the Story and check Evidence. The lab comparison has your reason. The check-in comparison stays independent. Only you see the note in TicketAdvisor for 12 hours.
+3. In this sandbox, rename the lab Story to **Download the weekly lab and shuttle timetable**. Refresh the shuttle Story. Choose **Recheck my notes** to inspect the revised title and your earlier reason. A shared download might now be worth investigating.
+4. Choose **Review my note → Potential reuse** and explain what could be shared. Save. This records your assessment. Any overlap, launch checks and owner hold remain independent.
+5. Choose **Remove note** before restoring both original summaries. If a pair leaves the results, its note is hidden until that same readable pair returns or the note expires.
 
 ### Optional checks
 

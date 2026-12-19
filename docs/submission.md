@@ -21,11 +21,13 @@ TicketAdvisor finds the other Story through Teamwork Graph and follows its link 
 
 Two tickets can use similar words and still have different launch rules. In our Jira sandbox, a shuttle request matched both a lab timetable and an event check-in list. TicketAdvisor showed why each matched and kept the lab deadline out of the shuttle review. The lab owner still saw the 17-day conflict.
 
+An owner can record a private reason for keeping work separate. When the lab request expanded to mention the shuttle, TicketAdvisor brought the earlier reason back beside the revised title. The owner could reconsider sharing the download code while keeping lab rooms private.
+
 We also replayed eight public Jira requests with their duplicate links hidden. Seven references ranked first among the supplied titles. For the eighth, a [request to filter by key](https://jira.atlassian.com/browse/JSDCLOUD-1800), the first result concerned read-only fields. TicketAdvisor highlighted the missing words and showed the [linked search request](https://jira.atlassian.com/browse/JSDCLOUD-3424) alongside the other candidates. An owner can check whether search covers the key before scheduling a second build. This local comparison measures ranking within the supplied titles.
 
 ### How it meets the Forge requirement
 
-TicketAdvisor runs on Atlassian Forge. It uses a native Jira issue panel, a Jira admin page for enrollment, an issue-created trigger for an initial checklist, and Forge storage for enrollment and that initial review. Jira is required. Confluence is optional and provides evidence from readable, linked pages.
+TicketAdvisor runs on Atlassian Forge. It uses a native Jira issue panel, a Jira admin page for enrollment, an issue-created trigger for an initial checklist, and Forge storage for enrollment, the initial review and private comparison notes. Jira is required. Confluence is optional and provides evidence from readable, linked pages.
 
 ### Teamwork Graph bonus write-up
 
@@ -116,6 +118,8 @@ Counterevidence: Daytime riders already use the route map.
 Uncertainty: Transport staff must confirm holiday exceptions.
 
 13. Open TicketAdvisor on the shuttle Story. Choose Compare in Evidence. Once indexed, the check-in and lab titles can both match. The shuttle should receive no lab launch date. Results can vary with other work in your project.
+
+14. Under the lab pair choose Record comparison → Different needs. Enter “Public shuttle times versus private lab rooms.” Save my note. Rename the earlier lab Story to “Download the weekly lab and shuttle timetable”. Refresh the shuttle review. Recheck my notes shows the new title beside the earlier reason. Remove the note and restore the lab title.
 ```
 
 For a Jira-only site, use the [shuttle walkthrough](judge-guide.md#replay-the-green-checks-demo) to clear three warnings without Confluence.
