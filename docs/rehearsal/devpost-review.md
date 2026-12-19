@@ -8,6 +8,7 @@ Two independent AI reviewers assessed the same two builds and then reviewed the 
 | Round 6 · `f8ff7ad` | 82.5 | 85 | 83.75 |
 | Round 7 · `9f5f593` | 85 | 90 | 87.5 |
 | Round 8 · `eb99ebb` | 87.5 | 92.5 | 90 |
+| Round 9 · Related recommendations | 90 | 92.5 | 91.25 |
 
 The public example raised the credibility of the problem. We supplied the two records in a local comparison, so both reviewers kept the real decision improvement question at zero.
 
@@ -20,8 +21,10 @@ The [release rehearsal](../judging.md) uses different anchors. It rose from 64 t
 | Implementation | 13.75 | 16.25 | A conflict and a recorded No-go can coexist. One reviewer wanted more evidence across unfamiliar input. No outside admin has installed this build. |
 | Design | 17.5 | 20 | Correcting one date preserves unrelated findings. The desktop clip does not establish mobile usability. |
 | Impact | 11.25 | 15 | A [public Jira duplicate](comparison.md#do-two-filter-requests-mean-the-same-thing) shows the triage problem exists outside the sandbox. We observed no decision improvement on a real backlog. |
-| Innovation | 12.5 | 18.75 | The [native picker](comparison.md) suggested the related ticket too. TicketAdvisor showed the two requests and followed the earlier one to a dated Confluence commitment. One reviewer wanted a broader native comparison. |
+| Innovation | 12.5 | 20 | [Three matched Rovo chats](comparison.md#round-9--which-decision-belongs-to-this-story) showed the workflow difference. TicketAdvisor surfaced the cited recommendation on open. Rovo found both dates and broader access context when asked. |
 | Presentation | 20 | 20 | Round 6 paired a new video with obsolete chapters. The updated guide covers both examples, and the revised caption explains the illustrative next step. |
+
+Round 9 scores cover the matched comparison and screenshots in `0dc49f7`. A follow-up fix kept the confirmation prompt when either request appears only as a description excerpt. We assigned no extra credit for that fix.
 
 ## How to score another build
 

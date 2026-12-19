@@ -4,7 +4,7 @@
 
 ## Current development build
 
-Development 3.32 runs application source `eb99ebb`. The 58-second video shows development 3.27 (`f8ff7ad`). Later builds add checks for repeated owner recommendations and informal wording. We reopened the RSVP example and repeated the launch and split-line examples on 3.32. Node.js 22 bundled all three entry points and the 10 inherited tests passed from an exported checkout. These tests do not measure review quality.
+Development 3.35 runs application source `40594b6`. The 58-second video shows development 3.27 (`f8ff7ad`). Later builds add checks for repeated owner recommendations, informal wording and [decisions on related Stories](rehearsal/comparison.md#replay-on-development-334). We reopened the RSVP example and repeated the launch and split-line examples on 3.32. Node.js 22 bundled all three entry points and the 10 inherited tests passed from an exported checkout. These tests do not measure review quality.
 
 - [Manual Jira cases](rehearsal/mvp-cases.md) include an unsupported assumption, a drill, conflicting observations, and an owner decision that survives a date correction.
 - [Replay the demo](judge-guide.md#check-whether-a-feature-is-worth-building) with synthetic data. On the sandbox we restored Story 12 to the original request and Story 11 to January 15.

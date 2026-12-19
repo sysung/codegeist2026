@@ -47,6 +47,7 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Round 6 · Development 3.27 | 80 / 80 / 40 / 80 / 60 | 68 | The panel distinguished assumptions, drills and counterexamples. The 58-second video shows a saved date correction. The owner had already chosen Clarify. |
 | Round 7 · Development 3.28 | 80 / 80 / 40 / 80 / 60 | 68 | The guide and video now cover both examples. Both orders of Go and No-go prompt a question. The date warning remains. No new independent trial occurred. |
 | Round 8 · Development 3.29–3.32 | 80 / 80 / 40 / 80 / 60 | 68 | [A public duplicate](rehearsal/comparison.md#do-two-filter-requests-mean-the-same-thing) exposed a title-only comparison. Jira now shows short requests and asks which information remains open. The local replay supplied the pair. |
+| Round 9 · Development 3.33–3.35 | 80 / 80 / 40 / 80 / 60 | 68 | [Three Rovo comparisons](rehearsal/comparison.md#round-9--which-decision-belongs-to-this-story) showed that prompted Rovo also found the scheduling facts. The panel now displays the recommendation and earliest date automatically. No owner changed a real decision in this trial. |
 
 ### Why the score stopped moving
 

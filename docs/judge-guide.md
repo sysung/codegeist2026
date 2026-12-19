@@ -129,6 +129,10 @@ Visibility: Only organizers can see the names.
 2. Open the new Story. Find the owner's recorded No-go and the January 15 conflict. In **Evidence**, follow the two Jira links and the February 1 decision. If Graph has yet to find the earlier Story, use the direct link fallback in the case instructions and record which path worked.
 3. Change only the proposed date to `2027-02-01`. Save and refresh. The conflict should clear. The No-go still belongs to the owner. A corrected date gives no permission to restart work.
 
+### Check the other Story
+
+Open the earlier timetable Story from the same example. Its owner has yet to propose a date. If Graph finds the second Story, check that the No-go belongs to the other ticket. The February 1 boundary comes from Confluence. An overlapping request alone gives no authority to defer this one. [See the two tabs and the Rovo comparison](rehearsal/comparison.md#replay-on-development-334).
+
 ### Optional checks
 
 - **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. On opening its panel, the model can surface **Possible overlap with** one of the bookmark Stories. Open **Evidence** if it does and compare both cited issues. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)

@@ -1,6 +1,6 @@
 # TicketAdvisor MVP scenarios
 
-The original 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. Four additional [free-text cases](#review-free-text) bring the total to 34. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
+The original 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. Four [free-text cases](#review-free-text) and four [related decision cases](comparison.md#replay-on-development-334) bring the total to 38. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
 
 | Sandbox Story | Product owner’s question |
 | --- | --- |

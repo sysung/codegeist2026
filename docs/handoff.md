@@ -62,6 +62,8 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
 - **Viewer review** reads live data. The app sends bounded Story excerpts and candidate fields to Forge LLMs. It does not persist AI output or copy it to Jira comments.
 
+A viewer review can read the Jira resolution and short decision notes on a related Story. A match with the same Story type can provide context. It cannot set a recommendation on the current Story. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334).
+
 The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:page:confluence`, and `storage:app`. Jira issue changes stay with the user. The first panel open and each refresh run a fresh viewer review. A failed Graph or model call can leave the deterministic findings available. [Forge LLM models](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/) · [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
 
 ## Troubleshoot
