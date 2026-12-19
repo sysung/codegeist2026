@@ -80,7 +80,7 @@ function Panel() {
   }
   const valid = review?.kind === 'review';
   const findings = (review?.findings ?? []).map((finding) => {
-    const action = finding.id === 'need' && finding.severity === 'warning' && review.graph?.needAction;
+    const action = finding.id === 'need' && finding.missing.length === 1 && review.graph?.needAction;
     return action ? { ...finding, action, suggested: true } : finding;
   });
   const warnings = [

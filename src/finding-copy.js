@@ -3,6 +3,12 @@ const missingNeed = {
   Outcome: ['User benefit unclear', 'The requested change has no stated benefit.', 'Name what users should be able to do afterward.'],
   Audience: ['Audience unclear', 'Different users may need different solutions.', 'Name the group that experiences the problem.'],
 };
+const needDetails = {
+  Audience: 'who is affected',
+  'User need': 'what they need',
+  Outcome: 'what should improve',
+};
+const list = new Intl.ListFormat('en');
 
 function finding(severity, label, impact, action) {
   return { severity, label, impact, action };
@@ -18,7 +24,12 @@ export function intakeFinding(id, missing, fields) {
   const warn = (...copy) => finding('warning', ...copy);
   switch (id) {
     case 'need':
-      if (missing.length) return warn(...missingNeed[missing[0]]);
+      if (missing.length === 1) return warn(...missingNeed[missing[0]]);
+      if (missing.length > 1) {
+        const gaps = Object.keys(needDetails).filter((field) => missing.includes(field));
+        return warn(`Missing ${list.format(gaps).toLowerCase()}`, 'The team lacks enough detail to scope the Story.',
+          `Describe ${list.format(gaps.map((field) => needDetails[field]))}.`);
+      }
       return met('User and benefit stated', shortStatement(fields.outcome, 'The Story names an outcome for its users.'), 'Confirm the intended benefit with an affected user.');
     case 'validation':
       if (missing.includes('Acceptance criteria')) {

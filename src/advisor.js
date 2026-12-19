@@ -119,7 +119,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const storySources = origin ? [origin] : [];
   const observations = [];
   function observe(id, severity, text, citations = storySources, comparison = null) {
-    observations.push({ id, severity, text, citations: citations.map(({ label, url }) => ({ label, url })), comparison });
+    const links = new Map(citations.map(({ label, url }) => [url, { label, url }]));
+    observations.push({ id, severity, text, citations: [...links.values()], comparison });
   }
   const findings = checklist.map(([id, title, required]) => {
     const missing = required.filter((field) => {
@@ -183,7 +184,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     overlap.impact = 'Related sources still need a viewer review.';
     overlap.action = 'Open the panel to compare accessible work.';
   }
-  let verifiedConflict = false;
+  const conflicts = [];
   let unverifiedObligation;
   let hasPriorDecision = false;
   for (const page of evidence.pages) {
@@ -198,17 +199,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const pageSources = [...storySources, ...(page.via ? [page.via] : []), page.citation];
     if (record['not before'] && record.status === 'Accepted' && record.owner && unambiguous && applies && !record['superseded by'] && validDate(record['not before']) && validDate(fields['proposed date'])) {
       if (fields['proposed date'] < record['not before']) {
-        verifiedConflict = true;
-        observe(page.id, 'critical', `The proposed date ${fields['proposed date']} precedes the accepted date ${record['not before']}.`, pageSources);
-        const risk = findings.find((item) => item.id === 'risk');
-        risk.severity = 'critical';
-        risk.label = 'Proposed date conflicts with a decision';
-        risk.impact = `${fields['proposed date']} precedes the accepted date ${record['not before']}.`;
-        risk.source = page.citation;
-        risk.action = 'Confirm the earliest date with the decision owner.';
-        risk.detail += ` Proposed date ${fields['proposed date']} is earlier than the accepted date ${record['not before']}.`;
-        if (page.via && !risk.citations.some(({ url }) => url === page.via.url)) risk.citations.push(page.via);
-        risk.citations.push({ ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` });
+        const citation = { ...page.citation, passage: `Status: ${record.status}\nOwner: ${record.owner}\nAudience: ${record.audience}\nScope: ${record.scope}\nNot before: ${record['not before']}` };
+        conflicts.push({ date: record['not before'], owner: record.owner, source: citation,
+          citations: [...(page.via ? [page.via] : []), citation] });
       } else {
         observe(page.id, 'context', `The proposed date meets the decision’s earliest date of ${record['not before']}.`, pageSources);
       }
@@ -235,14 +228,24 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     });
     if (!evidence.issues.length) overlap.severity = 'context';
   }
-  const explicitStop = fields['owner recommendation']?.toLowerCase() === 'no-go';
-  if (explicitStop && !verifiedConflict) {
-    const risk = findings.find((item) => item.id === 'risk');
-    risk.severity = 'critical';
-    risk.detail += ' The owner recorded No-go on this Story.';
-    risk.label = 'Owner recorded No-go';
-    risk.impact = 'The owner has asked to defer this Story.';
-    risk.action = 'Ask the owner what would justify reopening the Story.';
+
+  if (fields['owner recommendation']?.toLowerCase() === 'no-go') {
+    findings.push({ id: 'owner-stop', title: 'Owner recommendation', missing: [], severity: 'critical',
+      label: 'Owner recorded No-go', impact: 'The owner has asked to defer this Story.',
+      action: 'Ask the owner what would justify reopening the Story.',
+      detail: 'The owner recorded No-go on this Story.',
+      citations: storySources.map((source) => ({ ...source, passage: `Owner recommendation: ${fields['owner recommendation']}` })) });
+  }
+  if (conflicts.length) {
+    conflicts.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
+    const { date, owner, source } = conflicts[0];
+    const proposed = fields['proposed date'];
+    const days = (Date.parse(date) - Date.parse(proposed)) / 86400000;
+    const impact = `${proposed} is ${days} ${days === 1 ? 'day' : 'days'} before ${date}.`;
+    findings.push({ id: 'date-conflict', title: 'Linked decision', missing: [], severity: 'critical',
+      label: 'Proposed date conflicts with a decision', impact,
+      action: `Check ${date} or later with ${comparisonExcerpt(owner) ?? 'the decision owner'}.`, source,
+      detail: impact, citations: [...storySources, ...conflicts.flatMap((conflict) => conflict.citations)] });
   }
   for (const item of findings) {
     if (item.id === 'pilot') {
@@ -250,8 +253,19 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       observe(item.id, item.severity, `${item.label} · ${input}`);
       continue;
     }
-    if (item.id === 'decision' || item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation)) ||
-        (item.id === 'risk' && verifiedConflict)) continue;
+    if (item.id === 'decision' || item.severity === 'context' || !item.label || (item.id === 'overlap' && (evidence.issues.length || unverifiedObligation))) continue;
+    if (item.id === 'date-conflict') {
+      for (const { date, owner, source, citations } of conflicts) {
+        observe(source.url, 'critical',
+          `Proposed ${fields['proposed date']} · Earliest ${date} · ${comparisonExcerpt(owner) ?? 'Decision owner'}`,
+          [...storySources, ...citations]);
+      }
+      continue;
+    }
+    if (item.id === 'owner-stop' || (item.id === 'need' && item.missing.length > 1)) {
+      observe(item.id, item.severity, `${item.label} · ${item.impact} ${item.action}`, item.citations);
+      continue;
+    }
     const stated = { need: fields.outcome, validation: fields['acceptance criteria'], access: fields.visibility,
       bias: fields.evidence, risk: fields.risks, overlap: fields['existing work'] };
     const detail = item.severity === 'positive' ? stated[item.id] : null;

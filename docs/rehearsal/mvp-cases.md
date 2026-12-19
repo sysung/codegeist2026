@@ -1,0 +1,133 @@
+# TicketAdvisor MVP scenarios
+
+Use three Stories to cover different decisions. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
+
+| Sandbox Story | Product owner’s question |
+| --- | --- |
+| [9 · Last shuttle](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9) | What do I need to add before refinement? |
+| [10 · Lab timetable](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) | Is a prior decision relevant? |
+| [11 · Practical sessions](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) | Can we reuse 10 and still meet the proposed date? |
+
+## Start with a clean Story
+
+Paste the text below into Description. Leave any separate acceptance field empty for this exercise. A saved value in that field takes precedence.
+
+```text
+Audience: Students
+User need: Find the last shuttle home from the library
+Outcome: Reach the stop before the last bus leaves
+Acceptance criteria: Show the final departure and stop for the selected day.
+Visibility: Anyone on campus can see the timetable.
+Validation: Count students who identify the last ride without help.
+Success threshold: At least four of five students find the correct stop and time.
+```
+
+**What counts as a pass** · Check the expected finding and its source. Check that unrelated warnings stay absent. A checkmark records that you read a finding. It never approves or transitions the Story.
+
+### Quiet controls
+
+| Case | Edit to 9 | Observed in development 3.21 |
+| --- | --- | --- |
+| G1 | Use the original | Three checks met. No warning. |
+| G2 | Add the optional details below | Six checks met. No warning. |
+| G3 | Remove visibility and both pilot lines | Two checks met. No warning. |
+
+```text
+Existing work: Route maps show stops but omit last departures.
+Prior decisions: No related decision found during the sandbox review.
+Risks: Holiday service changes may leave a rider stranded.
+Alternatives: Link to the transport office timetable.
+Evidence: Sandbox rider missed the last bus after a late library session.
+Counterevidence: Daytime riders already use the route map.
+Uncertainty: Transport staff must confirm holiday exceptions.
+```
+
+### Isolate one warning at a time
+
+Restore G1 before each edit. All eight appeared separately on 9 in Jira development 3.21.
+
+| Case | Change | Warning | Owner action |
+| --- | --- | --- | --- |
+| S1 | Omit User need | User problem unclear | Name the difficult task. |
+| S2 | Omit Outcome | User benefit unclear | Describe what success looks like. |
+| S3 | Omit Audience | Audience unclear | Identify the riders. |
+| S4 | Omit Acceptance criteria | Acceptance criteria missing | Give one observable timetable result. |
+| S5 | Set Visibility to TBD | Visibility rule unresolved | Decide who can see the timetable. |
+| S6 | Omit Validation | Pilot measure missing | Say how to observe riders. |
+| S7 | Omit Success threshold | Pilot threshold missing | Choose a minimum result. |
+| S8 | Add `Owner recommendation: No-go` | Critical owner No-go | Ask what would justify reopening. |
+
+Neither missing discovery notes nor an absent pilot plan alone triggers a warning. Once a pilot measure or threshold is present, both should be usable. A stated visibility decision is checked for completeness. An omitted one stays optional.
+
+## Follow a prior decision
+
+Use [the launch comparison](comparison.md#would-january-15-work) for the source links and observed decisions. Only Story 10 links to Confluence. Story 11 has no explicit link to 10.
+
+| Case | Setup | Observed in development 3.21 |
+| --- | --- | --- |
+| D1 | Open 10 with a linked commitment and no proposed date | Decision needs verification. |
+| D2 | Open 11 with January 15 proposed | Critical conflict with February 1 and a possible overlap with 10. Both survived Refresh. |
+| D3 | Open 8 with its possible overlap with 7 | The campus overview appears as context. No date conflict. The missing pilot threshold remains. |
+
+To reproduce D2, publish the following fictional decision in your test space. Paste the page link as a hyperlink on the earlier Story only.
+
+```text
+Decision: Wait for the registrar to confirm lab room changes before offering offline schedules.
+Status: Accepted
+Owner: Campus product team
+Audience: Students
+Scope: Offline lab schedules
+Not before: 2027-02-01
+```
+
+**Earlier Story** · Download the weekly lab timetable
+
+```text
+Audience: Students
+User need: Save the lab timetable on my phone
+Outcome: Find my lab room without an internet connection
+Scope: Offline lab schedules
+Acceptance criteria: A downloaded copy shows the lab room and time in airplane mode.
+Visibility: Only the enrolled student can see saved classes.
+```
+
+**New Story** · Keep practical sessions available without Wi-Fi
+
+```text
+Audience: Students
+User need: Open a saved timetable when campus Wi-Fi drops
+Outcome: Find my lab room without an internet connection
+Scope: Offline lab schedules
+Acceptance criteria: A student who synced on campus can see the next room and start time in airplane mode.
+Visibility: Only the enrolled student can see saved classes.
+Proposed date: 2027-01-15
+```
+
+Graph indexing and model output can vary. Check the three links under Evidence. To isolate the date rule when a match is missing, link the decision directly to the new Story. Count that as a direct-page check.
+
+## Combine failures and correct one at a time
+
+These runs used development 3.22. Each row describes a separate review.
+
+| Case | Change | Observed result |
+| --- | --- | --- |
+| C1 | On 9 remove Audience and Outcome. | One warning names both gaps. |
+| C2 | On 9 keep only Visibility set to TBD, the threshold and an owner No-go. | Five findings cover seven gaps. Both tabs name audience, need and outcome together. No checks met. |
+| C3 | On 11 add the two lines below. | Both critical findings, the missing threshold and the overlap appear. Evidence cites the No-go separately from the page. |
+| C4 | In C3 change January 15 to February 1. | Only the date conflict disappears. Evidence confirms the date meets the boundary. |
+| C5 | On the original 11 change January 15 to January 31. | A one-day conflict appears along with the possible overlap. |
+
+```text
+Owner recommendation: No-go
+Validation: Count students who find the room offline.
+```
+
+![Separate critical warnings for the saved No-go and the 17-day date conflict](combined-review.jpg)
+
+![Evidence links the owner vote to the Story and the launch date to the decision](combined-evidence.jpg)
+
+**Why separate the warnings?** Fixing the launch date does not reopen a declined request. Ask the owner what would justify revisiting the work. Check whether the existing timetable meets the offline requirement before planning a second build.
+
+**Local only** · Two applicable pages set February 1 and March 1 boundaries. Before the change, reversing page order could change the selected date. In both orders the review function now uses March 1, identifies the registrar and gives each page its own evidence line.
+
+**Implementation choice** · The independent reviewer scored B 24/25 and A 21/25. The maintainer scored B 5/4/5/5/5 and A 4/4/4/4/4. B gave each decision its own stable checkbox. A supplied the shorter grouped question and kept grouped gaps out of the model prompt. Both initially combined different date sources into one line. The final version separates them to avoid attributing one date to every source.

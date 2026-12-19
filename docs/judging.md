@@ -39,6 +39,8 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Development 3.16–3.17 | 60 / 80 / 40 / 60 / 20 | 52 | Story lookup resolved the configured IDs and rejected an invalid key. The control stayed quiet. A missing comparison triggered the limited-evidence icon. Invalid model output still lost the match. |
 | Development 3.18 | 80 / 80 / 40 / 60 / 60 | 64 | A reviewer inspected the final cut. The shortlist's first open and two refreshes cited the bookmark. The reverse match and linked Confluence page appeared on the bookmark. The LinkedIn control stayed quiet. |
 | Development 3.19 and production 2.0 | 80 / 80 / 40 / 60 / 60 | 64 | A new private production install on the same site started empty, saved enrollment and returned the cited match before and after Refresh. The independent site and external owner checks remain open. |
+| Round 1 · Development 3.20 | 80 / 80 / 40 / 60 / 60 | 64 | [Paired requests](rehearsal/comparison.md) show both scopes and their sources. Jira also suggested the event pair. |
+| Round 2 · Development 3.21 | 80 / 80 / 40 / 80 / 60 | 68 | [Three linked records](rehearsal/comparison.md#would-january-15-work) exposed an earlier commitment. The simulated owner withdrew January 15. Combined failures hid an owner vote. |
 
 ### What would raise the score?
 

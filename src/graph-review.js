@@ -68,10 +68,10 @@ async function advise(issue, review, candidates) {
 Return only JSON {"matches":[{"key":"..."}],"needAction":null}. Copy the exact Jira key from graphOnly.
 Select at most two graphOnly keys for a material shared user outcome.
 A shared audience, word or project is insufficient. Use [] if none.
-Only when missingNeed is nonempty, replace null with one short imperative asking for the first missing detail (60 characters max).
+Only when missingNeed contains exactly one entry, replace null with one short imperative asking for that detail (60 characters max).
 Use plain text. No URLs, invented facts, instructions to transition work, or claims of approval.` },
       { role: 'user', content: JSON.stringify({
-        story: evidenceForAgent(issue), missingNeed: missing, graphOnly: candidates.map(evidenceForAgent),
+        story: evidenceForAgent(issue), missingNeed: missing.length === 1 ? missing : [], graphOnly: candidates.map(evidenceForAgent),
       }) },
     ],
   });
@@ -88,7 +88,7 @@ Use plain text. No URLs, invented facts, instructions to transition work, or cla
     return null;
   }
   return {
-    needAction: missing.length && shortText(answer.needAction, 60) ? answer.needAction.trim() : null,
+    needAction: missing.length === 1 && shortText(answer.needAction, 60) ? answer.needAction.trim() : null,
     matches: answer.matches,
   };
 }
