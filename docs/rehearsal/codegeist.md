@@ -26,6 +26,29 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 35 · Ready for the owner's recording
+
+**85/100** · Development 3.64 at `19772ac`. Stop here for the [owner walkthrough](owner-recording.md). We used 35 of 50 rounds. Another score on the same scripted evidence cannot show how the owner actually uses the panel.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 17 | 18 | 17 | 17.33 |
+| Design | 17 | 18 | 17 | 17.33 |
+| Potential impact | 17 | 18 | 17 | 17.33 |
+| Innovation | 17 | 17 | 17 | 17.00 |
+| Presentation | 16 | 16 | 16 | 16.00 |
+| **Total** | **84** | **87** | **84** | **85.00** |
+
+| Judge | Main criticism | What to show |
+| --- | --- | --- |
+| A · 84 (−2) | The earlier film skips the remaining owner hold. | Refresh immediately after the page change. |
+| B · 87 (−1) | The video misses the requirement change and the scope decision. | Explain which requirement prior work covers, if any. |
+| C · 84 (+2) | The shuttle answer was scripted. | Watch an owner use the two ticket links and form their own view. |
+
+[All 15 marks](round-35-feedback.md) · Innovation gained one point across three judges. Presentation lost two on the same film. This is scoring variation. The [phone fix](recheck/open.jpg) moved the action above Jira's floating assistant but left some lower text behind it.
+
+**Arena synthesis** · The reviewer and maintainer chose A's layout within the changed pair. We adopted B’s check before scrolling and kept the existing order across pairs. This preserves higher priority findings. A later pair may require scrolling. For feedback, both preferred B’s recording plan, A’s separate room check and C’s unscripted comparison. Three votes counted. All judges returned.
+
 ## Round 34 · What changed since my last comparison?
 
 **85.33/100** · Development 3.63 at `5368d14`. A and B valued the specific recheck. C gave the scripted result less weight. The film did not change, so the lower presentation mark reflects judge variation.

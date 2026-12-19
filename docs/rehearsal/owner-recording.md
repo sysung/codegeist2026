@@ -2,6 +2,8 @@
 
 Use the development sandbox. Keep unrelated tickets, account details and notifications out of frame. Pick one flow to try first. Speak your own decision before opening the panel.
 
+**For candid feedback** · Start with the [shuttle exercise](#would-you-reuse-the-same-work) below. Stop before the example screenshots. Say what you expect each button to do and where you hesitate. Keeping your original decision is a useful result too.
+
 ## Can we launch on January 15?
 
 Open [the proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11). Save a copy of the original Story and page text for a retake. Start at step 2 of the [launch walkthrough](../judge-guide.md#replay-the-launch-review). Leave the [earlier timetable Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) linked to the decision.
