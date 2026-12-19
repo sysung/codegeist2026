@@ -64,6 +64,8 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR29** · A single **Reuse** entry naming a freshly matched Story and what will be reused can answer that comparison. Require matching audience, scope and outcome. Keep both links, prior decisions, other matches, pilot gaps and demand questions independent. If the saved reuse target cannot be verified, leave a warning.
 
+- **IR30** · Explain why a launch date applies. Show the audience and scope shared by the Story and the accepted decision, then link the verified path to Confluence. Distinguish a page on this Story from one reached through another ticket. Label title-only comparisons and keep their launch conditions out of this review. When a readable decision names a different audience or scope, show the difference in Evidence without applying its date. Preserve the limited-comparison indicator independently.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.

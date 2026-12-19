@@ -12,6 +12,16 @@ const inset = xcss({ paddingInlineStart: 'space.300' });
 
 const advisoryColor = 'color.text.accent.yellow';
 
+function DecisionPath({ path, story }) {
+  return <Text>
+    <Text as="span" weight="semibold">Applies to · </Text>{path.match} · {story
+      ? <Link href={story.url} openNewTab>{story.label}</Link>
+      : 'This Story'}
+    {path.via && <> → <Link href={path.via.url} openNewTab>{path.via.label}</Link></>}
+    {' → '}<Link href={path.page.url} openNewTab>{story ? path.page.label : 'Confluence'}</Link>
+  </Text>;
+}
+
 function FindingGroup({ label, advisory = false, summary, findings, marks, toggle, onCompare }) {
   if (!findings.length) return null;
   const prefix = advisory ? 'ta-warning' : 'ta-met';
@@ -35,7 +45,7 @@ function FindingGroup({ label, advisory = false, summary, findings, marks, toggl
         <Stack space="space.025">
           <Text><Text as="span" weight="semibold">Impact · </Text>{finding.impact}</Text>
           <Text><Text as="span" weight="semibold">{finding.action.endsWith('?') ? 'Question · ' : 'Action · '}</Text>{finding.action}
-            {finding.source && (!finding.history || finding.rates || finding.feedback) && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
+            {finding.source && !finding.decisionPath && (!finding.history || finding.rates || finding.feedback) && <> · <Link href={finding.source.url} openNewTab>{finding.earliest ? 'Launch decision' : finding.source.label}</Link></>}
           </Text>
           {finding.compareTitles && <Inline>
             <Button appearance="link" spacing="none" onClick={onCompare}>Compare in Evidence</Button>
@@ -49,9 +59,9 @@ function FindingGroup({ label, advisory = false, summary, findings, marks, toggl
           {finding.history && <Text>
             <Text as="span" weight="semibold">{finding.history.label} · </Text>
             {finding.history.text}
-            {finding.history.via && <> · <Link href={finding.history.via.url} openNewTab>{finding.history.via.label}</Link></>}
-            {finding.history.source && <> · <Link href={finding.history.source.url} openNewTab>{finding.earliest ? 'Confluence' : finding.history.source.label}</Link></>}
+            {finding.history.source && !finding.decisionPath && <> · <Link href={finding.history.source.url} openNewTab>{finding.history.source.label}</Link></>}
           </Text>}
+          {finding.decisionPath && <DecisionPath path={finding.decisionPath} />}
         </Stack>
       </Box>
     </Stack>)}
@@ -107,7 +117,10 @@ function Evidence({ review }) {
   const unique = [...new Map(rows.map((row) => [JSON.stringify([row.text, row.citations.map((c) => c.url)]), row])).values()];
   if (!unique.length) return <Text>No supporting sources were found for this Story.</Text>;
   return <List type="unordered">{unique.map((row) => <ListItem key={row.id}>
-    {row.comparison ? <ScopeComparison comparison={row.comparison} basis={row.basis} /> : <Text>{row.text}
+    {row.decisionPath ? <Stack space="space.025">
+      <Text>{row.text}</Text>
+      <DecisionPath path={row.decisionPath} story={story} />
+    </Stack> : row.comparison ? <ScopeComparison comparison={row.comparison} basis={row.basis} /> : <Text>{row.text}
       {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
     </Text>}
   </ListItem>)}</List>;
@@ -177,7 +190,7 @@ function Panel() {
     {valid && (tab === 'Review' ? <Stack space="space.150">
         <FindingGroup label="Warnings" advisory findings={warnings} marks={marks} toggle={toggle} onCompare={() => setTab('Evidence')} />
         <FindingGroup label="Checks met" findings={met} marks={marks} toggle={toggle}
-          summary={!warnings.length ? 'No intake warnings in the evidence reviewed.' : null} />
+          summary={!warnings.length ? (limited ? 'Checks cover only the evidence shown.' : 'No intake warnings in the evidence reviewed.') : null} />
         {!warnings.length && !met.length && <Text>No intake checks confirmed yet.</Text>}
     </Stack> : <Evidence review={review} />)}
   </Stack>;

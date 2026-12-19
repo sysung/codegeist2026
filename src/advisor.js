@@ -274,9 +274,9 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   const origin = issueCitation(issue);
   const storySources = origin ? [origin] : [];
   const observations = [];
-  function observe(id, severity, text, citations = storySources, comparison = null) {
+  function observe(id, severity, text, citations = storySources, details = {}) {
     const links = new Map(citations.map(({ label, url }) => [url, { label, url }]));
-    observations.push({ id, severity, text, citations: [...links.values()], comparison });
+    observations.push({ id, severity, text, citations: [...links.values()], ...details });
   }
   const findings = checklist.map(([id, title, required]) => {
     const evidenceKind = id === 'bias' ? evidenceQualification(fields.evidence) : undefined;
@@ -370,25 +370,25 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       }
       linkFindings.push({ id: `jira-link-${related.id}`, title: label, label, severity: 'warning', impact, action,
         detail: impact, source: citation, citations, missing: [] });
-      observe(related.key, 'warning', record, citations, { ...comparison, action, impact, relation: record });
+      observe(related.key, 'warning', record, citations, { comparison: { ...comparison, action, impact, relation: record } });
       continue;
     }
     const match = related.match;
     const exact = match?.kind === 'structured';
     if (exact && answersOverlap(comparison)) {
       reused = citation;
-      observe(related.key, 'positive', fields.reuse, citations, { ...comparison, action: `Reuse · ${plan.purpose}` });
+      observe(related.key, 'positive', fields.reuse, citations, { comparison: { ...comparison, action: `Reuse · ${plan.purpose}` } });
       continue;
     }
     if (!exact && !hasIssueLink(issue, related)) {
       titleMatches.push(match?.unique ?? []);
-      const reason = match?.shared?.length ? `Shared title words · ${quotedWords(match.shared)}` : 'Similar title wording';
-      observe(related.key, 'warning', reason, citations, { ...comparison, titleOnly: true, action: reason });
+      const reason = match?.shared?.length ? `Title match only · ${quotedWords(match.shared)}` : 'Similar title only';
+      observe(related.key, 'warning', reason, citations, { comparison: { ...comparison, titleOnly: true, action: reason } });
       continue;
     }
     const priority = 2 * Number(exact) + Number(Boolean(comparison.items[1].history));
     if (!preferred || priority > preferred.priority) preferred = { ...comparison, priority };
-    observe(related.key, 'warning', comparison.action, citations, comparison);
+    observe(related.key, 'warning', comparison.action, citations, { comparison });
   }
   if ('reuse' in fields && !evidence.provisional) {
     const label = reused ? `Reuse planned with ${plan.key}` : 'Reuse plan unverified';
@@ -431,7 +431,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const unambiguous = !storyDuplicates.has('proposed date') &&
       (!('decision' in record) || !isUnresolved(record.decision)) &&
       ['status', 'owner', 'audience', 'scope', 'not before', 'decision', 'superseded by'].every((key) => !decisionDuplicates.has(key));
-    const boundaries = ['audience', 'scope'].map((key) => {
+    const dimensions = ['audience', 'scope'];
+    const boundaries = dimensions.map((key) => {
       if (storyDuplicates.has(key) || decisionDuplicates.has(key) || isUnresolved(fields[key]) || isUnresolved(record[key])) return 'unknown';
       return fields[key].toLowerCase() === record[key].toLowerCase() ? 'matches' : 'different';
     });
@@ -440,12 +441,16 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const applicable = record.status === 'Accepted' && !isUnresolved(record.owner) && unambiguous && boundaries.every((value) => value === 'matches') &&
         !('superseded by' in record) && validDate(record['not before']);
     if (applicable && validDate(fields['proposed date'])) {
+      const audience = storyQuote(record.audience, 36);
+      const scope = storyQuote(record.scope, 54);
+      const match = audience && scope ? `${audience} · ${scope}` : 'Same audience and scope';
+      const path = { match, page: { label: page.citation.label, url: page.citation.url }, via: page.via };
       const decision = storyQuote(record.decision, 160);
       const confirmed = decision && page.citation.revision && storyQuote(record.owner, 60) &&
         !decisionDuplicates.has('launch conditions confirmed for') && !decisionDuplicates.has('confirmed by') &&
         record['launch conditions confirmed for'] === fields['proposed date'] && record['confirmed by'] === record.owner;
       launchChecks.push({ date: record['not before'], owner: comparisonExcerpt(record.owner) ?? 'the decision owner',
-        decision, confirmed, source: page.citation, via: page.via, citations: pageSources });
+        decision, confirmed, source: page.citation, path, citations: pageSources });
     } else if (('not before' in record || record['superseded by'] || decisionDuplicates.has('superseded by')) &&
         !boundaries.includes('different')) {
       const action = storyDuplicates.has('proposed date') ? 'Keep one proposed date on the Story and refresh.'
@@ -460,6 +465,14 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       const boundary = earliest && `Earliest launch · ${earliest} · ${comparisonExcerpt(record.owner) ?? 'Decision owner'}`;
       observe(page.id, 'warning', boundary || action, pageSources);
     } else {
+      const difference = dimensions[boundaries.indexOf('different')];
+      if (difference && record.decision && record.status === 'Accepted' && unambiguous && !('superseded by' in record)) {
+        const here = storyQuote(fields[difference], 54);
+        const there = storyQuote(record[difference], 54);
+        const contrast = here && there ? ` · This Story says “${here}”. The decision says “${there}”.` : '';
+        observe(page.id, 'context', `Different ${difference}${contrast}`, pageSources);
+        continue;
+      }
       const text = record.decision ? `Earlier decision · ${record.decision}` : 'Linked project documentation';
       observe(page.id, 'context', text, page.via ? pageSources : [page.citation]);
     }
@@ -499,7 +512,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   launchChecks.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
   const proposed = fields['proposed date'];
   for (const [index, check] of launchChecks.entries()) {
-    const { date, owner, decision, source, via, citations } = check;
+    const { date, owner, decision, source, path, citations } = check;
+    const history = decision ? { label: 'Accepted decision', text: `“${decision}”`, source } : undefined;
     const days = (Date.parse(date) - Date.parse(proposed)) / 86400000;
     const early = days > 0;
     if (!early && check.confirmed) {
@@ -507,8 +521,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       const impact = `${owner} · Conditions confirmed for ${proposed}.`;
       findings.push({ id: `launch-confirmed-${source.url}`, title: 'Linked decision', missing: [], severity: 'positive',
         label, impact, action: 'Check the confirmation against the release plan.', detail: impact, earliest: date, source, citations,
-        history: { label: 'Accepted decision', text: `“${decision}”`, via, source } });
-      observe(source.url, 'positive', `${impact} Earliest ${date} · ${source.revision}`, citations);
+        history, decisionPath: path });
+      observe(source.url, 'positive', `${impact} Earliest ${date} · ${source.revision}`, citations, { decisionPath: path });
       observe(`decision-${source.url}`, 'positive', `Accepted decision · “${decision}”`, [source]);
       continue;
     }
@@ -520,8 +534,8 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const id = early ? 'date-conflict' : 'date-met';
     findings.push({ id: index ? `${id}-${source.url}` : id, title: 'Linked decision', missing: [], severity,
       label, impact, action, detail: impact, earliest: date, source, citations,
-      ...(decision && { history: { label: 'Accepted decision', text: `“${decision}”`, via, source } }) });
-    observe(source.url, severity, `Proposed ${proposed} · Earliest ${date} · ${owner}`, citations);
+      history, decisionPath: path });
+    observe(source.url, severity, `Proposed ${proposed} · Earliest ${date} · ${owner}`, citations, { decisionPath: path });
     if (decision) observe(`decision-${source.url}`, severity, `Accepted decision · “${decision}”`, [source]);
   }
   for (const item of findings) {
