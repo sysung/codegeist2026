@@ -23,6 +23,25 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 29 · Which Story has to wait?
+
+**86.67/100** · Development 3.56 at `489ac32`. Three independent AI judges reviewed the same 17 frames from the [combined lab and shuttle walkthrough](../submission.md#testing-instructions-field), source changes and replay instructions. They did not watch continuous playback or install the app.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 18 | 18 | 18 | 18.00 |
+| Design | 17 | 17 | 17 | 17.00 |
+| Potential impact | 16 | 17 | 17 | 16.67 |
+| Innovation | 17 | 16 | 17 | 16.67 |
+| Presentation | 19 | 18 | 18 | 18.33 |
+| **Total** | **87** | **86** | **87** | **86.67** |
+
+**What changed** · One film shows the lab going from four warnings to two to six green checks. A similar shuttle request stays clear of the lab deadline. Presentation rose 1.33 points. Impact and innovation dipped. The app stayed on the same build, and the fictional replay cannot establish time saved.
+
+**Arena synthesis** · All three scores counted. The feedback reviewer ranked B first (24/25), then A (21) and C (20). Use B’s idea to explain what changed after Refresh, with A’s concise format and C’s distinction between a Story edit and a team decision. Keep the source links inline. Defer a guided editor and identity verification for this hackathon.
+
+**Next check** · Can owners explain faster, with equal or better accuracy, why moving the date clears one warning while room confirmation remains open? Repeat with the shuttle to catch any false transfer of the lab deadline.
+
 ## Round 28 · Why does this date apply?
 
 **86/100** · Development 3.56 at `25a727b`. The same three model seats independently reviewed the [lab and shuttle screenshots](../release-rehearsal.md#which-story-has-to-wait), the 3.55 demo frames and the source changes. Each seat used a fresh session.
