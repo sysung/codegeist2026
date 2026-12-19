@@ -1,0 +1,44 @@
+# Record your Jira walkthrough
+
+Use the development sandbox. Keep unrelated tickets, account details and notifications out of frame. Pick one flow to try first. Speak your own decision before opening the panel.
+
+## Can we launch on January 15?
+
+Open [the proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11). Save a copy of the original Story and page text for a retake. Start at step 2 of the [launch walkthrough](../judge-guide.md#replay-the-launch-review). Leave the [earlier timetable Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) linked to the decision.
+
+| What to change | What to show after each save and Refresh |
+| --- | --- |
+| Nothing yet | The proposed date is 17 days early. Trace the finding through the earlier Story to Confluence. |
+| Set the February proposal, target and reuse plan | The date meets the boundary. Room confirmation and the owner's No-go still matter. |
+| Publish the room confirmation in Confluence only | The launch check turns green. The owner hold stays yellow. |
+| Record Go and the fictional observation in Jira | The remaining warnings clear. The Story stays in Backlog. |
+
+Keep the panel open between edits. Pause on the remaining yellow hold so viewers can see who made the final decision. [Exact text and setup](../judge-guide.md#replay-the-launch-review) · [Screenshots](../release-rehearsal.md#which-edit-cleared-each-warning)
+
+## Would you reuse the same work?
+
+This shorter exercise uses [the shuttle Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9). The question is whether public shuttle departures and private lab schedules need separate work. You can disagree with the example.
+
+1. Save the original summary and visibility line. Temporarily change the summary to **Download the last shuttle timetable**. Open TicketAdvisor and refresh. Choose **Compare in Evidence**. Check the link to the lab timetable.
+2. Choose **Record comparison**. Pick **Different needs** or **Potential reuse**, give a reason and save. What could the two requests share?
+3. In the shuttle Description, replace only the visibility line with `Visibility: Only signed-in students can see saved departures.` Save and refresh.
+4. Look for **Recheck** in Evidence. If you're on Review, choose **Recheck my notes**. Read the new rule next to your original reason. Does it change your answer?
+5. Choose **Review my note** and record what you'd share and what remains separate. A personal note cannot approve reuse or clear a warning. Restore the test data by removing your rehearsal note and putting back the original visibility and title. Save and refresh.
+
+**If you get a different result**, keep that moment in the recording. Tell us what you expected, what you saw and which decision was harder to make.
+
+### What happened in the sandbox
+
+Development 3.63 found the unlinked lab Story by title. We acted out a possible owner response. We did not measure an independent owner's decision or verify an existing shared sign-in implementation.
+
+![The original reason for treating the two requests separately](recheck/before.jpg)
+
+![Refresh names the visibility change and links the saved requirement](recheck/change.jpg)
+
+| Reopened at 390 pixels | After revising the private note |
+| --- | --- |
+| ![Visibility changed with a link to the shuttle Story](recheck/phone.jpg) | ![Potential reuse of student sign-in leaves a separate stop lookup](recheck/revised.jpg) |
+
+The new rule survived reload. The recheck prompt cleared when the viewer saved a new assessment. At this width Jira's floating assistant covered the end of the question until we scrolled. After removing the note and restoring the original summary and visibility, we confirmed six checks and Backlog status.
+
+The app compares fingerprints for explicit visibility and acceptance rules. Only current, readable text can appear. Local replays covered both acceptance fields, duplicated labels, an unrelated edit, a sensitive value, an older note and a missing source. These were simulated inputs. The live edit changed visibility only.

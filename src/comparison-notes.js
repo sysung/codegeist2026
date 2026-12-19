@@ -1,11 +1,28 @@
 import { createHash } from 'node:crypto';
-import { documentText, issueCitation, storyQuote } from './advisor.js';
+import { documentText, issueCitation, jiraRecordExcerpt, namedFields, storyQuote } from './advisor.js';
 
 function fingerprint(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
-function basis(issue) {
+const ruleLabels = {
+  visibility: 'Visibility',
+  criteria: 'Acceptance criteria in description',
+  custom: 'Jira acceptance criteria',
+};
+
+function noteRules(issue) {
+  const duplicates = new Set();
+  const fields = namedFields(documentText(issue.fields.description), duplicates);
+  const rule = key => duplicates.has(key) ? null : fields[key] ?? '';
+  return {
+    visibility: rule('visibility'),
+    criteria: rule('acceptance criteria'),
+    custom: issue.fields.acceptanceUnavailable ? null : documentText(issue.fields.acceptanceCriteria),
+  };
+}
+
+function basis(issue, rules) {
   const { summary, description, acceptanceCriteria, status, resolution } = issue.fields;
   const normalize = value => documentText(value).trim().replace(/[ \t]+/g, ' ').replace(/\n+/g, '\n');
   return {
@@ -13,19 +30,32 @@ function basis(issue) {
     description: fingerprint(normalize(description)),
     acceptance: fingerprint(normalize(acceptanceCriteria)),
     status: fingerprint([status?.id, resolution?.name]),
+    rules: Object.fromEntries(Object.entries(rules).map(([key, value]) =>
+      [key, value === null ? null : fingerprint(normalize(value))])),
   };
 }
 
-function changedSources(saved, current, pair, relation) {
+function changedSources(saved, current, pair, relation, rules) {
   return current.flatMap((source, index) => {
-    const fields = Object.keys(source).filter(field => source[field] !== saved.basis[index][field]);
+    const previous = saved.basis[index];
+    const fields = ['title', 'description', 'acceptance', 'status'].filter(field => source[field] !== previous[field]);
     if (index === 1 && saved.relation !== relation) fields.push('Jira link');
     if (!fields.length) return [];
-    const { label, url } = issueCitation(pair[index]);
-    const title = fields.includes('title') && storyQuote(pair[index].fields.summary, 100);
-    const text = title ? `New title · “${title}”` : `Changed · ${fields.join(', ')}`;
-    const others = title ? fields.filter(field => field !== 'title') : [];
-    return [{ text: others.length ? `${text} · Also changed · ${others.join(', ')}` : text, source: { label, url } }];
+    const details = fields.flatMap(field => {
+      if (field === 'title') {
+        const title = storyQuote(pair[index].fields.summary, 100);
+        return title ? `New title · “${title}”` : 'Title changed';
+      }
+      const keys = field === 'description' ? ['visibility', 'criteria'] : field === 'acceptance' ? ['custom'] : [];
+      const changed = keys.filter(key => previous.rules?.[key] && source.rules[key] &&
+        previous.rules[key] !== source.rules[key]);
+      if (!changed.length) return `Changed · ${field}`;
+      return changed.map(key => {
+        const quote = jiraRecordExcerpt(rules[index][key]);
+        return `${ruleLabels[key]} changed${quote ? ` · “${quote}”` : ''}`;
+      });
+    });
+    return [{ text: details.join(' · '), source: issueCitation(pair[index]) }];
   });
 }
 
@@ -38,7 +68,9 @@ export async function attachNotes(review, issues, viewer, storage, edit) {
     if (!viewer || !story || !target || story.id !== review.issueId || story.id === target.id) return;
     const key = 'ticketadvisor-note-v1-' + fingerprint([viewer, story.id, target.id]);
     const selected = edit && edit.targetId === target.id;
-    const current = [basis(story), basis(target)];
+    const pair = [story, target];
+    const rules = pair.map(noteRules);
+    const current = pair.map((issue, index) => basis(issue, rules[index]));
     const relation = fingerprint(comparison.relation ?? null);
     const token = fingerprint([key, current, relation]);
     try {
@@ -57,9 +89,9 @@ export async function attachNotes(review, issues, viewer, storage, edit) {
           delete review.noteProblem;
         }
       }
-      const changes = saved ? changedSources(saved, current, [story, target], relation) : [];
+      const changes = saved ? changedSources(saved, current, pair, relation, rules) : [];
       comparison.note = { targetId: target.id, token, version: fingerprint(saved ?? null),
-        choice: saved?.choice, reason: saved?.reason, changes };
+        choice: saved?.choice, reason: saved?.reason, expires: saved?.expires, changes };
     } catch {
       comparison.note = { unavailable: true };
       if (selected) review.noteProblem = 'Could not update your note. Refresh and try again.';

@@ -4,6 +4,12 @@
 
 ## Current development build
 
+### Would you still make the same call?
+
+Development 3.63 · [Recording guide and four Jira screenshots](rehearsal/owner-recording.md)
+
+We changed who could see saved departures. On Refresh, the shuttle comparison named the change, linked the new rule and kept the earlier reason for treating the Stories separately. Reopening Jira preserved the prompt. The viewer then recorded possible reuse of sign-in and a separate stop lookup. This was a scripted rehearsal on mock tickets.
+
 ### What if the launch decision disappears?
 
 Development 3.62 · Source `b04f643` · [Repeat the check](judge-guide.md#when-the-launch-decision-disappears)

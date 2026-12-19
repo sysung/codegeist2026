@@ -218,6 +218,8 @@ After creating the [shuttle](#replay-the-green-checks-demo), [lab timetable](#re
 
 ### Would you still make the same call?
 
+To try a change to a requirement instead of a title, follow the [visibility exercise](rehearsal/owner-recording.md#would-you-reuse-the-same-work). Refresh shows which explicit rule changed and asks whether your comparison still fits. Your note shows its expiry.
+
 1. On the shuttle Story, open **Evidence**. Under the lab timetable pair choose **Record comparison → Different needs**. Enter “Riders need a public departure time. Lab rooms are private to enrolled students.” Select **Save my note**.
 2. Reopen the Story and check Evidence. The lab comparison has your reason. The check-in comparison stays independent. Only you see the note in TicketAdvisor for 12 hours.
 3. In this sandbox, rename the lab Story to **Download the weekly lab and shuttle timetable**. Refresh the shuttle Story. Choose **Recheck my notes** to inspect the revised title and your earlier reason. A shared download might now be worth investigating.

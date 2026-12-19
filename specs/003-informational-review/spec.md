@@ -70,6 +70,12 @@ Frequent failures that the current process cannot handle could justify a pilot. 
 
 - **IR32** · In Evidence, let the viewer record **Different needs** or **Potential reuse** and a reason for one pair. Keep the note private to that viewer for 12 hours. Check access and reread both tickets on open, Refresh and save. Reject a save against changed inputs. When either ticket’s text, status, resolution or the displayed relationship changes, ask the viewer to recheck the note. Ignore timestamp-only changes. Withhold notes for missing pairs. Support correction and removal. Keep the review rules, the Story’s reuse plan, launch checks and owner recommendation independent.
 
+### Recheck a comparison after a requirement changes
+
+- **IR34** · When a saved comparison is still readable, identify changes to explicit Visibility or Acceptance criteria in Description and to the separate Jira acceptance field. Link the current ticket and quote only a short, safe current value. Store fingerprints for comparison, without retaining previous rule text.
+- Ask whether the earlier choice still fits. Keep the note private and show its expiry. Only the viewer can revise the choice. An edited requirement alone cannot change the owner's recommendation or clear an overlap warning.
+- Fall back to a general field change when the old note lacks rule fingerprints, labels repeat or a field reading is unavailable. Hide the note if either ticket leaves the readable pair.
+
 ## What would justify a Suggestions box later?
 
 Observe owners who understand the evidence and still cannot choose an investigation. A separate, optional comparison could help them. For this release, adding a prominent generated solution risks anchoring the owner on the first idea and obscuring the missing fact.
