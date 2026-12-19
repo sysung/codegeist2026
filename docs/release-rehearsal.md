@@ -4,6 +4,19 @@
 
 ## Current development build
 
+Development 3.55 · Source `00335f4` · [Replay the launch review](judge-guide.md#replay-the-launch-review)
+
+| On RULETRACE-11 | Observed in Jira Cloud |
+| --- | --- |
+| January 15 | Four yellow findings. Teamwork Graph surfaced RULETRACE-10. Only that Story linked to the Confluence decision. |
+| First Refresh | The owner moved the date to February 1, set a 9-of-10 target and named RULETRACE-10 for reuse. The date fit. The hold and room confirmation stayed yellow. |
+| Second Refresh | The fictional team recorded a dated confirmation in Confluence. The owner added a student example and changed No-go to Go. Six checks appeared in green. Evidence cited both Stories and revision 2. The limited-comparison icon remained visible. |
+| Reset | Restored the original page content and nine-line Story. Reloading brought back all four warnings. Status remained Backlog. |
+
+The desktop recording uses fictional data. The app checks a published statement against the decision owner and proposed date. It cannot verify authorship or room changes. The build, 10 tests and Forge lint passed. Local checks also covered a wrong date, wrong owner, repeated confirmation, superseded decision, wrong reuse key and an AI-only match.
+
+### Comparing similar titles
+
 Development 3.54 · Source `87f6972`. We changed only the summary on RULETRACE-9 to **Download the shuttle timetable during network outages**. Neither of the two matching Stories links directly to the shuttle request.
 
 | Owner check | What happened in Jira Cloud |

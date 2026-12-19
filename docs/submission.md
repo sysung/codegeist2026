@@ -17,7 +17,7 @@
 
 A product owner is about to schedule offline timetables for January 15. Students need to find their next lab when Wi-Fi drops. If the app saves the wrong room, a student can miss class. The new Story has no link to the earlier request or the decision about room changes.
 
-TicketAdvisor finds the other Story through Teamwork Graph and follows its link to an accepted Confluence decision. The audience and scope match. The launch is 17 days early. In Jira the owner can inspect both requests and the original decision, change the date, and record why the team is still waiting. TicketAdvisor checks the saved change. The owner decides when to proceed.
+TicketAdvisor finds the other Story through Teamwork Graph and follows its link to an accepted Confluence decision. The audience and scope match. The launch is 17 days early. The owner moves the date, sets a pilot target and records which work to reuse. Two questions remain. Has the registrar confirmed the rooms? Does the owner still recommend a hold? After the team records confirmation in Confluence and the owner changes their recommendation in Jira, Refresh shows six green checks. The Story stays in Backlog.
 
 Two tickets can use similar words and still have different launch rules. In our Jira sandbox, a shuttle request matched both a lab timetable and an event check-in list. TicketAdvisor showed why each matched and kept the lab deadline out of the shuttle review. The lab owner still saw the 17-day conflict.
 
@@ -67,35 +67,47 @@ Scope: Offline lab schedules
 Acceptance criteria: A student who synced on campus can see the next room and start time in airplane mode.
 Visibility: Only the enrolled student can see saved classes.
 Proposed date: 2027-01-15
-
-6. Open View app actions → TicketAdvisor. Expect a 17-day conflict. In Evidence verify Teamwork Graph, both Stories and the page. If absent, link the page here, save and Refresh. Count only a direct check.
-
-7. Change only Proposed date to 2027-02-01. Save and Refresh. Check Date fits and the room condition. As owner add these lines, save and Refresh.
-
 Owner recommendation: No-go
-Decision: Hold until the registrar confirms lab room changes.
+Validation: Count students who find the room offline.
 
-8. Verify the hold cites this Story, timing cites Confluence and status is unchanged.
+6. Open View app actions → TicketAdvisor. Review shows the hold, 17-day conflict, missing target and overlap. Check Teamwork Graph, both Stories and the page in Evidence. If Graph misses the earlier Story, linking the page directly tests only the date rule.
+
+7. Change Proposed date to 2027-02-01. Add these lines using the actual key from step 3 in plain text. Save and Refresh. The hold and room condition stay yellow.
+
+Success threshold: At least 9 of 10 students locate their lab offline.
+Reuse: RULETRACE-10 for offline timetable storage
+
+8. Simulate room confirmation. Append these lines to the same Confluence page and publish.
+
+Room check: The registrar confirmed the revised lab rooms.
+Launch conditions confirmed for: 2027-02-01
+Confirmed by: Campus product team
+
+9. In the new Story replace No-go with Go and add the line below. Save and Refresh.
+
+Evidence: A student missed a lab after losing the room number offline.
+
+10. With the same matches, six checks turn green. Verify both Stories and the updated page in Evidence. The triangle indicates limited comparisons. The owner decides. Status stays unchanged.
 ```
 
-For a Jira-only site, use the [bookmark walkthrough](judge-guide.md) instead. It exercises a linked comparison and saved correction without the Confluence decision.
+For a Jira-only site, use the [shuttle walkthrough](judge-guide.md#replay-the-green-checks-demo) to clear three warnings without Confluence.
 
 ## Video description
 
 **TicketAdvisor | Can we launch offline schedules on January 15?**
 
-A Jira Story has no link to the earlier request. Follow TicketAdvisor through that request to the Confluence decision that changes the launch plan. Watch the product owner save a new date and explain why the rollout still needs to wait.
+A saved timetable with an outdated room number could send a student to the wrong lab. Follow a product owner from four warnings to six green checks in Jira.
 
-- 0:00 · A product owner reviews a Story with no linked work
-- 0:09 · January 15 is 17 days early
-- 0:16 · Teamwork Graph connects two Stories
-- 0:25 · Confluence explains why the team needs room confirmation
-- 0:34 · The owner moves the proposed date to February 1
-- 0:45 · The conflict clears. The room condition remains visible.
-- 1:02 · The owner records a hold in Jira
-- 1:13 · The panel shows the owner’s decision and the original source separately
+- 0:05 · The owner has put the launch on hold. January 15 is 17 days early.
+- 0:15 · Teamwork Graph finds an unlinked Story that leads to the room decision.
+- 0:34 · The owner moves the date, sets a pilot target and identifies work to reuse.
+- 0:48 · First Refresh. Two warnings remain until the team confirms rooms and the owner reconsiders.
+- 1:03 · The team records confirmation for February 1 in Confluence.
+- 1:17 · The owner adds a student example and changes the recommendation to Go.
+- 1:27 · Second Refresh. Six green checks appear at 1:34.
+- 1:42 · Evidence links both Jira Stories and the updated decision.
 
-The 81-second captioned demo uses fictional Stories in Jira Cloud development 3.51. The owner makes both edits. TicketAdvisor leaves Jira status unchanged.
+The captioned demo runs about 1 minute 54 seconds. It uses fictional data in Jira Cloud development 3.55. The Story stays in Backlog. The coverage icon indicates limited comparisons.
 
 ## Owner release checklist
 

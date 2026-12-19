@@ -43,6 +43,18 @@ Impact went from 17 to 18 for both reviewers. Innovation moved from 16 to 18 for
 
 **Design choice** · Both proposals grouped similar titles. The cross-reviewer preferred A, 23/25 to 22/25. The maintainer scored A 22 and B 21. We kept A’s compact question and keyboard-accessible button for Evidence, plus B’s source-specific history and validation of repeated fields. We kept search order and left out confidence scores. The first live run caught the unrelated deadline. We then required an explicit link or matching audience, scope and outcome before following another ticket to Confluence.
 
+## Can the owner resolve a launch conflict?
+
+Two new AI reviewers inspected selected frames of the [launch demo](../judge-guide.md#replay-the-launch-review), the code change and the public title replay. They scored the recorded workflow before the updated instructions were complete. The reviewers and evidence changed since round 25, so the scores cannot establish a trend.
+
+| Round | Product owner | Software team | Mean |
+| --- | --- | --- | ---: |
+| 26 · 3.55 · `00335f4` | 18/17/18/17/18 | 18/17/17/16/18 | 87 |
+
+Both reviewers could follow the two Refresh actions and see who decided. They flagged the small coverage indicator and the limits of one structured example. The public replay tests ranking among supplied candidates. A live test with differently phrased requests would tell us more about discovery.
+
+**Design choice** · The independent reviewer scored A 23/25 and B 24/25. The maintainer scored them 22 and 24. B kept unrelated warnings visible and tied the confirmation to the readable decision. We used A’s two-stage walkthrough so the viewer sees why changing the date leaves a question open. The app reads the page revision directly.
+
 ## Earlier feedback
 
 ### What changed in round 18?

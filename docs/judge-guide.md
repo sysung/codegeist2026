@@ -6,7 +6,7 @@ The walkthrough checks a clean Story, a cited overlap, and a warning that clears
 
 Use a Jira Cloud test site. An [Atlassian organization admin](https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/#teamwork-graph-api) installs the app because it requests Teamwork Graph access, and a Jira admin with global **Administer Jira** enrolls the backlog. The walkthrough uses permission to browse the project and create, edit, and link Stories. [Forge setup and test sites](https://developer.atlassian.com/platform/forge/getting-started/) · [Forge installation permissions](https://developer.atlassian.com/platform/forge/contributors/#roles-and-permissions)
 
-**Installation link.** Open the supplied link as an organization admin and approve Jira access on your test site. Include Confluence on the same site for the launch review. Once TicketAdvisor appears in the site’s installed apps, [enroll one backlog](#enroll-one-backlog). [Install a shared Forge app](https://developer.atlassian.com/platform/forge/distribute-your-apps/)
+**Installation link.** Open the supplied link as an organization admin and approve Jira access on your test site. For the launch review, include Confluence on the same site and use a space where you can read, create and update test pages. Once TicketAdvisor appears in the site’s installed apps, [enroll one backlog](#enroll-one-backlog). [Install a shared Forge app](https://developer.atlassian.com/platform/forge/distribute-your-apps/)
 
 ### Install from the source archive
 
@@ -153,19 +153,41 @@ Visibility: Only organizers can see the names.
 
 ### Replay the launch review
 
-1. Copy the [two timetable Stories and Confluence decision](rehearsal/mvp-cases.md#follow-a-prior-decision). Link the page only to the earlier Story. Leave the two Stories unlinked.
-2. On the new Story look for a 17-day conflict. Open **Evidence**. Follow both Jira links and check the team's **Not before** date and room requirement on Confluence. If Graph misses the earlier Story, use the [direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision) and record which path worked.
-3. Change only `Proposed date` to `2027-02-01`. Save and choose **Refresh**. The conflict clears. **Date fits · Check launch conditions** still quotes the decision. Open **Evidence** and check the two Story keys and Confluence link again.
-4. As the owner, add the following lines to the new Story.
+**Can we launch on January 15?** A stale schedule could send a student to the wrong room. The accepted decision sets February 1 as the earliest date and requires the registrar to confirm the rooms.
+
+1. Create the [two timetable Stories and the Confluence page](rehearsal/mvp-cases.md#follow-a-prior-decision) with fictional data. Link the page only to the earlier Story. Leave the Stories unlinked. Append two lines to the new Story before saving.
 
    ```text
    Owner recommendation: No-go
-   Decision: Hold until the registrar confirms lab room changes.
+   Validation: Count students who find the room offline.
    ```
 
-5. Save and refresh. **Owner recorded No-go** cites your Story. The timing advisory still cites Confluence. Both tabs keep the records separate. Confirm the Jira status stayed the same.
+2. Open **TicketAdvisor → Evidence**. Check the **Teamwork Graph** comparison, both Jira links and the decision. **Review** should show four yellow findings for the owner’s hold, a 17-day conflict, a missing target and possible overlap. If Graph misses the earlier Story, the [direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision) can check the date. It cannot demonstrate the Graph match.
+3. Change the proposed date to `2027-02-01`. Keep the hold. Add these lines using your earlier Story’s actual key in plain text.
 
-**Who decides?** Ask the registrar whether room assignments are final. The owner can keep the hold, change it or revisit the rollout. The app cannot confirm room assignments.
+   ```text
+   Success threshold: At least 9 of 10 students locate their lab offline.
+   Reuse: RULETRACE-10 for offline timetable storage
+   ```
+
+4. Save and select **Refresh**. With a verified match, **Reuse planned** turns green. Two yellow findings remain. The owner still recommends No-go and the registrar condition is open.
+5. Simulate the registrar confirming the rooms. Append these lines to the **same Confluence page** and publish the update.
+
+   ```text
+   Room check: The registrar confirmed the revised lab rooms.
+   Launch conditions confirmed for: 2027-02-01
+   Confirmed by: Campus product team
+   ```
+
+6. As the product owner, replace the recommendation with `Owner recommendation: Go`. Add the fictional observation below to the new Story, save and select **Refresh** again.
+
+   ```text
+   Evidence: A student missed a lab after losing the room number offline.
+   ```
+
+7. Look for six green checks, including **Reuse planned** and **Launch confirmation recorded**. Open **Evidence** to verify the two Story keys and the current Confluence revision. The Story stays in Backlog.
+
+**What green means** · The saved records answer the intake questions. TicketAdvisor compares the date and owner text on the accepted page. It cannot authenticate the person making the statement or verify room assignments. A triangle means some comparisons were limited. Other warnings can remain if your project contains more matches.
 
 ### Check the other Story
 
