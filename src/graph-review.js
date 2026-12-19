@@ -1,7 +1,7 @@
 import api from '@forge/api';
 import { planningAdvice } from './planning.js';
 import { chat } from '@forge/llm';
-import { compareStories, documentText, issueCitation } from './advisor.js';
+import { compareStories, documentText, isUnresolved, issueCitation, namedFields } from './advisor.js';
 
 const limit = 12;
 const operationName = 'TicketAdvisor_projectWork';
@@ -52,6 +52,28 @@ function evidenceForAgent(issue) {
     description: documentText(issue.fields.description).slice(0, 500),
     acceptance: documentText(issue.fields.acceptanceCriteria).slice(0, 250),
   };
+}
+
+const genericField = {
+  audience: /^(?:(?:all |end )?users?|all|everyone|anyone|people|audience)$/,
+  scope: /^(?:the |this )?(?:scope|feature|project|story|work|mvp|generic|general)$/,
+  outcome: /^(?:outcome|fix it|save time|user value|deliver value|as expected|make (?:it|things|the app) better|(?:improve|enhance) (?:the )?(?:user experience|usability|experience|workflow)|(?:same|desired|intended) outcome)$/,
+};
+
+function comparisonFields(issue) {
+  const duplicates = new Set();
+  const fields = namedFields(documentText(issue.fields.description), duplicates);
+  const values = Object.keys(genericField).map((field) => {
+    const value = fields[field]?.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (duplicates.has(field) || isUnresolved(value) ||
+        !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} ,.'’()–—-]*$/u.test(value) ||
+        /\b(?:tbd|todo|tba|placeholder|unspecified)\b|^(?:unknown|pending|to be (?:decided|defined|confirmed|determined))\b/.test(value) ||
+        /^(?:add|describe|enter|specify|insert|fill in|define) (?:the )?(?:intended |desired |target )?(?:audience|scope|outcome)\b/.test(value) ||
+        /\b(?:either|or (?:send|export|enable|disable|create|delete|remove|add|show|hide))\b/.test(value) ||
+        genericField[field].test(value.replace(/[.]+$/, ''))) return null;
+    return value;
+  });
+  return values.every(Boolean) && values[2].includes(' ') ? values : null;
 }
 
 async function advise(issue, candidates) {
@@ -110,13 +132,30 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
   }
 
   const known = new Map(candidates.map((candidate) => [candidate.key, candidate]));
-  const matches = new Map();
+  const modelMatches = new Map();
   for (const match of response?.matches.slice(0, 2) ?? []) {
     const key = typeof match?.key === 'string' ? match.key.trim().toUpperCase() : null;
     const candidate = known.get(key);
-    if (candidate) matches.set(candidate.id, candidate);
+    if (candidate) modelMatches.set(candidate.id, candidate);
   }
-  const linked = matches.size ? await sources.linkedPages(issue, [...matches.values()], {
+  const modelComplete = response?.matches.length === modelMatches.size;
+  if (response && !modelComplete) console.warn('TicketAdvisor agent: dropped invalid comparison');
+
+  const fields = comparisonFields(issue);
+  const selected = new Map();
+  if (fields) {
+    for (const candidate of candidates) {
+      const other = comparisonFields(candidate);
+      if (other && fields.every((value, i) => value === other[i])) {
+        selected.set(candidate.id, { candidate, basis: 'structured' });
+      }
+    }
+  }
+  for (const [id, candidate] of modelMatches) {
+    if (!selected.has(id)) selected.set(id, { candidate, basis: 'ai' });
+  }
+  const matches = [...selected.values()].slice(0, 2);
+  const linked = matches.length ? await sources.linkedPages(issue, matches.map(({ candidate }) => candidate), {
     checkedPageIds: evidence.checkedPageIds,
   }) : null;
 
@@ -129,41 +168,45 @@ export async function generateGraphReview({ cloudId, issue, evidence, review, so
     Promise.all(priorPages.map(({ id }) => sources.readPage(id))),
   ]);
   const changed = (current, index) => !current || current.id !== priorReads[index].id ||
-    current.fields.project?.id !== settings.projectId || current.fields.updated !== priorReads[index].fields.updated;
+    current.key !== priorReads[index].key || current.fields.project?.id !== settings.projectId ||
+    current.fields.issuetype?.id !== priorReads[index].fields.issuetype?.id ||
+    current.fields.updated !== priorReads[index].fields.updated || issueCitation(current)?.url !== issueCitation(priorReads[index])?.url;
   const freshPageIds = new Set(priorPages.filter(({ id, version }, index) =>
     pages[index]?.id === id && pages[index].status === 'current' && pages[index].version?.number === version
   ).map(({ id }) => id));
   if (refreshed.slice(0, 1 + evidence.issues.length).some(changed) ||
       evidence.pages.some(({ id }) => !freshPageIds.has(id))) return { ...graph, stale: true };
-  const candidateChanged = refreshed.some(changed);
-  if (!response || candidateChanged) {
-    if (candidateChanged) graph.status = 'partial';
-    return { ...graph, planning: planningAdvice(issue, review, evidence, graph) };
-  }
-
-  if (matches.size !== response.matches.length) console.warn('TicketAdvisor agent: dropped invalid comparison');
+  const offset = 1 + evidence.issues.length;
+  const freshCandidates = new Map(refreshed.slice(offset)
+    .filter((current, index) => !changed(current, offset + index))
+    .map((current) => [current.id, current]));
+  const candidateChanged = freshCandidates.size !== candidates.length;
+  const freshMatches = matches.filter(({ candidate, basis }) =>
+    freshCandidates.has(candidate.id) && (basis === 'structured' || !candidateChanged));
+  const freshMatchIds = new Set(freshMatches.map(({ candidate }) => candidate.id));
   const originIds = new Set(graphPages.flatMap((page) => page.origins.map(({ id }) => id)));
-  const origins = refreshed.filter(({ id }) => originIds.has(id));
+  const origins = [...freshCandidates.values()].filter(({ id }) => freshMatchIds.has(id) && originIds.has(id));
   const links = origins.length ? await sources.confirmLinks(origins) : new Map();
   const linkedPages = [];
   for (const { origins: prior, ...page } of graphPages) {
     if (!freshPageIds.has(page.id)) continue;
-    const via = prior.find(({ id }) => links.get(id)?.ids.has(page.id));
+    const via = freshCandidates.get(prior.find(({ id }) => freshMatchIds.has(id) && links.get(id)?.ids.has(page.id))?.id);
     if (!via) continue;
     const { label, url, revision } = issueCitation(via);
     linkedPages.push({ ...page, via: { label, url, revision } });
   }
-  const partial = (linked && !linked.complete) || linkedPages.length !== graphPages.length ||
+  const partial = candidateChanged || selected.size > matches.length || (linked && !linked.complete) || linkedPages.length !== graphPages.length ||
     [...links.values()].some((result) => !result.complete);
   const result = {
     ...graph,
     status: partial ? 'partial' : graph.status,
     linkedPages,
-    compared: matches.size === response.matches.length,
-    matches: [...matches.values()].map((candidate) => ({
-      label: candidate.key, url: issueCitation(candidate).url, title: candidate.fields.summary,
-      comparison: compareStories(issue, candidate),
-    })),
+    compared: modelComplete && !candidateChanged && matches.every(({ candidate }) => modelMatches.has(candidate.id)),
+    matches: freshMatches.map(({ candidate, basis }) => {
+      const current = freshCandidates.get(candidate.id);
+      return { label: current.key, url: issueCitation(current).url, title: current.fields.summary,
+        comparison: compareStories(issue, current), basis };
+    }),
   };
   result.planning = planningAdvice(issue, review, { ...evidence, pages: [...evidence.pages, ...linkedPages] }, result);
   return result;

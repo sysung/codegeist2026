@@ -50,6 +50,8 @@ Under **Warnings** or **Checks met**, each checkbox owns its title and the two s
 - **FR-05** Show every distinct observation immediately, with inline sources and no search-details footer.
 - **FR-06** Align Impact and Action beneath the checkbox label with a visible inset. If nested bullets cannot hold alignment in Jira, use two labeled rows in the same finding group. Preserve the title–impact–action order for screen readers.
 - **FR-07** A checkmark means “read.” Preserve marks when switching tabs and clear them for a new completed review. Neither marking nor refreshing changes the Jira Story or its status.
+- **FR-08** Compare readable Teamwork Graph Stories on their saved audience, scope and outcome as well as requesting AI comparison. A clear match on all three can still support a possible overlap and its linked decision when the model misses the pair. Reject incomplete, repeated or placeholder fields for this comparison. Show the basis in Evidence. A match cannot establish a duplicate.
+- **FR-09** Derive the result from the current run. Recheck the issue, the matched ticket, the page revision and the link before displaying a decision. A change to an unrelated model input invalidates model-only inferences. It must not erase a separately verified match. Preserve the limited-evidence indicator if the comparison could not finish.
 
 ### Key Entities
 

@@ -50,9 +50,11 @@ function FindingGroup({ label, advisory = false, empty, findings, marks, toggle 
   </Stack>;
 }
 
-function ScopeComparison({ comparison, viaGraph }) {
+function ScopeComparison({ comparison, basis }) {
+  const heading = basis === 'structured' ? 'Teamwork Graph · Same audience, scope and outcome'
+    : `${basis === 'ai' ? 'Teamwork Graph · AI comparison' : 'Jira'} · ${comparison.action}`;
   return <Stack space="space.025">
-    <Text weight="semibold">{viaGraph ? 'Teamwork Graph' : 'Jira'} · {comparison.action}</Text>
+    <Text weight="semibold">{heading}</Text>
     {comparison.items.map(({ request, description, boundary, history, url, label }) => <React.Fragment key={url}>
       <Text>{description ? `Description · “${description}”` : request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link></Text>
       {history && <Text>{history} · <Link href={url} openNewTab>{label}</Link></Text>}
@@ -69,7 +71,7 @@ function Evidence({ review }) {
   const story = review.findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const matches = (graph?.matches ?? []).map((match) => ({
     id: match.url, severity: 'warning', text: `Teamwork Graph · Compare this proposal with “${match.title ?? match.label}”.`,
-    citations: [story, match].filter(Boolean), comparison: match.comparison, viaGraph: true,
+    citations: [story, match].filter(Boolean), comparison: match.comparison, basis: match.basis,
   }));
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
   const planning = planningFor(review);
@@ -94,7 +96,7 @@ function Evidence({ review }) {
   const unique = [...new Map(rows.map((row) => [JSON.stringify([row.text, row.citations.map((c) => c.url)]), row])).values()];
   if (!unique.length) return <Text>No supporting sources were found for this Story.</Text>;
   return <List type="unordered">{unique.map((row) => <ListItem key={row.id}>
-    {row.comparison ? <ScopeComparison comparison={row.comparison} viaGraph={row.viaGraph} /> : <Text>{row.text}
+    {row.comparison ? <ScopeComparison comparison={row.comparison} basis={row.basis} /> : <Text>{row.text}
       {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
     </Text>}
   </ListItem>)}</List>;
