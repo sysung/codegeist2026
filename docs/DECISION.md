@@ -28,6 +28,12 @@ At intake, warn about missing user intent or acceptance criteria, an explicit un
 
 The owner kept **Go** for an optional LinkedIn URL. The warning prompted a clearer rule: anyone who can already see the student’s profile can follow its link. Only the profile owner adds or removes it. Profile photo imports were outside this Story. [Trial record](../.specify/assessments/ticketadvisor/trial-linkedin.md)
 
+## Does offline access solve the problem?
+
+1. **Check frequency.** [Four failures at each gate](rehearsal/failure-rates.md) could mean 20% or 2%. Ask how many involved connectivity.
+2. **Check the explanation.** A host might want a faster line and worry about late cancellations. [Read both observations](rehearsal/mvp-cases.md#what-jira-showed) before comparing options.
+3. **Check the remaining gap.** A timed mock list can reveal missed updates. It cannot tell you how often outages disrupt real events. The owner can narrow the trial, defer the idea or proceed.
+
 ## When to expand
 
 1. **Sandbox.** Verify automatic review, source permissions and the owner’s ability to proceed.

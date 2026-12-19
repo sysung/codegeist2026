@@ -4,7 +4,9 @@
 
 ## Current development build
 
-Development 3.40 runs application source `8054a2c`. [Compare two gates](rehearsal/failure-rates.md) to see which failures might justify offline access. We restored the original Story after checking both tabs.
+Development 3.43 runs application source `fa5af1a`. [Eighteen Jira reviews and a controlled replay](rehearsal/graph-reliability.md#what-if-the-ai-links-unrelated-work) cover an unrelated No-go, a real timetable conflict in the sandbox and a quiet control.
+
+[One organizer, two comments](rehearsal/mvp-cases.md#can-a-product-owner-raise-a-concern-without-reporting-a-failure) shows the concern and the owner’s own alternative on a narrow screen. [Compare two gates](rehearsal/failure-rates.md) to see which failures might justify offline access. We restored the original Story after checking both tabs.
 
 [The Jira link walkthrough](rehearsal/jira-links.md) shows how the question changes when a team records a dependency, records a duplicate or removes a link. We restored both Stories to their original unlinked state.
 
