@@ -122,6 +122,24 @@ These were controlled checks on both sides of the date boundary. The live sandbo
 
 Both candidate implementations passed four initial cases. The independent reviewer scored B 23/25 and A 22/25. The maintainer scored B 21 and A 20. We kept B’s shared confirmation helper and A’s intermediate planning citation. The final version checks links once per relevant ticket after comparison, combines the two discovery routes and calculates findings from the confirmed pages. No extra model calls or storage.
 
+### When Graph or Confluence becomes unavailable
+
+Development 3.62 · Source `b04f643` · [Hosted scope change](../release-rehearsal.md#what-if-the-launch-decision-disappears)
+
+We called the viewer review, Jira source selection and Graph comparison in Node with simulated service responses. We used the two [lab Stories and decision](mvp-cases.md#follow-a-prior-decision), no direct page link on the proposal, no title candidates and an empty AI selection. We repeated the sequence to inspect the returned citation URLs and timing message.
+
+| Step | What came back |
+| --- | --- |
+| All sources available | The matching fields lead through the earlier Story to the 17-day conflict. |
+| Graph returns 403 twice | Both results say **Check launch timing**. Neither includes the earlier ticket key, page title, page URL or February 1. |
+| Restore Graph | The conflict and source path return. |
+| Confluence returns 403 | The earlier Story remains readable. The warning cites only the proposal. No page title, page URL or February 1 appears. |
+| Restore Confluence | The conflict and source path return again. |
+
+The hosted check changed the earlier Story’s scope. It did not change permissions. A second account with restricted access remains untested.
+
+**Two decisions** · In a second local check, we supplied one page confirming January 15 and a stricter page setting February 1. Review showed both the source-specific confirmation and the conflict. With only the January page and a known link gap, it showed the confirmation plus **Check launch timing**. When the inputs contained only the January page and no indication of another link, the confirmation stood alone. A new review cannot reconstruct an undiscoverable constraint. This is a limitation of the current design.
+
 ## What counts as overlap?
 
 A lab timetable and a bus timetable can both be visible to students. One helps a student find a room. The other helps them catch the last bus. Sharing a word in a visibility rule should never put the bus in the owner's list of warnings.

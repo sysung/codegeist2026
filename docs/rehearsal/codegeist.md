@@ -24,6 +24,31 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 33 · What if the decision disappears?
+
+**84.67/100** · Three independent AI judges reviewed development 3.62 at `1495584`, including five [new Jira captures](../release-rehearsal.md#what-if-the-launch-decision-disappears). The combined score moved from 255 to 254 out of 300. Design gained one point and innovation lost two. No judge identified a new product regression. The two lower innovation scores reflect how persuasive the demonstration was relative to the Rovo comparison.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 17 | 17 | 17 | 17.00 |
+| Design | 17 | 18 | 17 | 17.33 |
+| Potential impact | 17 | 17 | 18 | 17.33 |
+| Innovation | 16 | 16 | 16 | 16.00 |
+| Presentation | 17 | 17 | 17 | 17.00 |
+| **Total** | **84** | **85** | **85** | **84.67** |
+
+| Judge | Main criticism | What would change their mind |
+| --- | --- | --- |
+| A · 84 (+3) | A surviving green confirmation can obscure a silently removed second decision. | Reopen with two decisions reduced to one and show the uncertainty. |
+| B · 85 (−3) | The request-key example supplied its own matches. | Find the earlier request in Jira among distractions and record the owner’s decision. |
+| C · 85 (−1) | We showed conflict, loss and recovery. We have yet to show a confirmed launch losing its support. | Film green, unverified and green again while the owner’s Go stays fixed. |
+
+[All 15 marks and follow-up evidence](round-33-feedback.md) · The [two-page local replay](graph-reliability.md#when-graph-or-confluence-becomes-unavailable) confirmed A’s concern after scoring. B and C both requested a separate Refresh after the Confluence edit.
+
+**Arena synthesis** · Use B’s current-source check and A’s narrow date and applicability rules. The design reviewer scored them 22 and 17 out of 25. Persisting page history would introduce expiry and access decisions. The chosen approach keeps the specific warning when the only applicable decision disappears, with no additional storage.
+
+**Next evidence** · The feedback reviewer chose C’s controlled replay, A’s two-page case and B’s request-key decision. All three judges asked to see the owner inspect the earlier request and explain what remains in scope. No judge dropped out. The feedback reviewer has no product vote.
+
 ## Round 32 · Do similar tickets cover the same detail?
 
 **85.00/100** · Down 1.67 from round 31. Three independent AI judges examined revision `b013a9a`, development 3.61. They reviewed 17 stills from the 3.56 lab and shuttle film, 15 Jira captures spanning 3.57, 3.59 and 3.61, the public requests, instructions and source. They did not install the app, replay Jira or assess continuous playback.
