@@ -23,6 +23,23 @@ Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 fo
 
 The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
 
+## Round 28 · Why does this date apply?
+
+**86/100** · Development 3.56 at `25a727b`. The same three model seats independently reviewed the [lab and shuttle screenshots](../release-rehearsal.md#which-story-has-to-wait), the 3.55 demo frames and the source changes. Each seat used a fresh session.
+
+| Criterion | A | B | C | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 17 | 18 | 18 | 17.67 |
+| Design | 17 | 17 | 17 | 17.00 |
+| Potential impact | 17 | 18 | 17 | 17.33 |
+| Innovation | 18 | 16 | 17 | 17.00 |
+| Presentation | 17 | 17 | 17 | 17.00 |
+| **Total** | **86** | **86** | **86** | **86.00** |
+
+**What changed** · The launch warning now names the audience and scope, then links the route to Confluence. The shuttle example shows shared words without the lab deadline. Design and innovation each gained a point on average. Presentation lost a point because the film and screenshots came from different builds.
+
+**Arena synthesis** · The design cross-review favored B 20/25 to 19/25. We used B’s scope explanation with A’s single line of links. Both proposals added status text. We kept the icon and reused the existing summary space. All three judges called for one recording of both cases. The feedback reviewer chose C’s comparison, B’s visible source links and A’s final Backlog check. All scores add up. No judges dropped out.
+
 ## Round 27 · Three-judge baseline
 
 **84.67/100** · Development 3.55 at `d3f8a52`. The panel reviewed the same build as round 26 with the completed [replay instructions](../judge-guide.md#replay-the-launch-review). The panel changed, so comparing these two scores cannot establish a product regression.
