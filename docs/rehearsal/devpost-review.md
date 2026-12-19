@@ -1,0 +1,46 @@
+# What the demo proves
+
+Two independent AI reviewers assessed the same two builds and then reviewed the fixes. These are practice scores. The organizers publish [five equally weighted criteria](https://codegeist2026.devpost.com/rules), not these questions or results.
+
+| Build | Reviewer A | Reviewer B | Mean |
+| --- | ---: | ---: | ---: |
+| Earlier bookmark demo · `ce92b69` | 72.5 | 77.5 | 75 |
+| Round 6 · `f8ff7ad` | 82.5 | 85 | 83.75 |
+| Round 7 · `9f5f593` | 85 | 90 | 87.5 |
+| Round 8 · `eb99ebb` | 87.5 | 92.5 | 90 |
+
+The public example raised the credibility of the problem. We supplied the two records in a local comparison, so both reviewers kept the real decision improvement question at zero.
+
+The [release rehearsal](../judging.md) uses different anchors. It rose from 64 to 68. The two tables answer different questions.
+
+## What changed?
+
+| Criterion | Earlier mean / 20 | Final mean / 20 | What the reviewers saw |
+| --- | ---: | ---: | --- |
+| Implementation | 13.75 | 16.25 | A conflict and a recorded No-go can coexist. One reviewer wanted more evidence across unfamiliar input. No outside admin has installed this build. |
+| Design | 17.5 | 20 | Correcting one date preserves unrelated findings. The desktop clip does not establish mobile usability. |
+| Impact | 11.25 | 15 | A [public Jira duplicate](comparison.md#do-two-filter-requests-mean-the-same-thing) shows the triage problem exists outside the sandbox. We observed no decision improvement on a real backlog. |
+| Innovation | 12.5 | 18.75 | The [native picker](comparison.md) suggested the related ticket too. TicketAdvisor showed the two requests and followed the earlier one to a dated Confluence commitment. One reviewer wanted a broader native comparison. |
+| Presentation | 20 | 20 | Round 6 paired a new video with obsolete chapters. The updated guide covers both examples, and the revised caption explains the illustrative next step. |
+
+## How to score another build
+
+Freeze the questions before review. Score each question 0 for absent or contradicted, 2.5 for partial, or 5 for clear supporting evidence. Record a counterargument for every section. Exclude future work, unobserved savings and commit counts.
+
+| Criterion | Four questions, in order |
+| --- | --- |
+| Implementation | Can a judge install and configure it? Does the complete workflow actually run on Forge? Is it nontrivial and general across unseen input? Does it handle missing or conflicting sources safely? |
+| Design | Can the audience find and operate the controls? Are advisory findings concise and clear? Do the tabs and links support checking a conclusion? Can a user correct one concern without losing unrelated ones? |
+| Impact | Is the target user, decision and cost of a bad decision clear? Is the problem credible beyond fictional data? Does the demonstrated information change what that user knows? Is there observed improvement in what the owner does, with limitations disclosed? |
+| Innovation | Does this go beyond a generic checklist? Is the reason to use the Graph demonstrated? Is there a meaningful difference from native alternatives on matched cases? Does the product expose evidence or limits in a useful distinctive way? |
+| Presentation | Does recorded Jira footage establish who and why? Does it visibly show the product working end to end? Does it demonstrate a consequential owner decision with readable evidence? Can someone replay and understand the demo with the instructions provided? |
+
+## What would count as impact?
+
+Take the next ordinary Story. Before opening the panel, record the owner's next step and the reason. Then record the following privately. A confirmation or a false alarm is a valid result.
+
+| Before | Evidence | After | Follow-up |
+| --- | --- | --- | --- |
+| Proceed, investigate, reuse or defer | Which citation added information? | What changed and why? How long did review take? | Did a colleague verify it? Which warnings were noise? |
+
+The offline RSVP example started at **Clarify**. The owner challenged the proposed checklist. That feedback changed the product. It provides no evidence that the product changed the owner's plan.

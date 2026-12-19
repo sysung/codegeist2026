@@ -44,6 +44,15 @@ The two independent rubric drafts agreed on **48/100** at `d450a44`. A cross-rev
 | Round 3 · Development 3.22 | 80 / 80 / 40 / 80 / 60 | 68 | [Combined cases](rehearsal/mvp-cases.md#combine-failures-and-correct-one-at-a-time) preserved both critical findings. Correcting the date cleared only its warning. Explicit placeholders still passed. |
 | Round 4 · Development 3.24 | 80 / 80 / 40 / 80 / 60 | 68 | [Ambiguity cases](rehearsal/mvp-cases.md#test-incomplete-answers) stopped false passes. A product owner wanted to clarify demand on Story 12. The three green checks did not address that decision. |
 | Round 5 · Development 3.25–3.26 | 80 / 80 / 40 / 80 / 60 | 68 | [RSVP trial](rehearsal/mvp-cases.md#would-offline-check-in-help) exposed a gap in the proposed fallback. The owner already wanted to clarify demand and questioned what timing a mock checklist would prove. |
+| Round 6 · Development 3.27 | 80 / 80 / 40 / 80 / 60 | 68 | The panel distinguished assumptions, drills and counterexamples. The 58-second video shows a saved date correction. The owner had already chosen Clarify. |
+| Round 7 · Development 3.28 | 80 / 80 / 40 / 80 / 60 | 68 | The guide and video now cover both examples. Both orders of Go and No-go prompt a question. The date warning remains. No new independent trial occurred. |
+| Round 8 · Development 3.29–3.32 | 80 / 80 / 40 / 80 / 60 | 68 | [A public duplicate](rehearsal/comparison.md#do-two-filter-requests-mean-the-same-thing) exposed a title-only comparison. Jira now shows short requests and asks which information remains open. The local replay supplied the pair. |
+
+### Why the score stopped moving
+
+The release scale moves in increments of 20 per criterion, or four overall. Tracing the unlinked Story to a dated decision moved innovation up one step. Repeated fixes to that path improved reliability within the same step. A simulated launch change cannot earn the next impact level. The real owner wanted to clarify demand before opening the review, and we observed no change to that decision afterward.
+
+Two independent reviewers also [scored the demo and product against the published criteria](rehearsal/devpost-review.md). Compare revisions within each table. Subtracting one table's result from the other would count a change in measurement as a product improvement.
 
 ### What would raise the score?
 

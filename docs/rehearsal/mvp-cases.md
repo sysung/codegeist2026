@@ -1,6 +1,6 @@
 # TicketAdvisor MVP scenarios
 
-These 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
+The original 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. Four additional [free-text cases](#review-free-text) bring the total to 34. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
 
 | Sandbox Story | Product owner’s question |
 | --- | --- |
@@ -190,3 +190,14 @@ All figures in P4–P6 are fictional. We restored P1 afterward. G2 still showed 
 **Design review** · Both proposals rejected a Suggestions box. Independent scores were 23/25 for B and 21/25 for A. The maintainer scored B 5/5/5/4/5 and A 4/4/4/5/5. B kept the question about a saved alternative. A kept the question under the finding with source wording in Evidence. Discoverability was the best argument for a box, so the question sits above Checks met.
 
 **Evidence handling** · The independent reviewer preferred B 22/25 over A 17/25. The maintainer scored B 5/4/4/4/4 and A 3/3/4/3/3. B distinguishes a drill from an observation and shows counterevidence even with supporting notes. A contributed handling of explicit absence. These are wording checks, so indirect assumptions can still pass.
+
+## Review free text
+
+We used Story 11 for each edit, checked the results after Refresh, and restored C3. These examples test partial wording. They do not imply that TicketAdvisor understands arbitrary prose.
+
+| Case | Description | Jira result |
+| --- | --- | --- |
+| F1 | As a student, I want to save the lab timetable on my phone and find my lab room without Wi-Fi. | 3.29 missed all three parts of the request. In 3.30 and 3.31 the audience and task were recognized. The benefit still needs clarification. |
+| F2 | I want to save a lab timetable to find my room without Wi-Fi. | 3.31 recognized the request and asked for the audience and outcome. The parser does not infer intent from every use of “to.” |
+| F3 | It would help students to save the lab timetable and find their room without Wi-Fi. | 3.31 showed the full sentence labeled Description in Evidence next to the Graph match to 10. Review still asked for the three parts in a recognized format. |
+| F4 | As a student, followed by a line break and “I want to see my timetable so that I can find my room.” | 3.32 restored the split-line form. Jira showed User and benefit stated and quoted “I can find my room.” We then restored C3. |

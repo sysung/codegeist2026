@@ -1,6 +1,18 @@
 # TicketAdvisor release rehearsal
 
-**December 19, 2026** · Application source `7f2797c2d4772fa99c193f2e4f2bd17abc4f0910` on [PR #4](https://github.com/sysung/codegeist2026/pull/4).
+**December 19, 2026** · [PR #4](https://github.com/sysung/codegeist2026/pull/4)
+
+## Current development build
+
+Development 3.32 runs application source `eb99ebb`. The 58-second video shows development 3.27 (`f8ff7ad`). Later builds add checks for repeated owner recommendations and informal wording. We reopened the RSVP example and repeated the launch and split-line examples on 3.32. Node.js 22 bundled all three entry points and the 10 inherited tests passed from an exported checkout. These tests do not measure review quality.
+
+- [Manual Jira cases](rehearsal/mvp-cases.md) include an unsupported assumption, a drill, conflicting observations, and an owner decision that survives a date correction.
+- [Replay the demo](judge-guide.md#check-whether-a-feature-is-worth-building) with synthetic data. On the sandbox we restored Story 12 to the original request and Story 11 to January 15.
+- The private production rehearsal below predates these changes. Public distribution is still off.
+
+## Earlier installation rehearsal
+
+Application source `7f2797c2d4772fa99c193f2e4f2bd17abc4f0910`.
 
 | Surface | What happened |
 | --- | --- |
