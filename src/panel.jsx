@@ -29,20 +29,30 @@ function FindingGroup({ label, appearance, empty, findings, marks, toggle }) {
   </Stack>;
 }
 
+function ScopeComparison({ comparison, viaGraph }) {
+  return <Stack space="space.025">
+    <Text weight="semibold">{viaGraph ? 'Teamwork Graph' : 'Jira'} · {comparison.action}</Text>
+    {comparison.items.map(({ request, boundary, url, label }) => <Text key={url}>
+      {request}{boundary && ` · ${boundary}`} · <Link href={url} openNewTab>{label}</Link>
+    </Text>)}
+  </Stack>;
+}
+
 function Evidence({ review }) {
   const { graph } = review;
   const story = review.findings.flatMap((item) => item.citations).find((source) => source.url === review.storyUrl);
   const matches = (graph?.matches ?? []).map((match) => ({
-    id: match.url, severity: 'warning', text: `Teamwork Graph · “${match.title}” · ${match.reason}`, citations: [story, match].filter(Boolean),
+    id: match.url, severity: 'warning', text: `Teamwork Graph · Compare this proposal with “${match.title ?? match.label}”.`,
+    citations: [story, match].filter(Boolean), comparison: match.comparison, viaGraph: true,
   }));
   const rank = { critical: 0, warning: 1, positive: 2, context: 3 };
   const rows = [...matches, ...review.observations].sort((a, b) => rank[a.severity] - rank[b.severity]);
   const unique = [...new Map(rows.map((row) => [JSON.stringify([row.text, row.citations.map((c) => c.url)]), row])).values()];
   if (!unique.length) return <Text>No supporting sources were found for this Story.</Text>;
   return <List type="unordered">{unique.map((row) => <ListItem key={row.id}>
-    <Text>{row.text}
+    {row.comparison ? <ScopeComparison comparison={row.comparison} viaGraph={row.viaGraph} /> : <Text>{row.text}
       {row.citations.map((source) => <React.Fragment key={source.url}>{' · '}<Link href={source.url} openNewTab>{source.label}</Link></React.Fragment>)}
-    </Text>
+    </Text>}
   </ListItem>)}</List>;
 }
 
@@ -77,8 +87,8 @@ function Panel() {
     ...findings.filter((f) => f.severity === 'critical'),
     ...findings.filter((f) => f.severity === 'warning'),
     ...(review?.graph?.matches ?? []).map((match) => ({
-      id: match.url, label: `Possible overlap with ${match.label}`, impact: match.reason,
-      action: 'Compare scope. If it matches, link the work before planning.', source: match,
+      id: match.url, label: `Possible overlap with ${match.label}`, impact: match.comparison?.impact ?? 'Check the related Story’s scope.',
+      action: match.comparison?.action ?? 'Compare both requests.', source: match,
     })),
   ];
   const limited = valid && (!review.coverageComplete || review.graph?.status !== 'complete' || !review.graph?.compared);

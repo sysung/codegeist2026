@@ -77,13 +77,49 @@ export function storyInputs(issue) {
   return fields;
 }
 
+function comparisonExcerpt(value) {
+  const text = value?.replace(/\s+/g, ' ').trim();
+  if (!text || /https?:\/\//i.test(text) || /^(unknown|tbd|todo|not sure|placeholder|n\/a|none|not available|not yet|\?+|\.{2,})[.!?]?$/i.test(text)) return null;
+  return text.length > 100 ? `${text.slice(0, 97).replace(/\s+\S*$/, '')}…` : text;
+}
+
+export function compareStories(issue, related) {
+  const stories = [issue, related];
+  const inputs = stories.map(storyInputs);
+  const requests = inputs.map((fields) => comparisonExcerpt(fields['user need']) ?? comparisonExcerpt(fields.scope));
+  const focus = ['audience', 'visibility', 'scope', 'acceptance criteria'].find((key) => {
+    const [left, right] = inputs.map((fields) => comparisonExcerpt(fields[key]));
+    return left && right && left.toLowerCase() !== right.toLowerCase() &&
+      (left !== requests[0] || right !== requests[1]);
+  });
+  const items = stories.map((story, i) => {
+    const source = issueCitation(story);
+    if (!source) return null;
+    const boundary = focus && comparisonExcerpt(inputs[i][focus]);
+    const title = comparisonExcerpt(story.fields.summary);
+    return { label: source.label, url: source.url,
+      request: requests[i] ?? (title ? `Title only · ${title}` : 'Request unclear'),
+      boundary: boundary && boundary !== requests[i] ? boundary : null };
+  });
+  if (items.some((item) => !item)) return null;
+  const action = !requests.every(Boolean) ? 'Confirm both requests before reusing the work.'
+    : related.fields.status?.statusCategory?.key === 'done' ? 'Check what shipped before reopening the work.'
+    : focus === 'visibility' ? 'Can one feature meet both visibility rules?'
+    : focus === 'audience' ? 'Can the existing work serve both audiences?'
+    : focus === 'acceptance criteria' ? 'Would the same change pass both acceptance checks?'
+    : 'Can one implementation cover both requests?';
+  const [goal, otherGoal] = inputs.map((fields) => comparisonExcerpt(fields.outcome));
+  const shared = goal && !goal.endsWith('…') && goal === otherGoal;
+  return { items, action, impact: shared ? `Same outcome · “${goal}”` : requests[1] ? `Related request · “${requests[1]}”` : items[1].request };
+}
+
 export function reviewIssue(issue, evidence = { issues: [], pages: [], complete: false, coverage: [] }) {
   const fields = storyInputs(issue);
   const origin = issueCitation(issue);
   const storySources = origin ? [origin] : [];
   const observations = [];
-  function observe(id, severity, text, citations = storySources) {
-    observations.push({ id, severity, text, citations: citations.map(({ label, url }) => ({ label, url })) });
+  function observe(id, severity, text, citations = storySources, comparison = null) {
+    observations.push({ id, severity, text, citations: citations.map(({ label, url }) => ({ label, url })), comparison });
   }
   const findings = checklist.map(([id, title, required]) => {
     const missing = required.filter((field) => {
@@ -124,26 +160,24 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     validation.detail = 'Acceptance criteria could not be verified. Check the configured Jira field or add criteria to the description.';
   }
   const overlap = findings.find((item) => item.id === 'overlap');
-  const closeMatches = [];
+  let preferred;
   for (const related of evidence.issues) {
-    const candidate = namedFields(documentText(related.fields.description));
+    const comparison = compareStories(issue, related);
+    if (!comparison) continue;
+    const candidate = storyInputs(related);
     const exact = ['outcome', 'audience', 'scope'].every((key) => fields[key] && candidate[key] && fields[key].toLowerCase() === candidate[key].toLowerCase());
+    if (!preferred || (exact && !preferred.exact)) preferred = { ...comparison, exact };
     const citation = issueCitation(related);
-    if (citation) overlap.citations.push(citation);
-    if (exact) closeMatches.push(related.key);
+    overlap.citations.push(citation);
+    observe(related.key, 'warning', comparison.action, [...storySources, citation], comparison);
   }
-  if (evidence.issues.length) {
-    const key = closeMatches[0] ?? evidence.issues[0].key;
+  if (preferred) {
     overlap.severity = 'warning';
     overlap.label = 'Related work needs comparison';
-    overlap.impact = closeMatches.length ? `${key} has the same audience, outcome and scope.` : `${key} may cover part of this request.`;
-    overlap.source = overlap.citations.find((source) => source.label === key);
-    overlap.action = 'Compare scope before scheduling separate work.';
-    overlap.detail += ` Compare ${key}.`;
-    for (const related of evidence.issues) {
-      const citation = issueCitation(related);
-      if (citation) observe(related.key, 'warning', `Compare this proposal with “${related.fields.summary ?? related.key}”.`, [...storySources, citation]);
-    }
+    overlap.impact = preferred.impact;
+    overlap.source = preferred.items[1];
+    overlap.action = preferred.action;
+    overlap.detail += ` Compare ${overlap.source.label}.`;
   } else if (evidence.provisional && !overlap.missing.length) {
     overlap.label = 'Prior work described';
     overlap.impact = 'Related sources still need a viewer review.';
