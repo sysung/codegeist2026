@@ -99,3 +99,15 @@ Both feedback reviewers chose C’s question with A’s original quotes. We repr
 | C | 2 | 1 | 1 | 2 | 2 | 8/10 | “Only collectors see” and “Only collectors can view” can describe the same rule. Avoid implying a permission change. |
 
 The independent feedback reviewer preferred C’s bounded wording case. The maintainer preferred A after reproducing the false green with simulated Graph and model responses. We addressed both, checked the guide fragment, and kept B’s live navigation requirement.
+
+## Round 47 · 8.00/10
+
+[Development 3.77](https://github.com/sysung/codegeist2026/commit/19cdceeba92be18b7f0f2f16b970145cd7d83414) withheld green for a weak suggestion, checked guide sections and separated complementary requirements.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 2 | 8/10 | Changing the word order in “send customers a receipt” hid an opposite instruction. Keep recipient and object in the comparison. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The local replay preserved the selected warning. Show the current Jira and Confluence destinations in a browser. |
+| C | 2 | 1 | 1 | 2 | 1 | 7/10 | “Some related work could not be checked” concealed a weak match. Explain why overlap is uncertain and identify the two incompatible instructions. |
+
+Both feedback reviewers prioritized A’s receipt example. We also took C’s wording change and kept B’s browser check open. The account settings suggestion did not justify a warning about invoices.

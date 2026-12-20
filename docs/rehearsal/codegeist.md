@@ -15,6 +15,7 @@ Three independent model judges score each build out of ten. Each judge explains 
 | [44 · 3.74](owner-feedback.md#round-44--83310) | 8 | 9 | 8 | 8.33 | Kept the access and dependency questions separate. |
 | [45 · 3.75](owner-feedback.md#round-45--83310) | 8 | 9 | 8 | 8.33 | Located the Jira field and compared reuse with the pilot target. |
 | [46 · 3.76](owner-feedback.md#round-46--80010) | 7 | 9 | 8 | 8.00 | Asked whether differently named information overlaps. |
+| [47 · 3.77](owner-feedback.md#round-47--80010) | 8 | 9 | 7 | 8.00 | A reordered requirement escaped review. A weak match looked like an access problem. |
 
 The latest rounds use [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
 

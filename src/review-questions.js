@@ -387,6 +387,17 @@ function storyQuestion(item, ctx) {
   }
 }
 
+// Compare both "send customers a receipt" and "send a receipt to customers"
+// in direct-object order. Keep qualifications and recipient names intact.
+function actionKey(text) {
+  const transfer = /^(send|email|give|show|mail|offer) ((?:the )?[\p{L}-]+(?: [\p{L}-]+)?) ((?:a|an|the) [\p{L}-]+(?: [\p{L}-]+){0,3})$/u.exec(text);
+  if (transfer && !/\b(to|from|when|only|unless|after|before|with|if|without|and|or)\b/.test(text)) {
+    const [, verb, recipient, object] = transfer;
+    return verb + ' ' + object + ' to ' + recipient;
+  }
+  return text.replace(/^repeat (?:the )?([a-z]+)$/, '$1 twice');
+}
+
 // Keep actors, objects and conditions in the comparison. Two requirements
 // can use the same verb and still apply to different people or records.
 function opposedCriteria(entries) {
@@ -397,7 +408,7 @@ function opposedCriteria(entries) {
     const modal = /^(?:(.+?) )?(must not|shall not|cannot|mustn’t|mustn't|can't|do not|never|always|must|shall|required to) (.+)$/.exec(text);
     const [, actor = '', verb = '', action = text] = modal ?? [];
     const negative = /not|n['’]t|never/.test(verb);
-    const key = actor + '|' + action.replace(/^repeat (?:the )?([a-z]+)$/, '$1 twice');
+    const key = actor + '|' + actionKey(action);
     const prior = actions.get(key);
     if (prior && prior.negative !== negative) {
       conflicts.add(prior.entry);
@@ -415,7 +426,7 @@ function conflictingEntries(story, passages) {
     visibility: ['Who should have access in ' + subject + '?', 'The answer determines who can see the information.'],
     'proposed date': ['When should ' + subject + ' launch?', 'There is no single date to compare with the launch plan.'],
     'success threshold': ['Which target applies to the pilot for ' + subject + '?', 'The pilot could pass one target and miss the other.'],
-    'acceptance criteria': ['What should happen in ' + subject + '?', 'The team could follow one instruction and miss the other.'],
+    'acceptance criteria': ['Which instruction applies to ' + subject + '?', 'The same behavior could pass one check and fail the other.'],
   })) {
     let entries = passages[field] ?? [];
     if (field === 'acceptance criteria') {
@@ -427,16 +438,31 @@ function conflictingEntries(story, passages) {
     }
     let distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
     if (distinct.length < 2) continue;
-    if (field === 'acceptance criteria' && !distinct.some(e => isUnresolved(e.value))) {
+    const open = distinct.filter(e => isUnresolved(e.value));
+    if (field === 'acceptance criteria' && !open.length) {
       distinct = opposedCriteria(distinct);
       if (!distinct.length) continue;
     }
     const facts = distinct.map(entry => {
-      const line = excerpt(entry.line);
+      const line = excerpt(entry.line) || (/^tbd$/i.test(entry.value) ? entry.value : null);
       const location = entry.custom ? 'Jira acceptance criteria' : 'Description';
-      return fact({ ...story, location }, line ? '“' + line + '”' : 'See the ' + field + ' entry in Jira.');
+      return fact({ ...story, location }, !entry.value ? 'The ' + field + ' entry is blank.'
+        : line ? '“' + line + '”' : 'See the ' + field + ' entry in Jira.');
     });
-    const pair = distinct.map(entry => excerpt(entry.value, 55) || (/^tbd$/i.test(entry.value) && 'TBD'));
+    if (open.length && field === 'acceptance criteria') {
+      const known = distinct.find(e => !isUnresolved(e.value));
+      const criterion = known && excerpt(known.value, 105);
+      const location = open[0].custom ? 'The Jira acceptance field' : 'An acceptance entry in the description';
+      questions.push(question('entries-' + field, 'Which criteria should the team use for ' + subject + '?',
+        location + ' is still open.' + (criterion ? ' Another entry says ' + quote(criterion) + '.' : ''), facts));
+      continue;
+    }
+    const pair = distinct.map(entry => excerpt(entry.value.replace(/^[•*-]\s*/, ''), 75) || (/^tbd$/i.test(entry.value) && 'TBD'));
+    if (field === 'acceptance criteria' && pair.length === 2 && pair.every(Boolean)) {
+      questions.push(question('entries-' + field, title,
+        'Following ' + quote(pair[0]) + ' would violate ' + quote(pair[1]) + '.', facts));
+      continue;
+    }
     const detail = pair.length === 2 && pair.every(Boolean)
       ? 'The ticket lists both ' + quote(pair[0]) + ' and ' + quote(pair[1]) + '. '
       : 'The ticket has different entries for ' + field + '. ';
@@ -508,5 +534,6 @@ export function panelReview(review, issue, visible, pages) {
     if (confirmed) receipts.push(fact(pageSource(page, 'confirmed by'), 'The recorded confirmation came from ' + quote(confirmed) + '.'));
   }
   const limited = !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
-  return { kind: 'review', story, questions, receipts, limited, noteProblem: review.noteProblem };
+  const uncertainMatch = Boolean(review.graph.lead);
+  return { kind: 'review', story, questions, receipts, limited, uncertainMatch, noteProblem: review.noteProblem };
 }

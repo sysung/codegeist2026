@@ -6,6 +6,14 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## What changed · development 3.78
+
+The local review asked **Which instruction applies to “Send receipt”?** It explained that following “Do not send customers a receipt” would violate “Always send a receipt to customers”. Both source lines appeared in Evidence. Changing the recipient to staff cleared the question. The same check distinguished a class roster from a timetable.
+
+For an attendance export, the description prohibited sending the roster to students. The separate acceptance field said “TBD”. The question identified the open field and quoted the known instruction. Two prohibitions produced no conflict. The matcher still misses paraphrases such as “No display names” against “Always show names”.
+
+In the simulated resolver, a weak account settings match on the invoice export produced no warning, limited coverage and a separate uncertainty flag. The panel explains “A possible match lacked enough detail to confirm an overlap.” With no model match and complete checks, the review returned zero questions and full coverage. These observations do not verify Jira rendering.
+
 ## When the model suggests a weak match · development 3.77
 
 We replayed the viewer review with no Jira search result. The simulated Graph service returned an account settings request with the same audience as the invoice export, but a different task and outcome. The simulated model selected that key. Previously the panel had zero questions and complete coverage. Now it has zero questions and limited coverage. The weak suggestion cannot establish overlap. With no suggestion and a complete search, the review stayed clear.
