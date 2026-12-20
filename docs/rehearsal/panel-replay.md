@@ -6,6 +6,18 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## When the wording alone changes · development 3.76
+
+The previous version could describe “individual invoices” and “the individual invoices” as two different objects. We ran these local variations with an agreed storage reuse plan.
+
+| Two saved rules | Review |
+| --- | --- |
+| Only collectors see individual invoices. Anyone can open the individual invoices. | Asked whether both rules can hold. Using the broader rule could give people other than collectors access. |
+| Only collectors see individual invoices. Only collectors see the individual invoices. | No access question. The reader and action stayed the same. |
+| Only collectors see individual invoices. Everyone can see account totals. | “Do ‘individual invoices’ and ‘account totals’ include the same information?” The explanation quoted both rules. It described a risk only if the information overlaps. |
+
+We also repeated both trips in the installed Forge component tree. The dependency returned to question 1 and the two visibility rules returned to question 2. Removing the dependency left the access evidence first as question 1. Aligning the rules and recording reuse produced **All good**. The two Jira field labels and titles remained in Evidence for the reuse plan and earlier requirement.
+
 ## Two kinds of access · development 3.75
 
 The installed Forge UI handlers took us from question 2 to both **Description › Visibility** passages and back to access. Question 1 showed **Linked work** and each **Description › Acceptance criteria** passage, then returned to the dependency. Changing the second ticket from individual invoices to account totals produced this explanation.

@@ -13,6 +13,7 @@ Three independent model judges score each build out of ten. Each judge explains 
 | [42 · 3.72](owner-feedback.md#round-42--80010) | 8 | 9 | 7 | 8.00 | Preserved access differences and the direction of new dependencies. |
 | [43 · 3.73](owner-feedback.md#round-43--83310) | 8 | 9 | 8 | 8.33 | Explained wider access and kept pilot counts neutral. |
 | [44 · 3.74](owner-feedback.md#round-44--83310) | 8 | 9 | 8 | 8.33 | Kept the access and dependency questions separate. |
+| [45 · 3.75](owner-feedback.md#round-45--83310) | 8 | 9 | 8 | 8.33 | Located the Jira field and compared reuse with the pilot target. |
 
 The latest rounds use [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
 

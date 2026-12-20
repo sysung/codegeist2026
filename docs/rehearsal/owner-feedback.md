@@ -75,3 +75,15 @@ Both feedback reviewers chose C’s combined case. We reproduced A’s finding i
 | C | 2 | 1 | 1 | 2 | 2 | 8/10 | “See too much” is vague when balances are public and invoices restricted. Say which information each audience can see. |
 
 The feedback reviewer chose B’s live check. The maintainer chose C’s access example because it had a reproducible input. We kept both checks and A’s comparison. We did not invent Jira field fragments. A source label tells the reader where to look inside the issue.
+
+## Round 45 · 8.33/10
+
+[Development 3.75](https://github.com/sysung/codegeist2026/commit/1d3b2a150b240f08652544db6304bbf9d923371f) named the Jira field and showed the earlier requirement beside the pilot target.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 2 | 8/10 | “Individual invoices” and “the individual invoices” triggered contradictory access instructions. Compare the wording conservatively. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The local paths through Visibility and Linked work worked. Check browser focus, landing and return. |
+| C | 2 | 1 | 1 | 2 | 2 | 8/10 | Different wording does not prove two sets of records exist. Ask if the information overlaps. |
+
+Both feedback reviewers chose C’s question with A’s original quotes. We reproduced the contradictory wording. B’s current browser check still needs a signed-in session.

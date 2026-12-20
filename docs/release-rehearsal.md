@@ -4,7 +4,12 @@
 
 ## Current development build
 
-**Development 3.68** · [Questions and evidence](rehearsal/informational-review.md). We checked seven Jira Stories in development 3.66. The 3.67 and 3.68 changes to passage selection and comparison wording ran locally with simulated inputs. The app deployed to development. Live confirmation of the latest heading link and return path remains open.
+**Development 3.76** · [Owner recording guide](rehearsal/owner-recording.md) · [What the three judges found](rehearsal/owner-feedback.md)
+
+- **Jira** · We checked [seven sandbox Stories](rehearsal/informational-review.md) in development 3.66.
+- **Local Forge panel** · [The invoice replay](rehearsal/panel-replay.md) shows how a dependency and an access difference each lead to their own evidence. The owner can clear one question without losing the other.
+- **Service responses** · We simulated Jira search, Teamwork Graph and the model to check which question survived a missed result. We also checked that losing access to the decision removed green.
+- **Still open** · Verify the original records, return path and Refresh in a signed-in browser on the current development build.
 
 ## Earlier builds
 

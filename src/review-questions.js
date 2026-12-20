@@ -46,19 +46,24 @@ function requestFact(issue, item, focus) {
 }
 
 function accessDifference(left, right) {
-  const pair = 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '. ';
+  const pair = 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '.';
+  const object = text => text.toLowerCase().replace(/^(?:the|an?) /, '').trim();
   const restricted = /^Only ([\p{L} -]{2,45}?) (?:can )?(?:see|view|open|read) ([\p{L} -]{2,55})\.?$/iu;
   const broad = /^(?:Anyone|Everyone) (?:can )?(?:see|view|open|read) ([\p{L} -]{2,55})\.?$/iu;
   for (const [rule, other] of [[left, right], [right, left]]) {
     const limit = restricted.exec(rule);
     const open = broad.exec(other);
     if (limit && open) {
-      return limit[2].toLowerCase() === open[1].toLowerCase()
-        ? pair + 'If both use the broader rule, people other than ' + limit[1] + ' could see ' + limit[2] + '.'
-        : 'A shared view would need to show everyone ' + open[1] + ' while keeping ' + limit[2] + ' visible only to ' + limit[1] + '.';
+      if (object(limit[2]) === object(open[1])) {
+        return { why: pair + ' If both use the broader rule, people other than ' + limit[1] + ' could see ' + limit[2] + '.' };
+      }
+      return {
+        title: 'Do ' + quote(limit[2]) + ' and ' + quote(open[1]) + ' include the same information?',
+        why: pair + ' If they overlap, the broader rule could expose information reserved for ' + limit[1] + '.',
+      };
     }
   }
-  return pair + 'One shared access rule might let someone see too much or hide information they need.';
+  return { why: pair + ' Applying one rule to both could change who has access.' };
 }
 
 function accessQuestion(comparison, issue, other) {
@@ -68,14 +73,14 @@ function accessQuestion(comparison, issue, other) {
   if (!current || !target) return null;
   const left = excerpt(storyInputs(issue).visibility, 120);
   const right = excerpt(storyInputs(other).visibility, 120);
-  const why = left && right ? accessDifference(left, right)
-    : 'The tickets describe different access rules. Shared work could change who can see the information.';
+  const { title, why } = left && right ? accessDifference(left, right)
+    : { why: 'The tickets describe different access rules. Shared work could change who can see the information.' };
   const rule = (source, value, ticket) => {
     const location = namedFields(documentText(ticket.fields.description)).visibility ? 'Description › Visibility'
       : documentText(ticket.fields.acceptanceCriteria).includes(value) ? 'Jira acceptance criteria' : 'Description';
     return fact({ ...source, location }, value ? '“' + value + '”' : 'See the full access rule in this ticket.');
   };
-  return question('visibility-' + other.id, 'Can ' + quote(target.label) + ' respect both access rules?', why,
+  return question('visibility-' + other.id, title ?? ('Can ' + quote(target.label) + ' respect both access rules?'), why,
     [rule(current, left, issue), rule(target, right, other)]);
 }
 

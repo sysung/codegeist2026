@@ -233,6 +233,12 @@ function relatedRecord(fields, duplicates, related) {
   return null;
 }
 
+function comparableRule(field, value) {
+  const text = value.toLowerCase();
+  if (field !== 'visibility') return text;
+  return text.replace(/\s+/g, ' ').replace(/\.$/, '').replace(/\b(see|view|open|read) the /, '$1 ');
+}
+
 export function compareStories(issue, related, { includeHistory = true } = {}) {
   const stories = [issue, related];
   const repeated = new Set();
@@ -241,8 +247,8 @@ export function compareStories(issue, related, { includeHistory = true } = {}) {
   const history = includeHistory && sameType ? relatedRecord(inputs[1], repeated, related) : null;
   const requests = inputs.map((fields) => comparisonExcerpt(fields['user need']) ?? comparisonExcerpt(fields.scope));
   const focus = ['visibility', 'audience', 'scope', 'acceptance criteria'].find((key) => {
-    const [left, right] = inputs.map((fields) => comparisonExcerpt(fields[key]));
-    return left && right && left.toLowerCase() !== right.toLowerCase() &&
+    const [left, right] = inputs.map((fields) => fields[key]);
+    return !isUnresolved(left) && !isUnresolved(right) && comparableRule(key, left) !== comparableRule(key, right) &&
       (left !== requests[0] || right !== requests[1]);
   });
   const items = stories.map((story, i) => {
