@@ -4,23 +4,23 @@
 
 Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) and select **View evidence** below the launch question. The matching entry appears first. Read the proposed date, follow the earlier timetable Story and check the date and decision from Confluence. **Back to question** puts that question first in Review.
 
-The source title opens the original record. The passage is in Evidence. Jira links open the issue. Decision links open the page. For a linked product guide the app preserves a heading link supplied by the author. It does not guess a fragment from the heading.
+The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
-## Local interaction record
+## Local interaction record · development 3.70
 
 We opened the panel using the installed Forge React reconciler. We invoked its actual button and form handlers and inspected the resulting Forge component tree. The local bridge supplied fictional Stories, an in-memory note store and simulated source access. Review generation and note comparison used the project functions. No data was written to Jira or Confluence.
 
 | Interaction | What the rendered component tree contained |
 | --- | --- |
 | Open Review | The four questions appeared in order. Pilot target, No-go, date and possible overlap. |
-| Select **View evidence 3** | The date question and three linked facts appeared first. The return controls were numbered 3, 1, 2, 4. |
+| Select **View evidence 3** | The date question and four linked facts appeared first. The return controls were numbered 3, 1, 2, 4. |
 | Select **Back to question 3** | The date question led Review. Its explanation gave the 17-day gap and registrar requirement. The rest stayed in order. |
 | Select **View evidence 4**, then **Record comparison** | We selected **Potential reuse** and saved “The same saved timetable may cover both room lookups.” The note appeared on that pair. |
-| Add a pilot target and select **Refresh** | The pilot question cleared. Evidence stayed open. The same comparison was now 3. Its earlier note and the changed description appeared together. |
-| Select **Back to question 3** | “What can the team still reuse?” appeared first with the title of the earlier timetable. |
+| Add a pilot target and select **Refresh** | The pilot question cleared. Evidence stayed open. The same comparison was now 3. Its earlier note and the new pilot target appeared together. |
+| Select **Back to question 3** | “Could ‘Download the weekly lab timetable’ still cover this request?” appeared first. The explanation read “On this ticket, the pilot target now reads ‘Nine of ten students find the room’. The same feature could serve both tasks and still miss this target.” |
 | Remove the note | The local store was empty. |
 | Record February 1, Go, reuse and confirmation by the named decision owner | Review showed **All good**. Evidence retained the reuse and confirmation links. |
-| Deny the page and refresh twice | Both reviews withheld green. The earlier date and decision text disappeared. The launch timing remained unverified. |
+| Deny the page and refresh | The review withheld green. The earlier date and decision text disappeared. The launch timing remained unverified. |
 | Restore access and refresh | The complete review showed **All good** again. |
 
 Before the ordering fix, the reconciler displayed 3, 4, 2, 1 when the reader selected question 3. Rebuilding the list when the selection changes kept the other questions in their original order.
@@ -31,7 +31,7 @@ Before the ordering fix, the reconciler displayed 3, 4, 2, 1 when the reader sel
 
 - The proposal gave January 15. The source was **Keep practical sessions available without Wi-Fi**.
 - **Download the weekly lab timetable** linked to the decision for that scope.
-- Under **Launch conditions** in version 3 of **Lab timetable trial**, the panel displayed “Not before: 2027-02-01” and “Decision: Wait for the registrar to confirm lab room changes before offering offline schedules.”
+- Version 3 of **Lab timetable trial** showed “Not before: 2027-02-01”. The separate **Launch conditions** quote read “Decision: Wait for the registrar to confirm lab room changes before offering offline schedules.”
 
 These titles describe the local records. The [earlier sandbox run](informational-review.md) used the real Jira and Confluence URLs.
 
@@ -40,6 +40,26 @@ These titles describe the local records. The [earlier sandbox run](informational
 - **Invoice export** used the same dates and cited finance approval instead of room confirmation. The related Story asked for “Include only a row for each account and its total.” The review asked whether that limit could exclude the requested invoice number and due date. Evidence quoted each requirement separately and attributed No-go to the related ticket.
 - **Shuttle** left the outcome, acceptance and visibility open. The acceptance question used the goal “Find the last shuttle home” and identified the missing example of success.
 - **Event check-in** paired “A downloaded list can miss a cancellation” with the guest-list guide’s explanation of stale entries. A supplied heading fragment survived the local replay. A bare page URL stayed bare. A denied page contributed no title, URL or quote.
+
+### What happens to a copied section link?
+
+In a separate local replay, the Confluence response put the date under **Start date** and the decision under **Launch conditions**. Before the fix, the second heading became part of the date and the comparison failed. After the fix, the date and decision appeared under their own headings. The author’s link ended in `#Launch-conditions`. Only the decision retained that fragment. The app stripped the tracking query. A different fragment, malformed fragment, absent fragment or duplicate heading produced a page link. We inspected the resulting URLs locally. Browser landing still needs verification.
+
+### Which requests stayed green?
+
+We also ran the review functions on fictional Stories with complete, simulated source coverage.
+
+| Input | Result |
+| --- | --- |
+| Only “TBD” under interrupted uploads | Asked what a successful attempt would look like. |
+| Class photo visibility listed as both TBD and Public | Asked who should have access and quoted both entries. |
+| “Never charge twice” and “Always repeat the charge” | Asked which behavior the owner expects and linked both instructions. |
+| Two proposed dates or one TBD date | Asked when the release should launch. |
+| Show the total and email the receipt | No question. |
+| Never store the card number and always show the card type | No question. A shared noun alone had caused a false warning in the first pass. |
+| One ordinary sentence about paying by bank transfer | No question. |
+
+The payment comparison looks for opposing instructions in labeled criteria. It cannot establish whether arbitrary prose contains a contradiction.
 
 ## Verification boundary
 

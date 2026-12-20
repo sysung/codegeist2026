@@ -9,8 +9,8 @@ export function ComparisonNote({ note, label, onUpdate }) {
   const { targetId, token, version } = note;
   const update = (action, reason) => onUpdate({ targetId, token, version, choice: action, reason });
   return <Stack space="space.025">
-    {note.changes.map(({ text, source }) => <Text key={source.url}>
-      <Text as="span" weight="semibold" color="color.text.accent.yellow">Recheck · </Text>{text}
+    {note.changes.map(({ label, text, source }) => <Text key={source.url + label}>
+      {text}
       {' · '}<Link href={source.url} openNewTab>{source.label}</Link>
     </Text>)}
     {editing ? <NoteForm note={note} label={label} update={update} cancel={() => setEditing(false)} /> : <>

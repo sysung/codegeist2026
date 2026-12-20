@@ -30,14 +30,22 @@ export function namedFields(text, duplicates, passages) {
     const match = /^([A-Za-z][A-Za-z ]{1,40}):\s*(.*)$/.exec(line.trim());
     const heading = line.trim().replace(/^#+\s*/, '').toLowerCase();
     const key = headings.has(heading) ? heading : match?.[1].trim().toLowerCase();
+    if (!key && /^#+\s/.test(line)) {
+      active = undefined;
+      continue;
+    }
     if (key) {
       if (key in result) duplicates?.add(key);
       active = key;
       result[active] = match?.[2].trim() ?? '';
-      if (passages) passages[active] = line.trim();
+      if (passages) (passages[active] ??= []).push({ line: line.trim(), value: result[active] });
     } else if (active && line.trim()) {
       result[active] = [result[active], line.trim()].filter(Boolean).join(' ');
-      if (passages) passages[active] += ' ' + line.trim();
+      if (passages) {
+        const entry = passages[active].at(-1);
+        entry.line += ' ' + line.trim();
+        entry.value = result[active];
+      }
     }
   }
   return result;
@@ -566,6 +574,12 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
   // The strictest date leads. Meeting it says nothing about the other terms.
   launchChecks.sort((a, b) => b.date.localeCompare(a.date) || a.source.url.localeCompare(b.source.url));
   const proposed = fields['proposed date'];
+  if (!evidence.provisional && !unverifiedObligation && !storyDuplicates.has('proposed date') &&
+      'proposed date' in fields && !validDate(proposed)) {
+    findings.push({ id: 'date-open', title: 'Launch date', severity: 'warning', missing: [],
+      label: 'Proposed date unclear', impact: 'The proposed date could not be compared with a launch decision.',
+      action: 'Which calendar date is intended?', detail: 'Proposed date is unresolved or invalid.', citations: storySources });
+  }
   if (!evidence.provisional && !unverifiedObligation && !storyDuplicates.has('proposed date') &&
       validDate(proposed) && (!launchChecks.length || evidence.pageGap)) {
     const impact = launchChecks.length ? `Some linked sources for ${proposed} could not be checked.`

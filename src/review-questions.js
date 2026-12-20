@@ -1,4 +1,4 @@
-import { documentText, issueCitation, namedFields, storyInputs, storyQuote } from './advisor.js';
+import { documentText, isUnresolved, issueCitation, namedFields, storyInputs, storyQuote } from './advisor.js';
 
 function excerpt(value, length = 180) {
   const text = storyQuote(value, length);
@@ -63,8 +63,18 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   }
   if (reused && !note?.changes?.length) return null;
   if (note?.changes?.length) {
-    return question(id, note.choice === 'reuse' ? 'What can the team still reuse?' : 'Do these requests still need separate work?',
-      'The information behind your comparison with ' + otherTitle + ' has changed.', facts, note);
+    const edit = note.changes[0];
+    const title = note.choice === 'reuse' ? 'Could ' + otherTitle + ' still cover this request?'
+      : 'Does this request still need work separate from ' + otherTitle + '?';
+    const changed = edit.source.url === current.url ? 'this ticket' : 'the related ticket';
+    const reason = {
+      'pilot target': 'The same feature could serve both tasks and still miss this target.',
+      'visibility rule': 'A shared solution would need to respect who can see each result.',
+      audience: 'The two requests may now serve different people.',
+      'proposed date': 'The two requests may now need the same work at different times.',
+    }[edit.label] ?? (note.choice === 'reuse' ? 'The shared work may no longer cover both requests.'
+      : 'The difference you recorded may no longer apply.');
+    return question(id, title, 'On ' + changed + ', ' + edit.text.replace(/^The /, 'the ') + ' ' + reason, facts, note);
   }
   if (relation) {
     const directions = row.comparison.directions;
@@ -131,11 +141,15 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const proposed = fields['proposed date'];
   const subject = excerpt(fields.scope, 80) || story.label;
   const condition = decision && earliest ? ' The decision says ' + quote(decision) + '.' : '';
-  const source = page?.citation;
-  const section = excerpt(page?.sections?.decision) || excerpt(page?.sections?.['not before']);
-  const location = [section, page?.version && 'v' + page.version].filter(Boolean).join(' · ');
-  const quotes = [excerpt(passages['not before']), decision && excerpt(passages.decision, 210)]
-    .filter(Boolean).map(line => '“' + line + '”').join(' · ');
+  const evidence = [];
+  if (earliest) {
+    const bound = excerpt(passages['not before']?.[0].line);
+    evidence.push(fact(pageSource(page, 'not before'), bound ? '“' + bound + '”' : 'The earliest agreed date is ' + earliest + '.'));
+    const line = decision && excerpt(passages.decision?.[0].line, 210);
+    if (line) evidence.push(fact(pageSource(page, 'decision'), '“' + line + '”'));
+  } else {
+    evidence.push(fact(pageSource(page, 'not before'), 'The page does not establish a current launch date for this ticket.'));
+  }
   const id = 'decision-' + finding.source.url;
   const via = sources.get(page?.via?.url);
   const current = finding.id === 'decision' && earliest
@@ -144,9 +158,7 @@ function decisionQuestion(finding, fields, story, sources, pages) {
       : 'The proposed launch date is ' + date(proposed) + '.';
   const facts = [fact(story, current),
     via && fact(via, 'The related ticket links to the launch decision for ' + quote(subject) + '.'),
-    fact({ ...source, location }, earliest
-      ? quotes || 'The earliest agreed date is ' + earliest + '.'
-      : 'The page does not establish a current launch date for this ticket.')];
+    ...evidence];
   if (finding.id === 'decision') {
     return earliest
       ? question(id, 'When should ' + quote(subject) + ' launch?',
@@ -159,6 +171,12 @@ function decisionQuestion(finding, fields, story, sources, pages) {
     'That’s ' + days + (days === 1 ? ' day' : ' days') + ' before the earliest launch in Confluence, ' + earliest + '.' + condition, facts);
   return question(id, 'Are the launch conditions confirmed for ' + quote(subject) + ' on ' + date(proposed) + '?',
     'The date fits the plan. The page has no matching confirmation for that date.' + condition, facts);
+}
+
+function pageSource(page, field) {
+  const heading = excerpt(page?.sections?.[field]);
+  const location = [heading, page?.version && 'v' + page.version].filter(Boolean).join(' · ');
+  return { ...page?.citation, location, url: (heading && page?.sectionUrls?.[heading]) || page?.citation?.url };
 }
 
 function storyQuestion(item, ctx) {
@@ -184,6 +202,11 @@ function storyQuestion(item, ctx) {
       return ask('What supports the ' + date(fields['proposed date']) + ' launch?',
         'No verified decision confirms the timing of ' + subject + ' in the sources available for this review.',
         here('The ticket proposes ' + date(fields['proposed date']) + ' for launch.'));
+    case 'date-open': {
+      const raw = excerpt('Proposed date: ' + fields['proposed date']);
+      return ask('When should ' + subject + ' launch?', 'The proposed date is unclear, so it can’t be compared with the launch plan.',
+        here(raw ? '“' + raw + '”' : 'See the proposed date in Jira.'));
+    }
     case 'pilot': {
       const measure = excerpt(fields.validation);
       const target = excerpt(fields['success threshold']);
@@ -261,6 +284,52 @@ function storyQuestion(item, ctx) {
   }
 }
 
+function conflictingEntries(issue, story, description) {
+  const passages = Object.create(null);
+  namedFields(description, null, passages);
+  const custom = documentText(issue.fields.acceptanceCriteria).trim();
+  if (custom && passages['acceptance criteria']) {
+    passages['acceptance criteria'].push({ line: 'Jira acceptance criteria: ' + custom, value: custom });
+  }
+  const questions = [];
+  const subject = quote(story.label);
+  for (const [field, [title, why]] of Object.entries({
+    visibility: ['Who should have access in ' + subject + '?', 'The answer determines who can see the information.'],
+    'proposed date': ['When should ' + subject + ' launch?', 'There is no single date to compare with the launch plan.'],
+    'success threshold': ['Which target applies to the pilot for ' + subject + '?', 'The pilot could pass one target and miss the other.'],
+    'acceptance criteria': ['What should happen in ' + subject + '?', 'The team could follow one instruction and miss the other.'],
+  })) {
+    const entries = passages[field] ?? [];
+    const distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
+    if (distinct.length < 2) continue;
+    if (field === 'acceptance criteria') {
+      // A list of complementary criteria is ordinary. Only flag opposite instructions
+      // about a shared term or a requirement explicitly left open.
+      const negative = distinct.filter(e => /\b(never|must not|cannot|do not|mustn’t|can't)\b/i.test(e.value));
+      const positive = distinct.filter(e => !negative.includes(e) && /\b(always|must|shall|required)\b/i.test(e.value));
+      const instruction = /\b(?:never|must not|cannot|do not|mustn’t|can't|always|must|shall|required to)\s+([a-z]+)\b/i;
+      const opposed = negative.some(a => positive.some(b => {
+        const left = instruction.exec(a.value)?.[1].toLowerCase();
+        const right = instruction.exec(b.value)?.[1].toLowerCase();
+        if (!left || !right) return false;
+        const words = value => value.toLowerCase().split(/\W+/);
+        if (left !== right) return words(b.value).includes(left) || words(a.value).includes(right);
+        return words(a.value).some(word => word.length >= 4 && word !== left &&
+          !['never', 'must', 'cannot', 'when', 'that', 'should', 'user', 'users', 'they'].includes(word) && words(b.value).includes(word));
+      }));
+      if (!opposed && !distinct.some(e => isUnresolved(e.value))) continue;
+    }
+    const values = distinct.map(entry => excerpt(entry.line));
+    const facts = [...new Set(values)].map(line => fact(story, line ? '“' + line + '”' : 'See the ' + field + ' entry in Jira.'));
+    const pair = distinct.map(entry => excerpt(entry.value, 55) || (/^tbd$/i.test(entry.value) && 'TBD'));
+    const detail = pair.length === 2 && pair.every(Boolean)
+      ? 'The ticket lists both ' + quote(pair[0]) + ' and ' + quote(pair[1]) + '. '
+      : 'The ticket has different entries for ' + field + '. ';
+    questions.push(question('entries-' + field, title, detail + why, facts));
+  }
+  return questions;
+}
+
 export function panelReview(review, issue, visible, pages) {
   const issues = new Map(visible.map(entry => [issueCitation(entry)?.url, entry]));
   const sources = new Map(visible.map(entry => [issueCitation(entry)?.url, sourceFor(entry)]));
@@ -270,11 +339,23 @@ export function panelReview(review, issue, visible, pages) {
   const planning = review.graph.planning;
   const ctx = { fields, story, subject: quote(story.label), planning, sources, pages };
   const active = review.findings.filter(item => ['warning', 'critical'].includes(item.severity));
-  const questions = [];
+  const description = documentText(issue.fields.description).trim();
+  const questions = conflictingEntries(issue, story, description);
+  const conflicts = field => questions.some(entry => entry.id === 'entries-' + field);
   for (const item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {
     if (item.id === 'overlap' || item.id.startsWith('jira-link-')) continue;
-    if (item.id === 'need' && documentText(issue.fields.description).trim() &&
-        !item.missing.some(name => name.toLowerCase() in fields)) continue;
+    if (item.id === 'need') {
+      if (isUnresolved(description) && !excerpt(fields['acceptance criteria'])) {
+        questions.push(question('need', 'What would a successful attempt look like for ' + quote(story.label) + '?',
+          'The title names the work, but the description leaves the expected behavior open.',
+          [fact(story, description ? 'The description says “' + description + '”.' : 'The description is empty.')]));
+        continue;
+      }
+      if (!item.missing.some(name => name.toLowerCase() in fields)) continue;
+    }
+    if ((item.id === 'access' && conflicts('visibility')) ||
+        (item.id === 'validation' && conflicts('acceptance criteria')) ||
+        (item.id === 'pilot' && conflicts('success threshold'))) continue;
     if (item.id === 'validation' && !('acceptance criteria' in fields) && !issue.fields.acceptanceUnavailable) continue;
     const entry = storyQuestion(item, ctx);
     if (entry) questions.push(entry);
@@ -291,7 +372,9 @@ export function panelReview(review, issue, visible, pages) {
     if (reused) receipts.push(fact(sourceFor(other), 'The ticket names this work in its reuse plan.'));
   }
   for (const item of review.findings.filter(item => item.id.startsWith('launch-confirmed-'))) {
-    receipts.push(fact(item.source, 'The decision records confirmation for ' + date(fields['proposed date']) + '.'));
+    const page = pages.find(p => p.citation.url === item.source.url);
+    receipts.push(fact(page ? pageSource(page, 'launch conditions confirmed for') : item.source,
+      'The decision records confirmation for ' + date(fields['proposed date']) + '.'));
   }
   const limited = !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
   return { kind: 'review', story, questions, receipts, limited, noteProblem: review.noteProblem };

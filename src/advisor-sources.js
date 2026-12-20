@@ -129,14 +129,36 @@ function productContext(issue, origin, id, content) {
 function decisionSections(content) {
   let heading;
   const sections = {};
+  const counts = new Map();
   for (const block of content?.content ?? []) {
-    if (block.type === 'heading') heading = storyQuote(documentText(block), 90);
+    if (block.type === 'heading') {
+      heading = storyQuote(documentText(block), 90);
+      if (heading) counts.set(heading, (counts.get(heading) ?? 0) + 1);
+    }
     for (const line of documentText(block).split('\n')) {
       const field = /^(not before|decision|launch conditions confirmed for|confirmed by)(?:\s*:|$)/i.exec(line.trim());
       if (field && heading) sections[field[1].toLowerCase()] = heading;
     }
   }
-  return sections;
+  return Object.fromEntries(Object.entries(sections).filter(([, name]) => counts.get(name) === 1));
+}
+
+// Use only a section link present on the confirmed Jira path. Never generate
+// fragments from titles, or carry tracking parameters into the reader's link.
+function sectionLinks(page, urls, origin) {
+  const result = Object.create(null);
+  for (const value of urls) {
+    if (pageId(value, origin) !== page.id) continue;
+    const url = new URL(value);
+    if (!url.hash) continue;
+    let anchor;
+    try { anchor = decodeURIComponent(url.hash.slice(1)).replace(/-/g, ' '); } catch { continue; }
+    const headings = [...new Set(Object.values(page.sections))].filter(name => name.replace(/-/g, ' ') === anchor);
+    if (headings.length !== 1) continue;
+    url.search = url.pathname === '/wiki/pages/viewpage.action' ? '?pageId=' + page.id : '';
+    result[headings[0]] = url.href;
+  }
+  return result;
 }
 
 export function advisorSources({ background = false, siteUrl, acceptanceFieldId } = {}) {
@@ -192,7 +214,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
   async function pageLinks(candidate, origin) {
     const remote = await read(await actor.requestJira(route`/rest/api/3/issue/${candidate.id}/remotelink`));
     const urls = [...links(candidate.fields.description), ...(Array.isArray(remote) ? remote.map((link) => link?.object?.url) : [])];
-    return { ids: new Set(urls.map((url) => pageId(url, origin)).filter(Boolean)), complete: Array.isArray(remote) };
+    return { urls, ids: new Set(urls.map((url) => pageId(url, origin)).filter(Boolean)), complete: Array.isArray(remote) };
   }
 
   async function linkedPages(issue, candidates, { checkedPageIds = [] } = {}) {
@@ -226,7 +248,11 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       try { content = JSON.parse(page.body?.atlas_doc_format?.value); } catch { return null; }
       const fresh = await readPage(id);
       if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) return null;
-      const text = documentText(content);
+      // A new section ends the preceding field, even when the heading is prose.
+      const text = (content?.content ?? []).map(block => {
+        const line = documentText(block);
+        return block.type === 'heading' && !line.includes(':') ? '# ' + line : line;
+      }).join('\n');
       const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}` };
       return { id, text, sections: decisionSections(content), context: productContext(issue, origin, id, content),
         version: page.version.number, citation, origins: pageOrigins.get(id) };
@@ -251,14 +277,16 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       })));
       const confirmed = [];
       for (const { origins, ...page } of pages) {
-        if (links.get(issue.id)?.ids.has(page.id) && origins.includes(issue.id)) {
-          confirmed.push(page);
+        const via = links.get(issue.id)?.ids.has(page.id) && origins.includes(issue.id)
+          ? issue.id : origins.find(id => links.get(id)?.ids.has(page.id));
+        if (!via) continue;
+        const sectionUrls = sectionLinks(page, links.get(via).urls, origin);
+        if (via === issue.id) {
+          confirmed.push({ ...page, sectionUrls });
           continue;
         }
-        const via = origins.find(id => links.get(id)?.ids.has(page.id));
-        if (!via) continue;
         const { label, url, revision } = issueCitation(originIssues.get(via));
-        confirmed.push({ ...page, via: { label, url, revision } });
+        confirmed.push({ ...page, sectionUrls, via: { label, url, revision } });
       }
       return { pages: confirmed, complete: confirmed.length === pages.length && [...links.values()].every(({ complete }) => complete) };
     },

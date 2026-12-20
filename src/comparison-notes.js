@@ -1,25 +1,34 @@
 import { createHash } from 'node:crypto';
-import { documentText, issueCitation, jiraRecordExcerpt, namedFields, storyQuote } from './advisor.js';
+import { documentText, issueCitation, jiraRecordExcerpt, namedFields } from './advisor.js';
 
 function fingerprint(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
 const ruleLabels = {
-  visibility: 'Visibility',
-  criteria: 'Acceptance criteria in description',
+  visibility: 'visibility rule',
+  criteria: 'acceptance criteria in the description',
   custom: 'Jira acceptance criteria',
+  'success threshold': 'pilot target',
+  validation: 'measurement plan',
+  'proposed date': 'proposed date',
+  'owner recommendation': 'owner recommendation',
+  'user need': 'user need',
+  scope: 'scope',
+  outcome: 'expected outcome',
+  audience: 'audience',
+  decision: 'decision',
+  reuse: 'reuse plan',
 };
 
 function noteRules(issue) {
   const duplicates = new Set();
   const fields = namedFields(documentText(issue.fields.description), duplicates);
   const rule = key => duplicates.has(key) ? null : fields[key] ?? '';
-  return {
-    visibility: rule('visibility'),
-    criteria: rule('acceptance criteria'),
-    custom: issue.fields.acceptanceUnavailable ? null : documentText(issue.fields.acceptanceCriteria),
-  };
+  return Object.fromEntries(Object.keys(ruleLabels).map(key => {
+    if (key === 'custom') return [key, issue.fields.acceptanceUnavailable ? null : documentText(issue.fields.acceptanceCriteria)];
+    return [key, rule(key === 'criteria' ? 'acceptance criteria' : key)];
+  }));
 }
 
 function basis(issue, rules) {
@@ -42,20 +51,22 @@ function changedSources(saved, current, pair, relation, rules) {
     if (index === 1 && saved.relation !== relation) fields.push('Jira link');
     if (!fields.length) return [];
     const details = fields.flatMap(field => {
-      if (field === 'title') {
-        const title = storyQuote(pair[index].fields.summary, 100);
-        return title ? `New title · “${title}”` : 'Title changed';
-      }
-      const keys = field === 'description' ? ['visibility', 'criteria'] : field === 'acceptance' ? ['custom'] : [];
+      const keys = field === 'description' ? Object.keys(ruleLabels).filter(key => key !== 'custom')
+        : field === 'acceptance' ? ['custom'] : [];
       const changed = keys.filter(key => previous.rules?.[key] && source.rules[key] &&
         previous.rules[key] !== source.rules[key]);
-      if (!changed.length) return `Changed · ${field}`;
-      return changed.map(key => {
-        const quote = jiraRecordExcerpt(rules[index][key]);
-        return `${ruleLabels[key]} changed${quote ? ` · “${quote}”` : ''}`;
-      });
+      if (!changed.length) return { label: field === 'acceptance' ? ruleLabels.custom : field };
+      return changed.map(key => ({
+        label: ruleLabels[key], value: rules[index][key], removed: !rules[index][key],
+      }));
     });
-    return [{ text: details.join(' · '), source: issueCitation(pair[index]) }];
+    return details.map(({ label, value, removed }) => {
+      const current = jiraRecordExcerpt(value) ?? (/^\d{4}-\d\d-\d\d$/.test(value) ? value : null);
+      const plural = label.includes('criteria');
+      const detail = removed ? (plural ? 'were removed' : 'was removed')
+        : current ? (plural ? 'now read' : 'now reads') + ' “' + current.replace(/[.]$/, '') + '”' : 'changed';
+      return { label, text: 'The ' + label + ' ' + detail + '.', source: issueCitation(pair[index]) };
+    });
   });
 }
 
