@@ -1,16 +1,24 @@
 # TicketAdvisor judge rehearsal
 
-**Round 36 onward uses the internal UI rubric below: five criteria scored 0, 1 or 2, for one total out of ten per judge.** It is separate from the [Codegeist 2026 judging questions](https://codegeist2026.devpost.com/#judging-criteria) and the [submission checklist](../submission.md). It does not predict a hackathon result.
+Three independent model judges score each build out of ten. Each judge explains the deductions. The [internal UI rubric](judge-brief.md) focuses on how the owner reads and verifies a question. See the [official Codegeist criteria](https://codegeist2026.devpost.com/#judging-criteria) and [submission checklist](../submission.md) separately.
+
+| Round and build | A | B | C | Mean /10 | What changed |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [36 · 3.66](round-36-feedback.md) | 7 | 8 | 7 | 7.33 | Replaced the checklist with linked questions across seven Jira Stories. |
+| [37 · 3.67](round-37-feedback.md) | 7 | 8 | 8 | 7.67 | Matched the cancellation passage and compared different export requirements. |
+| [38 · 3.68](round-38-feedback.md) | 7 | 9 | 7 | 7.67 | Added the launch condition and explained what shared work would need to cover. |
+
+**Paused at 38 of 50 rounds** for the [owner walkthrough](owner-recording.md). Keep the build stable for recording. The next useful evidence is a reader opening the actual source and returning to the same question. The last two scores use local follow-ups to the seven live checks. A model review cannot establish whether an owner made a better decision.
 
 ## How to score each new round
 
-**Stop at 50 rounds total.** The change of rubric does not reset the count: 35 rounds are already recorded. Count each three-judge evaluation as one round. Stop earlier for the owner's [recorded walkthrough](owner-recording.md) if further scoring would reuse the same evidence. Keep the build stable during recording.
+Count each three-judge evaluation as one round. The rubric changed at round 36. Keep the original cap of 50.
 
 1. Give three independent blind judges the [current brief and rubric](judge-brief.md), the same commit, live examples when provided, footage or frames, replay instructions and evidence. Keep historical scores, peer feedback and target scores hidden until all three finish. Do not send this page's historical reports to judges.
-2. Each judge scores the five criteria below with 0, 1 or 2 and sums them into one **total /10**. Each independently criticizes the exact words or interaction, cites evidence, explains the consequence and gives a concrete improvement. Distinguish observed problems, missing proof and judgment; ask the same judge to explain unsupported deductions.
+2. Each judge scores the five criteria below with 0, 1 or 2 and sums them into one **total /10**. Each independently criticizes the exact words or interaction, cites evidence, explains the consequence and gives a concrete improvement. Distinguish observed problems, missing proof and judgment. Ask the same judge to explain unsupported deductions.
 3. In chat and the round report, show one row per judge with their **total /10**, exact-word criticism and suggested improvement. Link each judge's five marks and evidence. Add the three totals and divide by three for the **average /10**, displayed to two decimal places. Keep all scores, including outliers. Report an incomplete panel if a judge is missing; do not publish a three-judge average.
 4. Review the rubric across all features. Use live examples when provided and record access limits. Include an unrelated-ticket transfer check and verify navigation from the exact finding to its supporting source location and back. Screenshots or link presence alone cannot establish working navigation.
-5. Compare prior requests with new evidence as **resolved**, **open** or **untested**. Compare score changes only within this /10 rubric. Explain changed evidence and flag variation on identical evidence without calling it a product regression. Use Arena to choose one improvement and its observable check before building; the feedback reviewer has no vote.
+5. Compare prior requests with new evidence as **resolved**, **open** or **untested**. Compare score changes only within this /10 rubric. Explain changed evidence and flag variation on identical evidence without calling it a product regression. Use Arena to choose one improvement and its observable check before building. The feedback reviewer has no vote.
 
 | Internal UI criterion | What the reviewer checks |
 | --- | --- |
