@@ -37,11 +37,12 @@ function requestFact(issue, item, focus) {
       ? 'Jira acceptance criteria' : 'Description › ' + focus[0].toUpperCase() + focus.slice(1);
     return fact({ ...source, location }, '“' + boundary + '”');
   }
-  const request = excerpt(values['user need']) || excerpt(item.description) || excerpt(issue.fields.summary);
-  const detail = excerpt(values['acceptance criteria']) || request;
-  const location = detail && detail === values['acceptance criteria']
+  const request = excerpt(values['user need']) || excerpt(item.description);
+  const criteria = excerpt(values['acceptance criteria']);
+  const detail = criteria || request || excerpt(issue.fields.summary);
+  const location = criteria
     ? (documentText(issue.fields.acceptanceCriteria).trim() ? 'Jira acceptance criteria' : 'Description › Acceptance criteria')
-    : detail === issue.fields.summary ? 'Summary' : 'Description';
+    : request ? 'Description' : 'Summary';
   return fact({ ...source, location }, detail ? '“' + detail + '”' : 'Only the title was available for comparison.');
 }
 
@@ -147,8 +148,11 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
   const otherRule = focus && excerpt(related[focus], 120);
   if (currentRule && otherRule && ['audience', 'scope'].includes(focus)) {
     const subject = focus === 'audience' ? 'both groups' : 'both requests';
+    const consequence = focus === 'audience'
+      ? 'A shared change would need to work for both groups.'
+      : 'Combining the work could leave part of one request uncovered.';
     return question(id, 'Could ' + otherTitle + ' cover ' + subject + '?',
-      'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts);
+      'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '. ' + consequence, facts);
   }
   const title = 'Could one change also cover ' + otherTitle + '?';
   const savesEvent = text => /\b(event|events|gathering|gatherings)\b/i.test(text) &&
@@ -161,7 +165,7 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
     const shortlist = /\bbookmarks?\b/i.test(names) && /\bshortlist\b/i.test(names);
     if (shortlist) {
       return question(id, 'Should bookmarked events appear on the shortlist?',
-        'Both Stories let students save events for later. With separate lists, a student could miss an event they saved.', facts);
+        'Students could bookmark an event in one list and look for it in the other.', facts);
     }
     return question(id, twoScreens ? 'Should saves from the feed and the event page go to the same list?'
       : 'Should both ways of saving an event use the same list?',
@@ -214,11 +218,16 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const earliest = finding.earliest && date(finding.earliest);
   const proposed = fields['proposed date'];
   const subject = excerpt(fields.scope, 80) || story.label;
+  const owner = earliest && excerpt(record.owner, 60);
+  const audience = earliest && excerpt(record.audience, 60);
   const condition = decision && earliest ? ' The decision says ' + quote(decision) + '.' : '';
   const evidence = [];
   if (earliest) {
     const bound = excerpt(passages['not before']?.[0].line);
-    evidence.push(fact(pageSource(page, 'not before'), bound ? '“' + bound + '”' : 'The earliest agreed date is ' + earliest + '.'));
+    const basis = [owner && 'Decision owner · ' + owner, audience && 'Audience · ' + audience,
+      'Scope · ' + subject].filter(Boolean).join(' · ');
+    const boundary = bound ? '“' + bound + '”' : 'The earliest agreed date is ' + earliest + '.';
+    evidence.push(fact(pageSource(page, 'not before'), boundary + ' ' + basis));
     const line = decision && excerpt(passages.decision?.[0].line, 210);
     if (line) evidence.push(fact(pageSource(page, 'decision'), '“' + line + '”'));
   } else {
@@ -240,7 +249,7 @@ function decisionQuestion(finding, fields, story, sources, pages) {
       : question(id, 'Which launch decision applies to ' + quote(subject) + '?',
         'The linked page and the ticket do not establish one current launch date.', facts);
   }
-  const days = (Date.parse(finding.earliest) - Date.parse(proposed)) / 86400000;
+  const days = finding.days;
   if (days > 0) return question(id, 'Is the ' + date(proposed) + ' launch for ' + quote(subject) + ' intentional?',
     'That’s ' + days + (days === 1 ? ' day' : ' days') + ' before the earliest launch in Confluence, ' + earliest + '.' + condition, facts);
   return question(id, 'Are the launch conditions confirmed for ' + quote(subject) + ' on ' + date(proposed) + '?',
@@ -253,7 +262,7 @@ function pageSource(page, field) {
   const location = [heading, page?.version && 'v' + page.version].filter(Boolean).join(' · ');
   const section = heading && page?.sectionUrls?.[heading];
   return { ...page.citation, location, url: section || page.citation.url,
-    label: section ? page.citation.label : page.citation.label + ' (page)' };
+    label: section ? page.citation.label + ' · ' + heading : page.citation.label + ' (page)' };
 }
 
 function fieldFact(story, label, { line, value, custom }) {
@@ -310,7 +319,7 @@ function storyQuestion(item, ctx) {
         ...fieldFacts('Validation'), ...fieldFacts('Success threshold'));
     }
     case 'need': {
-      const open = missing.filter(key => key.toLowerCase() in fields);
+      const open = missing;
       const title = open.length === 1 ? ({ Audience: 'Who needs ' + subject + '?', Outcome: 'What should improve with ' + subject + '?',
         'User need': 'What task should ' + subject + ' help someone finish?' })[open[0]] : 'Who needs ' + subject + ' and why?';
       const reason = open.length === 1 ? ({
@@ -348,7 +357,7 @@ function storyQuestion(item, ctx) {
       if (linked) {
         if (id !== 'demand') facts[0] = here('The Story says ' + quote(context.text) + '.');
         const label = context.heading + (context.url.includes('#') ? '' : ' (page)');
-        facts.push(fact({ url: context.url, label, location: 'Guide' }, '“' + context.sentence + '”'));
+        facts.push(fact({ ...page.citation, url: context.url, label, location: 'Guide' }, '“' + context.sentence + '”'));
       }
       for (const key of ['evidence', 'counterevidence', 'alternatives']) {
         const value = excerpt(fields[key], 230);
@@ -514,12 +523,13 @@ export function panelReview(review, issue, visible, pages) {
           [fact(story, description ? 'The description says “' + description + '”.' : 'The description is empty.')]));
         continue;
       }
-      if (!item.missing.some(name => name.toLowerCase() in fields)) continue;
+      if (!['audience', 'user need', 'outcome'].some(key => key in fields)) continue;
     }
     if ((item.id === 'access' && conflicts('visibility')) ||
         (item.id === 'validation' && criteria.length) ||
         (item.id === 'pilot' && conflicts('success threshold'))) continue;
-    if (item.id === 'validation' && !('acceptance criteria' in fields)) continue;
+    if (item.id === 'validation' && (issue.fields.acceptanceUnavailable ||
+        (isUnresolved(description) && questions.some(entry => entry.id === 'need')))) continue;
     const entry = storyQuestion(item, ctx);
     if (entry) questions.push(entry);
   }

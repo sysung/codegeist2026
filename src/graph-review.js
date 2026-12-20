@@ -2,7 +2,7 @@ import api from '@forge/api';
 import { planningAdvice } from './planning.js';
 import { panelReview } from './review-questions.js';
 import { chat } from '@forge/llm';
-import { compareStories, issueCitation, relationsChanged, reviewIssue, storyInputs, storyQuote } from './advisor.js';
+import { compareStories, issueCitation, issueInputsChanged, relationsChanged, reviewIssue, storyInputs, storyQuote } from './advisor.js';
 import { comparisonConflict, comparisonFields } from './comparison-fields.js';
 
 const limit = 12;
@@ -180,24 +180,12 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
 
   // Recheck the baseline even if the model failed while the owner was waiting.
   const priorReads = [issue, ...evidence.issues, ...candidates];
-  const graphPages = linked?.pages ?? [];
-  const priorPages = [...evidence.pages, ...graphPages];
-  const [refreshed, pages] = await Promise.all([
-    Promise.all(priorReads.map(({ id }) => sources.readIssue(id))),
-    Promise.all(priorPages.map(({ id }) => sources.readPage(id))),
-  ]);
-  const changed = (current, index) => !current || current.id !== priorReads[index].id ||
-    current.key !== priorReads[index].key || current.fields.project?.id !== settings.projectId ||
-    current.fields.issuetype?.id !== priorReads[index].fields.issuetype?.id ||
-    current.fields.resolution?.name !== priorReads[index].fields.resolution?.name ||
-    current.fields.updated !== priorReads[index].fields.updated || issueCitation(current)?.url !== issueCitation(priorReads[index])?.url;
-  const freshPageIds = new Set(priorPages.filter(({ id, version }, index) =>
-    pages[index]?.id === id && pages[index].status === 'current' && pages[index].version?.number === version
-  ).map(({ id }) => id));
-  if (refreshed.slice(0, 1 + evidence.issues.length).some(changed) ||
-      relationsChanged(issue, refreshed[0], evidence.issues) ||
-      evidence.pages.some(({ id }) => !freshPageIds.has(id))) return { kind: 'stale' };
+  const refreshed = await Promise.all(priorReads.map(({ id }) => sources.readIssue(id)));
+  const changed = (current, index) => issueInputsChanged(priorReads[index], current);
   const offset = 1 + evidence.issues.length;
+  const baseline = refreshed.slice(0, offset);
+  const [currentIssue, ...currentStandardIssues] = baseline;
+  if (baseline.some(changed) || relationsChanged(issue, currentIssue, evidence.issues)) return { kind: 'stale' };
   const freshCandidates = new Map(refreshed.slice(offset)
     .filter((current, index) => !changed(current, offset + index))
     .map((current) => [current.id, current]));
@@ -208,14 +196,14 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
   const standardPages = evidence.pages.map(page => ({
     ...page, origins: [...page.origins, ...(linked?.pageOrigins?.get(page.id) ?? [])],
   }));
-  const currentPages = [...standardPages, ...graphPages.filter(page => freshPageIds.has(page.id))];
-  const confirmed = await sources.confirmPages(issue, currentPages, [
-    ...refreshed.slice(0, offset), ...structured.flatMap(({ id }) => freshCandidates.get(id) ?? []),
+  const confirmed = await sources.confirmPages(currentIssue, [...standardPages, ...(linked?.pages ?? [])], [
+    ...baseline, ...structured.flatMap(({ id }) => freshCandidates.get(id) ?? []),
   ]);
+  // A missing linked page affects date checks. Unrelated AI omissions do not.
+  const pageGap = evidence.pageGap || linked?.complete === false || !confirmed.complete;
   const partial = candidateChanged || !(story.need || story.title) ||
     candidates.some(item => !eligible.has(item.key) && !comparisonConflict(fields, comparisonFields(item))) ||
-    selected.size + proposals.length > matches.length || (linked && !linked.complete) ||
-    !confirmed.complete || currentPages.length !== priorPages.length;
+    selected.size + proposals.length > matches.length || pageGap;
   const unconfirmed = freshMatches.includes(lead) && freshCandidates.get(lead.candidate.id);
   const excerpt = unconfirmed && intent(unconfirmed);
   const request = excerpt && (excerpt.need ?? excerpt.title);
@@ -223,28 +211,26 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
     ...graph,
     ...(unconfirmed && { lead: { label: unconfirmed.key, url: issueCitation(unconfirmed).url,
       request: request.length > 100 ? request.slice(0, 97).trimEnd() + '…' : request } }),
-    status: partial || lead ? 'partial' : graph.status,
+    status: graph.status === 'complete' && (partial || lead) ? 'partial' : graph.status,
     compared: modelComplete && !candidateChanged && matches.every(({ candidate }) => modelMatches.has(candidate.id)),
     matches: freshMatches.filter(({ basis }) => basis !== 'lead').map(({ candidate, basis }) => {
       const current = freshCandidates.get(candidate.id);
       return { label: current.key, url: issueCitation(current).url, title: current.fields.summary,
-        comparison: compareStories(issue, current, { includeHistory: basis === 'structured' }), basis };
+        comparison: compareStories(currentIssue, current, { includeHistory: basis === 'structured' }), basis };
     }),
   };
-  // A missing linked page affects date checks. Unrelated AI omissions do not.
-  const pageGap = evidence.pageGap || linked?.complete === false || !confirmed.complete ||
-    confirmed.pages.length !== priorPages.length;
-  const verified = { ...evidence, pages: confirmed.pages, pageGap,
+  const issues = currentStandardIssues.map((item, index) => ({ ...item, match: evidence.issues[index].match }));
+  const verified = { ...evidence, issues, pages: confirmed.pages, pageGap,
     complete: evidence.complete && !pageGap && graph.status === 'complete' && !candidateChanged };
-  const review = reviewIssue(issue, { ...verified, graphMatches: result.matches });
+  const review = reviewIssue(currentIssue, { ...verified, graphMatches: result.matches });
   const reuse = review.findings.find(finding => finding.id === 'reuse' && finding.severity === 'positive');
   if (reuse) {
     const matched = result.matches.find(match => match.url === reuse.source.url);
     if (matched) matched.reused = true;
   }
-  result.planning = planningAdvice(issue, review, verified, result);
+  result.planning = planningAdvice(currentIssue, review, verified, result);
   review.graph = result;
-  const visible = [...refreshed.slice(0, offset), ...freshCandidates.values()];
-  review.panel = panelReview(review, refreshed[0], visible, confirmed.pages);
+  const visible = [...baseline, ...freshCandidates.values()];
+  review.panel = panelReview(review, currentIssue, visible, confirmed.pages);
   return review;
 }

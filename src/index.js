@@ -33,7 +33,7 @@ async function currentReview(context, dismissal) {
     enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) });
   if (review.kind !== 'review') return review;
   await attachDismissals(review.panel, context.accountId, review.issueId, kvs, dismissal);
-  return { ...review.panel, viewer: context.accountId, issueId: review.issueId,
+  return { ...review.panel, viewer: context.accountId, issueId: review.issueId, automatic: review.automatic,
     launches: review.snapshot.launches.map(page => page.url) };
 }
 const getReview = withViewer(context => currentReview(context));

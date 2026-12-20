@@ -167,6 +167,19 @@ function sectionLinks(page, urls, origin) {
   return result;
 }
 
+function pagePassages(page, issue, origin) {
+  try {
+    const content = JSON.parse(page.body?.atlas_doc_format?.value);
+    if (!Array.isArray(content?.content)) return null;
+    // A new section ends the preceding field, even when the heading is prose.
+    const text = content.content.map(block => {
+      const line = documentText(block);
+      return block.type === 'heading' && !line.includes(':') ? '# ' + line : line;
+    }).join('\n');
+    return { text, sections: decisionSections(content), context: productContext(issue, origin, page.id, content) };
+  } catch { return null; }
+}
+
 export function advisorSources({ background = false, siteUrl, acceptanceFieldId } = {}) {
   const authenticated = background ? api.asApp() : api.asUser();
   const safeRequest = async (operation) => {
@@ -250,18 +263,12 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       if (!page || page.id !== id || page.status !== 'current' || !Number.isSafeInteger(page.version?.number)) {
         return null;
       }
-      let content;
-      try { content = JSON.parse(page.body?.atlas_doc_format?.value); } catch { return null; }
+      const passages = pagePassages(page, issue, origin);
+      if (!passages) return null;
       const fresh = await readPage(id);
       if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) return null;
-      // A new section ends the preceding field, even when the heading is prose.
-      const text = (content?.content ?? []).map(block => {
-        const line = documentText(block);
-        return block.type === 'heading' && !line.includes(':') ? '# ' + line : line;
-      }).join('\n');
       const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}` };
-      return { id, text, sections: decisionSections(content), context: productContext(issue, origin, id, content),
-        version: page.version.number, citation, origins: pageOrigins.get(id) };
+      return { id, ...passages, version: page.version.number, citation, origins: pageOrigins.get(id) };
     }));
     const pages = pageResults.filter(Boolean);
     if (pages.length !== selectedIds.length) complete = false;
@@ -281,19 +288,22 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       const links = new Map(await Promise.all([...originIssues].map(async ([id, candidate]) => {
         return [id, await pageLinks(candidate, origin)];
       })));
-      const confirmed = [];
-      for (const { origins, ...page } of pages) {
+      const results = await Promise.all(pages.map(async ({ origins, ...page }) => {
         const via = links.get(issue.id)?.ids.has(page.id) && origins.includes(issue.id)
           ? issue.id : origins.find(id => links.get(id)?.ids.has(page.id));
-        if (!via) continue;
-        const sectionUrls = sectionLinks(page, links.get(via).urls, origin);
-        if (via === issue.id) {
-          confirmed.push({ ...page, sectionUrls });
-          continue;
-        }
+        if (!via) return null;
+        const current = await readPage(page.id);
+        if (current?.id !== page.id || current.status !== 'current' || current.version?.number !== page.version ||
+            current.title !== page.citation.label) return null;
+        const passages = pagePassages(current, issue, origin);
+        if (!passages || passages.text !== page.text) return null;
+        const verified = { ...page, ...passages };
+        const sectionUrls = sectionLinks(verified, links.get(via).urls, origin);
+        if (via === issue.id) return { ...verified, sectionUrls };
         const { label, url, revision } = issueCitation(originIssues.get(via));
-        confirmed.push({ ...page, sectionUrls, via: { label, url, revision } });
-      }
+        return { ...verified, sectionUrls, via: { label, url, revision } };
+      }));
+      const confirmed = results.filter(Boolean);
       return { pages: confirmed, complete: confirmed.length === pages.length && [...links.values()].every(({ complete }) => complete) };
     },
     async evidence(issue, settings) {

@@ -3,8 +3,8 @@ import { issueCitation, namedFields, storyInputs, isUnresolved, storyQuote as qu
 // Only use whole phrases from the saved Story. A possible failure is not evidence of frequency.
 const condition = /\b(?:when|if|while)\s+([^.!?\n,;]{1,90}?\b(?:is|are|fails?|stops?|drops?|cannot|can't|runs? out)\b[^.!?\n,;]{0,60})/i;
 
-function citation({ label, url }) {
-  return { label, url };
+function citation({ label, url, revision }) {
+  return { label, url, revision };
 }
 
 function priorRecord(fields, source, evidence, comparisons) {

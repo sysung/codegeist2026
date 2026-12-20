@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { intakeFinding } from './finding-copy.js';
 import { failureCounts } from './failure-counts.js';
 import { isId } from './relay.js';
@@ -238,10 +239,9 @@ function comparableRule(field, value) {
   if (field !== 'visibility') return text;
   return text.replace(/\s+/g, ' ').replace(/\.$/, '')
     .replace(/^(only [\p{L} -]+?|everyone|anyone) (?:can )?(?:see|view) (?:the )?/u, '$1 see ')
-    // In owner-only rules the object name can differ without changing who
-    // can read it. Keep qualifiers, shared ownership and broader roles distinct.
-    .replace(/^(only the [\p{L}-]+ see their) (?:own )?(?:[\p{L}-]+ ){0,2}[\p{L}-]+$/u,
-      (rule, owner) => /\b(if|when|unless|after|before|and|or|except|until|during|with|without)\b/.test(rule) ? rule : owner)
+    // A personal shortlist and saved events describe the same access boundary.
+    // Keep other objects and qualifiers intact, especially shared records.
+    .replace(/^(only the [\p{L}-]+ see their) (?:own )?(?:saved events|shortlist|bookmarked events)$/u, '$1 saved events')
     .replace(/\b(open|read) the /, '$1 ');
 }
 
@@ -623,7 +623,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
     const label = early ? 'Proposed date conflicts with a decision' : 'Date fits · Check launch conditions';
     const id = early ? 'date-conflict' : 'date-met';
     findings.push({ id: index ? `${id}-${source.url}` : id, title: 'Linked decision', missing: [], severity,
-      label, impact, action, detail: impact, earliest: date, source, citations,
+      label, impact, action, detail: impact, earliest: date, days, source, citations,
       history, decisionPath: path });
     observe(source.url, severity, `Proposed ${proposed} · Earliest ${date} · ${owner}`, citations, { decisionPath: path });
     if (decision) observe(`decision-${source.url}`, severity, `Accepted decision · “${decision}”`, [source]);
@@ -700,6 +700,19 @@ export async function prepareCreatedIssue({ issueId, sources, settings, store })
   return { kind: 'prepared' };
 }
 
+export function issueInputsChanged(prior, current) {
+  if (!current?.fields || current.id !== prior.id || current.key !== prior.key ||
+      issueCitation(current)?.url !== issueCitation(prior)?.url) return true;
+  const before = prior.fields;
+  const after = current.fields;
+  return after.updated !== before.updated || after.project?.id !== before.project?.id ||
+    after.issuetype?.id !== before.issuetype?.id || after.status?.id !== before.status?.id ||
+    after.status?.statusCategory?.key !== before.status?.statusCategory?.key ||
+    after.resolution?.name !== before.resolution?.name || after.summary !== before.summary ||
+    after.acceptanceUnavailable !== before.acceptanceUnavailable || after.acceptanceCriteria !== before.acceptanceCriteria ||
+    !isDeepStrictEqual(after.description, before.description);
+}
+
 export async function reviewForViewer({ issueId, sources, settings, store, enhance }) {
   if (!isId(issueId)) return { kind: 'unavailable' };
   const issue = await sources.readIssue(issueId);
@@ -709,7 +722,7 @@ export async function reviewForViewer({ issueId, sources, settings, store, enhan
   const automatic = await store.get(issueId).catch(() => null);
   const evidence = await sources.evidence(issue, settings);
   const fresh = await sources.readIssue(issueId);
-  if (!fresh || fresh.id !== issue.id || fresh.fields.updated !== issue.fields.updated ||
+  if (issueInputsChanged(issue, fresh) ||
       relationsChanged(issue, fresh, evidence.issues)) return { kind: 'stale' };
   let current;
   if (enhance) {

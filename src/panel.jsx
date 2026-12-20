@@ -18,7 +18,7 @@ function SourceLinks({ facts }) {
     links.get(source.url).passages.add(source.location ? source.location + ' · ' + text : text);
   }
   return [...links.values()].map(({ source, passages }) => (
-    <Tooltip key={source.url} content={[...passages].join(' ')}>
+    <Tooltip key={source.url} content={[...passages, source.revision].filter(Boolean).join(' ')}>
       <Link href={source.url} openNewTab>{source.label}</Link>
     </Tooltip>
   ));
@@ -68,6 +68,7 @@ function Panel() {
   const previous = useRef(null);
   useEffect(() => {
     let active = true;
+    let expiryTimer;
     const operation = run.dismissal ? 'updateDismissal' : 'getReview';
     invoke(operation, run.dismissal).catch(() => ({ kind: 'unavailable' })).then((value) => {
       if (!active) return;
@@ -75,11 +76,17 @@ function Panel() {
       if (value?.kind === 'review') {
         previous.current = trackDecisions(previous.current, value);
         setReview({ ...value, limited: value.limited || previous.current.missing });
+        if (value.dismissalRefreshAfter > 0) {
+          expiryTimer = setTimeout(() => { if (active) refresh(); }, value.dismissalRefreshAfter);
+        }
       } else {
         setReview(value ?? { kind: 'unavailable' });
       }
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+      clearTimeout(expiryTimer);
+    };
   }, [run]);
   function refresh(dismissal) {
     if (busy.current) return;
@@ -91,21 +98,24 @@ function Panel() {
     refresh({ token: item.dismissalToken, dismissed: !item.dismissed });
   }
   const valid = review?.kind === 'review';
+  const focusToken = run.dismissal?.token;
+  const focusRefresh = Boolean(focusToken && !review?.questions?.some(item => item.dismissalToken === focusToken));
   return <Stack space="space.100">
     {review ? <Inline alignInline="end" alignBlock="center" space="space.100" shouldWrap>
         {valid && <Inline alignBlock="center" space="space.050">
           <Icon glyph="information" label="" size="small" />
           <Text size="small"><Link href="https://www.atlassian.com/trust/atlassian-intelligence" openNewTab>Uses AI. Verify results.</Link></Text>
         </Inline>}
-        <Tooltip content="Refresh review and evidence">
-          <Button spacing="compact" onClick={() => refresh()}>
+        <Tooltip content={['Refresh review and evidence', review.automatic].filter(Boolean).join(' · ')}>
+          <Button spacing="compact" autoFocus={focusRefresh} onClick={() => refresh()}>
             <Icon glyph="refresh" label="Refresh review and evidence" size="small" />
           </Button>
         </Tooltip>
     </Inline> : <Spinner label="Checking the Story and related work" />}
     {review && !valid && <SectionMessage appearance="warning"><Text>{messages[review.kind] ?? messages.unavailable}</Text></SectionMessage>}
     {review?.dismissalProblem && <Text color="color.text.accent.yellow">{review.dismissalProblem}</Text>}
-    {valid && <Questions review={review} toggleDismissal={toggleDismissal} focusToken={run.dismissal?.token} />}
+    {review?.dismissalReadProblem && <Text color="color.text.accent.yellow">{review.dismissalReadProblem}</Text>}
+    {valid && <Questions review={review} toggleDismissal={toggleDismissal} focusToken={focusToken} />}
   </Stack>;
 }
 
