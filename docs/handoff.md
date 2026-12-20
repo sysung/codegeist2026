@@ -50,12 +50,14 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | --- | --- |
 | [manifest.yml](../manifest.yml) | Jira panel, admin page, issue-created trigger, Forge LLM module and installed scopes. Jira is required. Confluence is optional for linked-page evidence. |
 | [src/index.js](../src/index.js) and [src/enrollment.jsx](../src/enrollment.jsx) | Resolver, Jira admin authorization, and per-installation enrollment. The creation trigger produces an issue-only review in Forge KVS. |
-| [src/advisor.js](../src/advisor.js) and [src/finding-copy.js](../src/finding-copy.js) | Enrollment, checks, [Jira link direction](rehearsal/jira-links.md), severity and owner questions. |
-| [src/advisor-sources.js](../src/advisor-sources.js) and [src/atlassian.js](../src/atlassian.js) | Jira access, related-issue search, linked Confluence pages, and source rechecks with viewer permissions. |
+| [src/advisor.js](../src/advisor.js) | Enrollment, Story fields, [Jira link direction](rehearsal/jira-links.md), launch dates and review rules. |
+| [src/advisor-sources.js](../src/advisor-sources.js) and [src/atlassian.js](../src/atlassian.js) | Jira and Confluence reads, permission checks, Graph traversal and model requests. |
 | [src/comparison-fields.js](../src/comparison-fields.js) | Decides when Jira search and Graph should exclude [an unrelated request](rehearsal/graph-reliability.md#can-a-title-change-bring-in-the-wrong-decision). |
 | [src/graph-review.js](../src/graph-review.js) | Teamwork Graph, exact field matches and AI comparison. The app [rechecks the source and link](rehearsal/graph-reliability.md) before displaying a decision. |
 | [src/failure-counts.js](../src/failure-counts.js) | [Failure rates by setting](rehearsal/failure-rates.md), including invalid counts and different units. |
-| [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |
+| [src/planning.js](../src/planning.js) | Demand questions and prior decisions from the Story and readable sources. |
+| [src/review-changes.js](../src/review-changes.js) | Compares Story and launch revisions during the current panel session. |
+| [test/review.test.js](../test/review.test.js) | Run `node --test test/review.test.js` to exercise the reviewer locally. Jira, Confluence, Graph, the model and storage use controlled responses. |
 | [src/dismissals.js](../src/dismissals.js) | Matches Dismiss and Undo to the current viewer, Story, question and evidence. |
 | [src/review-questions.js](../src/review-questions.js) | Converts review results and verified sources into questions, evidence and coverage status. |
 | [src/panel.jsx](../src/panel.jsx) | Inline sources, private dismissals, Refresh and the **All good** state for a complete review with no questions. |
@@ -63,15 +65,15 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 ### What stays in Forge
 
 - **Enrollment** persists as project, type, status and optional field IDs.
-- **Dismissals** are private to one reviewer on one Story. Forge stores a hashed key and expiry for up to 12 hours. The key depends on the question and its linked evidence. Dismiss and Undo recheck access and rebuild the review. An outdated click cannot hide a changed question. A storage failure leaves the question visible.
+- **Dismissals** are private to one reviewer on one Story. Forge stores a hashed key and expiry for up to 12 hours. The key depends on the question and its linked evidence. Dismiss and Undo recheck access while other questions and expanded evidence remain readable. An outdated click leaves the review incomplete. If Undo fails and Forge cannot confirm the saved state, retry Undo or refresh.
 - **Upgrade to 3.84** · The panel no longer reads or writes private comparison notes. Older entries expire on their original schedule. Dismissals from earlier builds may reappear because the warning format changed.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
-- **Refresh** rereads the saved sources and keeps the selected view. The mounted panel remembers which launch sources were available on earlier reviews of the same viewer and Story. If one disappears, it marks the current review as limited. Closing the panel clears this memory. The panel does not store a refresh history.
+- **Refresh** rereads saved sources and closes evidence previews. The open panel compares Story and decision revisions for this viewer, even before anyone proposes a launch date, with links to the updated Jira Story or Confluence decision. If one disappears, it marks the current review as limited. Closing the panel clears this memory. The panel does not store a refresh history.
 - **Viewer review** reads live data. The model receives each Jira key, user need and outcome. A short title substitutes for a missing need. The app omits visibility rules, acceptance criteria and decision fields from the prompt. It does not persist AI output or copy it to Jira comments.
 
 A viewer review can read the Jira resolution and short decision notes on a related Story. In Teamwork Graph, only matching audience, scope and outcome can bring in a linked page or decision history. Each surfaced pair lets the owner check for overlap. The owner records their own recommendation in Jira. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334)
 
-The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:page:confluence`, and `storage:app`. Jira issue changes stay with the user. The first panel open and each refresh run a fresh viewer review. A failed Graph or model call can leave the deterministic findings available. [Forge LLM models](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/) · [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
+The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:page:confluence`, and `storage:app`. Jira issue changes stay with the user. The first panel open and each refresh run a fresh viewer review. When Graph or AI fails, the panel keeps questions supported by readable records and withholds green. [Forge LLM models](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/) · [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
 
 ## Troubleshoot
 

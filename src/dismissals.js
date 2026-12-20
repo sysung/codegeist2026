@@ -47,13 +47,19 @@ export async function attachDismissals(panel, viewer, issueId, storage, edit) {
       item.dismissalToken = token;
       item.dismissed = Number.isFinite(state.expires) && state.expires > now;
       if (item.dismissed) nextExpiry = Math.min(nextExpiry, state.expires);
-    } else if (!selected) {
+    } else if (selected) {
+      // Both the write and its readback failed. Offer the original action again.
+      item.dismissalToken = token;
+      item.dismissed = !edit.dismissed;
+      item.unconfirmed = true;
+    } else {
       panel.dismissalReadProblem = 'Could not check saved dismissals. Refresh to try again.';
     }
     if (selected) {
       if (state && item.dismissed === edit.dismissed) delete panel.dismissalProblem;
-      else panel.dismissalProblem = 'Could not confirm your change. Refresh to try again.';
+      else panel.dismissalProblem = 'Could not confirm your change. Try again or refresh the review.';
     }
   }
+  if (panel.dismissalProblem) panel.limited = true;
   if (Number.isFinite(nextExpiry)) panel.dismissalRefreshAfter = nextExpiry - now;
 }

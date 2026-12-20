@@ -1,34 +1,9 @@
-import { issueCitation, namedFields, storyInputs, isUnresolved, storyQuote as quote } from './advisor.js';
+import { issueCitation, storyInputs, storyQuote as quote } from './advisor.js';
 
 // Only use whole phrases from the saved Story. A possible failure is not evidence of frequency.
 const condition = /\b(?:when|if|while)\s+([^.!?\n,;]{1,90}?\b(?:is|are|fails?|stops?|drops?|cannot|can't|runs? out)\b[^.!?\n,;]{0,60})/i;
 
-function citation({ label, url, revision }) {
-  return { label, url, revision };
-}
-
-function priorRecord(fields, source, evidence, comparisons) {
-  const prior = quote(fields['prior decisions']);
-  if (prior) return { text: prior, source, label: 'Prior review notes' };
-  for (const page of evidence.pages) {
-    const repeated = new Set();
-    const record = namedFields(page.text ?? page.citation.passage, repeated);
-    const applies = ['audience', 'scope'].every((key) => !repeated.has(key) && !isUnresolved(fields[key])
-      && record[key]?.toLowerCase() === fields[key].toLowerCase());
-    const text = quote(record.decision);
-    if (applies && text && !['status', 'decision', 'superseded by'].some((key) => repeated.has(key)) &&
-        !('superseded by' in record) && record.status === 'Accepted') {
-      return { text, source: page.citation, ...(page.via && { via: citation(page.via) }), label: 'Earlier decision' };
-    }
-  }
-  const existing = quote(fields['existing work']);
-  if (existing) return { text: existing, source, label: 'Existing work' };
-  const recorded = comparisons.find((item) => item.history);
-  const related = recorded ?? comparisons[0];
-  return related ? { text: recorded?.history ?? related.request, source: related, label: 'Related Story', inComparison: true } : null;
-}
-
-export function planningAdvice(issue, review, evidence, graph) {
+export function planningAdvice(issue, review) {
   const source = issueCitation(issue);
   const ready = ['need', 'validation'].every((id) => review.findings.find((f) => f.id === id)?.severity === 'positive');
   if (!source || !ready || review.findings.some((f) => f.severity === 'critical')) return null;
@@ -36,24 +11,10 @@ export function planningAdvice(issue, review, evidence, graph) {
   const fields = storyInputs(issue, repeated);
   if (['audience', 'user need', 'outcome', 'scope', 'prior decisions'].some((key) => repeated.has(key))) return null;
 
-  // Keep model-only suggestions in their own comparison, outside the Story's history.
-  const comparisons = [...review.observations, ...graph.matches.filter(match => match.basis === 'structured')]
-    .filter(({ comparison }) => !comparison?.titleOnly)
-    .map(({ comparison }) => comparison?.items[1]).filter(Boolean);
-  const prior = priorRecord(fields, source, evidence, comparisons);
-  const bias = review.findings.find((f) => f.id === 'bias');
-  const counterevidence = bias.counterpoint;
-  const alreadyShown = prior && review.findings.some((item) => item.history?.source?.url === prior.source.url);
-  const history = !prior
-    ? { label: 'Prior review', text: 'No evaluation found in the sources checked.', question: 'What, if anything, was tried?' }
-    : alreadyShown ? null : { ...prior, source: citation(prior.source), question: 'What has changed since then?' };
-  const alternative = repeated.has('alternatives') ? null : quote(fields.alternatives);
-  const context = { history, alternative, source: citation(source) };
-  if (bias.rates) {
-    const prose = bias.rates.length && !bias.rates.some(row => row.key === 'counterevidence');
-    return { ...context, counterevidence: prose ? counterevidence : null };
-  }
-
+  const text = quote(fields['prior decisions']) || quote(fields['existing work']);
+  const context = { history: text && { text, source } };
+  const bias = review.findings.find(item => item.id === 'bias');
+  if (bias.rates) return context;
   const checkDemand = bias.missing.includes('Evidence') || bias.evidenceKind === 'simulation';
   const premise = checkDemand && quote(condition.exec(fields['user need'])?.[1] ?? condition.exec(fields.outcome)?.[1], 90);
   if (!premise) return context;

@@ -220,7 +220,9 @@ After creating the [shuttle](#replay-the-green-checks-demo), [lab timetable](#re
 
 ### Dismiss one question and undo it
 
-1. On the shuttle Story, choose **Dismiss** under the lab question. The other question should remain visible.
+Expand both Story titles with their arrows. Check that you can compare the two excerpts without switching tabs.
+
+1. On the shuttle Story, choose **Dismiss for me** under the lab question. The other question should remain visible.
 2. Choose **Refresh**. If the evidence is unchanged, **Undo** stays in place. Select it to restore the lab question.
 3. Check that the same two titles appear beneath the question. Restore the original summaries.
 

@@ -2,7 +2,7 @@ import api, { route } from '@forge/api';
 import { InvocationError, InvocationErrorCode } from '@forge/events';
 import { kvs } from '@forge/kvs';
 import { makeResolver } from '@forge/resolver';
-import { viewerSources } from './atlassian.js';
+import { canAdminister, projectWork, advise } from './atlassian.js';
 import { advisorSources } from './advisor-sources.js';
 import { generateGraphReview } from './graph-review.js';
 import { attachDismissals } from './dismissals.js';
@@ -30,20 +30,20 @@ async function currentReview(context, dismissal) {
   const settings = await kvs.get(settingsKey);
   const review = await reviewForViewer({ issueId: context.extension?.issue?.id,
     sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
-    enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId }) });
+    enhance: (input) => generateGraphReview({ ...input, projectWork, advise, cloudId: context.cloudId }) });
   if (review.kind !== 'review') return review;
   await attachDismissals(review.panel, context.accountId, review.issueId, kvs, dismissal);
   return { ...review.panel, viewer: context.accountId, issueId: review.issueId, automatic: review.automatic,
-    launches: review.snapshot.launches.map(page => page.url) };
+    snapshot: review.snapshot };
 }
 const getReview = withViewer(context => currentReview(context));
 const updateDismissal = withViewer(currentReview);
 const getEnrollment = withViewer(async () => {
-  if (!await viewerSources().canAdminister()) return { kind: 'denied' };
+  if (!await canAdminister()) return { kind: 'denied' };
   return { kind: 'enrollment', enrollment: await kvs.get(settingsKey) ?? null };
 });
 const lookupEnrollmentStory = withViewer(async (_context, payload) => {
-  if (!await viewerSources().canAdminister()) return { kind: 'denied' };
+  if (!await canAdminister()) return { kind: 'denied' };
   const key = typeof payload?.issueKey === 'string' ? payload.issueKey.trim() : '';
   if (key.length > 255 || !jiraIssueKey.test(key)) {
     return { kind: 'invalidKey' };
@@ -69,7 +69,7 @@ const lookupEnrollmentStory = withViewer(async (_context, payload) => {
   };
 });
 const saveEnrollment = withViewer(async (_context, payload) => {
-  if (!await viewerSources().canAdminister()) return { kind: 'denied' };
+  if (!await canAdminister()) return { kind: 'denied' };
   const settings = parseSettings(payload);
   if (!settings) return { kind: 'invalid' };
   await kvs.set(settingsKey, settings);

@@ -1,9 +1,7 @@
-import { documentText, isUnresolved, issueCitation, namedFields, storyInputs, storyQuote } from './advisor.js';
+import { acceptanceEntries, documentText, isUnresolved, issueCitation, namedFields, storyInputs, storyQuote } from './advisor.js';
 
 function excerpt(value, length = 180) {
-  const text = storyQuote(value, length);
-  return text && !/\b(passwords?|secrets?|tokens?|credentials?|private keys?|api keys?|confidential)\b/i.test(text)
-    ? text : null;
+  return storyQuote(value, length);
 }
 
 function date(value) {
@@ -74,21 +72,24 @@ function accessQuestion(comparison, issue, other) {
   const current = sourceFor(issue);
   const target = sourceFor(other);
   if (!current || !target) return null;
-  const left = excerpt(storyInputs(issue).visibility, 120);
-  const right = excerpt(storyInputs(other).visibility, 120);
-  const { title, why } = left && right ? accessDifference(left, right)
-    : { why: 'The tickets describe different access rules. Shared work could change who can see the information.' };
-  const rule = (source, value, ticket) => {
-    const location = namedFields(documentText(ticket.fields.description)).visibility ? 'Description › Visibility'
-      : documentText(ticket.fields.acceptanceCriteria).includes(value) ? 'Jira acceptance criteria' : 'Description';
-    return fact({ ...source, location }, value ? '“' + value + '”' : 'See the full access rule in this ticket.');
+  const rule = (source, ticket) => {
+    const passages = Object.create(null);
+    const value = excerpt(storyInputs(ticket, null, passages).visibility, 120);
+    const location = passages.visibility?.length ? 'Description › Visibility'
+      : value && documentText(ticket.fields.acceptanceCriteria).includes(value) ? 'Jira acceptance criteria' : 'Description';
+    return { value, evidence: fact({ ...source, location }, value ? '“' + value + '”' : 'See the full access rule in this ticket.') };
   };
+  const left = rule(current, issue);
+  const right = rule(target, other);
+  const { title, why } = left.value && right.value ? accessDifference(left.value, right.value)
+    : { why: 'The tickets describe different access rules. Shared work could change who can see the information.' };
   return question('visibility-' + other.id, title ?? ('Can ' + quote(target.label) + ' respect both access rules?'), why,
-    [rule(current, left, issue), rule(target, right, other)]);
+    [left.evidence, right.evidence]);
 }
 
-function comparisonQuestion(row, issue, other, relation, reused, access) {
-  const { items, titleOnly, detail } = row.comparison;
+function comparisonQuestion(row, issue, other, access) {
+  const { items, titleOnly, detail, directions } = row.comparison;
+  if (row.reused && !directions && !access && !items[1].history) return null;
   const target = sourceFor(other);
   const current = sourceFor(issue);
   if (!target || !current) return null;
@@ -106,20 +107,13 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
   const outcome = excerpt(fields.outcome);
   const related = storyInputs(other);
   const shared = outcome && outcome === related.outcome;
-  const history = items[1].history;
-  if (history && !titleOnly) {
-    const vote = /^Owner recommendation · (Go|No-go|Clarify)/i.exec(history);
-    const resolution = /Jira resolution · (.+)$/.exec(history)?.[1];
-    if (vote) facts.push(fact({ ...target, location: 'Owner recommendation' }, 'The owner recorded ' + vote[1] + ' on this related ticket.'));
-    if (resolution) facts.push(fact({ ...target, location: 'Resolution' }, 'Jira lists ' + quote(resolution) + ' on the related ticket.'));
-    if (!vote && !history.startsWith('Jira resolution · ')) {
-      facts.push(fact({ ...target, location: 'Decision' }, history.split(' · Jira resolution · ')[0]));
-    }
-  }
-  if (access && !relation) return { ...access, facts: [...access.facts, ...facts] };
-  if (reused && !relation) return null;
-  if (relation) {
-    const directions = row.comparison.directions;
+  const { vote, resolution, decision, ambiguous } = titleOnly ? {} : items[1].history ?? {};
+  if (vote) facts.push(fact({ ...target, location: 'Owner recommendation' }, 'The owner recorded ' + vote + ' on this related ticket.'));
+  if (resolution) facts.push(fact({ ...target, location: 'Resolution' }, 'Jira lists ' + quote(resolution) + ' on the related ticket.'));
+  if (decision || ambiguous) facts.push(fact({ ...target, location: 'Decision' },
+    ambiguous ? 'The related Story has multiple or superseded entries.' : quote(decision)));
+  if (access && !directions) return { ...access, facts: [...access.facts, ...facts] };
+  if (directions) {
     const linked = directions.map(direction => 'This ticket ' + direction + ' ' + otherTitle + '.').join(' ');
     const direction = directions.length === 1 && directions[0];
     const title = {
@@ -128,7 +122,6 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       duplicates: 'Does ' + otherTitle + ' already cover this request?',
       'is duplicated by': 'Would this change cover everything in ' + otherTitle + '?',
     }[direction] ?? 'Which link to ' + otherTitle + ' still applies?';
-    const resolution = /Jira resolution · (.+)$/.exec(history)?.[1];
     const why = 'Jira says this ticket ' + directions.join(' and ') + ' the other request. ' +
       (resolution ? 'The other ticket lists its resolution as ' + quote(resolution) + '.'
         : direction === 'blocks' ? 'A delay on ' + quote(current.label) + ' could hold up the other request.'
@@ -137,6 +130,12 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
               : 'The two requests may cover the same work.');
     facts.unshift(fact({ ...current, location: 'Linked work' }, linked));
     return question(id, title, why, facts);
+  }
+  if (items[1].history && !titleOnly) {
+    const note = decision || vote || resolution;
+    return question(id, 'Does the decision on ' + otherTitle + ' still apply?',
+      ambiguous ? 'The earlier ticket lists multiple or superseded decisions. Their order cannot tell us which one applies.'
+        : 'The earlier ticket records ' + quote(note) + '. That may affect ' + quote(current.label) + '.', facts);
   }
   if (titleOnly && detail && excerpt(detail.phrase)) {
     const wording = 'The other description ' + (detail.found ? 'also mentions ' : 'doesn’t use the phrase ') + quote(detail.phrase) + '.';
@@ -191,7 +190,7 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       return question(id, title, 'Both tickets ask for ' + quote(a[1]) + '. A shared version would need to work without ' +
         a[2] + ' and without ' + b[2] + '.', facts);
     }
-    const [conflict] = opposedCriteria(pair.map(value => ({ value })));
+    const [conflict] = opposingRules(pair.map(value => ({ value })));
     if (conflict && !conflict.ambiguous) {
       return question(id, title, 'This ticket says ' + quote(first) + '. The other says ' + quote(second) +
         '. Following one instruction would break the other.', facts);
@@ -281,8 +280,8 @@ function pageSource(page, field) {
     label: section ? page.citation.label + ' · ' + heading : page.citation.label + ' (page)' };
 }
 
-function fieldFact(story, label, { line, value, custom }) {
-  const text = excerpt(line) || (value && isUnresolved(value) && value.length <= 40 ? value : null);
+function fieldFact(story, label, { value, custom }) {
+  const text = excerpt(value) || (value && isUnresolved(value) && value.length <= 40 ? value : null);
   const location = custom ? 'Jira acceptance criteria' : 'Description › ' + label;
   return fact({ ...story, location }, !value ? 'The field is empty.'
     : text ? '“' + text + '”' : 'See this field in Jira.');
@@ -299,6 +298,15 @@ function storyQuestion(item, ctx) {
   const fieldFacts = label => (passages[label.toLowerCase()] ?? []).map(entry => fieldFact(story, label, entry));
   const outcome = excerpt(fields.outcome);
   const focus = quote(outcome || request);
+  if ('prior' in item) {
+    const page = pages.find(entry => entry.citation.url === item.source.url);
+    const via = sources.get(page.via?.url);
+    return ask('Does the earlier decision still apply to ' + subject + '?',
+      item.prior ? 'For the same audience and scope, Confluence records ' + quote(item.prior) + '.'
+        : 'The linked page covers the same audience and scope, but the current decision is unclear.',
+      ...fieldFacts('Audience'), ...fieldFacts('Scope'), via && fact(via, 'This ticket links to the decision.'),
+      fact(pageSource(page, 'decision'), item.prior ? quote(item.prior) : 'Check the decision on this page.'));
+  }
   if (item.earliest || id === 'decision') return decisionQuestion(item, fields, story, sources, pages);
   switch (id) {
     case 'owner-unclear':
@@ -306,14 +314,32 @@ function storyQuestion(item, ctx) {
         ...fieldFacts('Owner recommendation'));
     case 'owner-stop':
       return ask('Does the owner still want to defer ' + subject + '?',
-        item.source && excerpt(fields.decision) ? 'The owner recorded a No-go and wrote ' + quote(fields.decision) + '.'
+        excerpt(item.hold) ? 'The owner recorded a No-go and wrote ' + quote(item.hold) + '.'
           : fields['proposed date'] ? 'The owner recorded a No-go. Changing the date alone leaves that decision in place.'
             : 'The latest recommendation on the ticket is No-go. Scheduling it would revisit that decision.',
-        ...fieldFacts('Owner recommendation'), item.source && excerpt(fields.decision) && here('The owner wrote ' + quote(fields.decision) + '.'));
-    case 'launch-gap':
-      return ask('What supports the ' + date(fields['proposed date']) + ' launch?',
-        'No verified decision confirms the timing of ' + subject + ' in the sources available for this review.',
-        here('The ticket proposes ' + date(fields['proposed date']) + ' for launch.'));
+        fact({ ...story, location: 'Description › Owner recommendation' }, '“No-go”'),
+        excerpt(item.hold) && here('The owner wrote ' + quote(item.hold) + '.'));
+    case 'launch-gap': {
+      const proposed = date(fields['proposed date']);
+      const facts = [here('The ticket proposes ' + proposed + ' for launch.')];
+      if (item.reason === 'linked-source-unavailable') {
+        const confirmed = ctx.launches.filter(entry => entry.confirmed);
+        for (const entry of confirmed) {
+          const page = pages.find(p => p.citation.url === entry.url);
+          const record = namedFields(page.text ?? page.citation.passage);
+          const via = sources.get(page.via?.url);
+          if (via) facts.push(fact(via, 'This ticket links to the launch decision.'));
+          facts.push(fact(pageSource(page, 'launch conditions confirmed for'),
+            record.owner + ' confirmed the launch conditions for ' + proposed + '.'));
+        }
+        return ask('Could another decision affect the ' + proposed + ' launch?',
+          confirmed.length ? 'Confluence confirms the conditions for this date. Another linked source was unavailable.'
+            : 'A linked source was unavailable, so the review may have missed a launch condition.', ...facts);
+      }
+      return ask('What supports the ' + proposed + ' launch?', item.reason === 'lookup-incomplete'
+        ? 'TicketAdvisor couldn’t finish checking for a launch decision.'
+        : 'The review found no applicable launch decision for ' + subject + '.', ...facts);
+    }
     case 'date-open': {
       const raw = excerpt('Proposed date: ' + fields['proposed date']);
       return ask('When should ' + subject + ' launch?', 'The proposed date is unclear, so it can’t be compared with the launch plan.',
@@ -324,8 +350,9 @@ function storyQuestion(item, ctx) {
       const target = excerpt(fields['success threshold']);
       if (measure && missing.includes('Success threshold')) {
         const title = /\b(faster|quicker) than\b/i.test(measure) ? 'How much time would the pilot need to save?'
-            : 'What result would justify continuing the pilot for ' + subject + '?';
-        return ask(title, 'The plan says ' + quote(measure) + '. It gives no target for deciding whether to continue.',
+          : /^time to /i.test(measure) ? 'How long should it take to ' + measure.slice(8).replace(/[.!?]$/, '') + '?'
+            : 'What result would count as success for ' + subject + '?';
+        return ask(title, 'The pilot tracks ' + quote(measure) + ' but leaves the target open.',
           ...fieldFacts('Validation'), ...fieldFacts('Success threshold'));
       }
       if (target && missing.includes('Validation')) return ask('How will the team measure success for ' + subject + '?',
@@ -363,8 +390,18 @@ function storyQuestion(item, ctx) {
       return ask('Which part of ' + subject + ' is already covered?',
         'The reuse plan could not be matched to a single verified ticket.',
         here(excerpt(fields.reuse) ? 'The recorded plan is ' + quote(fields.reuse) + '.' : 'The reuse entry is incomplete or ambiguous.'));
+    case 'feedback': {
+      const feedback = excerpt(fields.counterevidence, 200);
+      const concern = feedback ? 'The Story says ' + quote(feedback) : 'The Story records a concern';
+      const measure = item.pilot && excerpt(fields.validation, 90);
+      const why = measure ? concern + '. A pilot could meet its target for ' + quote(measure) + ' and still leave that concern open.'
+        : concern + '. That could change who benefits from ' + subject + '.';
+      return ask(item.action, why, ...fieldFacts('Evidence'), ...fieldFacts('Counterevidence'),
+        ...(item.pilot ? [...fieldFacts('Validation'), ...fieldFacts('Success threshold')] : fieldFacts('Alternatives')));
+    }
     case 'bias':
     case 'demand': {
+      if (item.repeated) return ask(item.action, item.impact, ...fieldFacts('Evidence'), ...fieldFacts('Counterevidence'));
       const facts = [goal];
       if (id === 'demand' && outcome && outcome !== request) {
         facts.push(fact({ ...story, location: 'Outcome' }, '“' + outcome + '”'));
@@ -385,7 +422,7 @@ function storyQuestion(item, ctx) {
         if (value) facts.push(here('The ticket lists ' + quote(value) + ' under ' + key + '.'));
       }
       const prior = planning?.history;
-      if (prior?.source && !prior.inComparison && excerpt(prior.text) &&
+      if (prior?.source && excerpt(prior.text) &&
           (id !== 'demand' || prior.text === fields['prior decisions'])) {
         facts.push(fact(sources.get(prior.source.url) ?? prior.source, 'The earlier record says ' + quote(prior.text) + '.'));
       }
@@ -405,7 +442,7 @@ function storyQuestion(item, ctx) {
           : 'The goal is ' + focus + '. The Story leaves open whether this situation gets in the way.';
         return ask('What happens when ' + item.premise + '?', why, ...facts);
       }
-      return ask(item.action, item.feedback ? 'The ticket also reports ' + quote(item.impact) + '.' : item.impact, ...facts);
+      return ask(item.action, item.impact, ...facts);
     }
   }
 }
@@ -422,66 +459,88 @@ function actionKey(text) {
   return text.replace(/^repeat (?:the )?([a-z]+)$/, '$1 twice');
 }
 
-const instruction = /^(?:(.+?) )?(must not|shall not|cannot|(?:must|ca|do|should|does)n['’]t|do not|should not|never|always|must|shall|required to) (.+)$/i;
+const instruction = /^(?:(.+?) )?(must not|shall not|cannot|(?:must|ca|do|should|does)n['’]t|do not|should not|never|always|must|shall|should|required to) (.+)$/i;
+const oppositeActions = new Map([
+  ['hide', ['show']], ['show', ['hide']], ['exclude', ['include']], ['include', ['exclude']],
+  ['forbid', ['allow']], ['allow', ['forbid']], ['disable', ['enable']], ['enable', ['disable']],
+  ['decrease', ['increase']], ['reduce', ['increase']], ['increase', ['decrease', 'reduce']],
+]);
 
-// Keep actors, objects and conditions in the comparison. Two requirements
-// can use the same verb and still apply to different people or records.
-function opposedCriteria(entries) {
-  const actions = new Map();
-  const conflicts = new Map();
-  for (const entry of entries) {
-    const text = entry.value.toLowerCase().replace(/^[•*-]\s*/, '').replace(/\s+/g, ' ').replace(/[.!]$/, '');
-    const modal = instruction.exec(text);
-    const [, actor = '', verb = '', action = text] = modal ?? [];
-    // “No display names” can mean a particular kind of name. Ask about
-    // this wording only when another rule explicitly asks to show them.
-    const shorthand = !modal && /^no display (.+)$/.exec(text);
-    const negative = Boolean(shorthand) || /not|n['’]t|never/.test(verb);
-    const key = actor + '|' + actionKey(shorthand ? 'show ' + shorthand[1] : action);
-    const prior = actions.get(key);
-    if (prior && prior.negative !== negative) {
-      if (!conflicts.has(key)) conflicts.set(key, { actor, action: negative ? prior.action : action,
-        ambiguous: Boolean(shorthand || prior.shorthand), pair: [prior.entry, entry] });
-    }
-    actions.set(key, { entry, negative, action, shorthand });
-  }
-  return conflicts.values();
+function actionRule(entry) {
+  const text = entry.value.toLowerCase().replace(/^[•*-]\s*/, '').replace(/\s+/g, ' ').replace(/[.!]$/, '').replace(/^to /, '');
+  const modal = instruction.exec(text);
+  const [, subject = '', verb = '', action = text] = modal ?? [];
+  const actor = verb === 'required to' ? subject.replace(/ (?:is|are)$/, '') : subject;
+  const shorthand = !modal && /^no display (.+)$/.exec(text);
+  const negative = Boolean(shorthand) || /not|n['’]t|never/.test(verb);
+  const normalized = actionKey(shorthand ? 'show ' + shorthand[1] : action);
+  const [, verbRoot, object] = /^(\w+) (.+)$/.exec(normalized) ?? [];
+  const opposites = negative ? [] : (oppositeActions.get(verbRoot) ?? []).map(verb => verb + ' ' + object);
+  return { actor, action: normalized, negative, shorthand, opposites, entry };
 }
 
-function acceptanceQuestions(story, passages) {
-  const entries = passages.flatMap(entry => {
-    // Use the same grammar for a second instruction as for a separate
-    // bullet. Keep explanatory sentences and qualifications with their rule.
-    const lines = [];
-    for (const line of entry.value.split('\n')) {
-      const sentences = line.trim().split(/(?<=[.!?])\s+/);
-      if (!sentences[0]) continue;
-      lines.push(sentences[0]);
-      for (const sentence of sentences.slice(1)) {
-        if (instruction.test(sentence) || /^no display /i.test(sentence)) lines.push(sentence);
-        else lines[lines.length - 1] += ' ' + sentence;
-      }
+function opposingRules(entries, other) {
+  const signed = (actor, action, negative) => JSON.stringify([actor, action, negative]);
+  const local = entries.map(actionRule);
+  const actions = new Map();
+  for (const rule of local) {
+    const key = signed(rule.actor, rule.action, rule.negative);
+    if (!actions.has(key)) actions.set(key, rule);
+  }
+  const conflicts = new Map();
+  for (const rule of other ? other.map(actionRule) : local) {
+    const opposite = actions.get(signed(rule.actor, rule.action, !rule.negative)) ?? rule.opposites
+      .map(action => actions.get(signed(rule.actor, action, false))).find(Boolean);
+    if (!opposite) continue;
+    const key = JSON.stringify([rule.actor, ...[rule.action, opposite.action].sort()]);
+    if (conflicts.has(key)) continue;
+    const pair = (other ? [opposite, rule] : [rule, opposite]).map(item => item.entry);
+    conflicts.set(key, { actor: rule.actor, action: rule.action, ambiguous: Boolean(rule.shorthand || opposite.shorthand), pair });
+  }
+  return [...conflicts.values()];
+}
+
+function criterionRules(entries) {
+  return entries.flatMap(entry => {
+    if (entry.unresolved) return [entry];
+    const [first, ...sentences] = entry.value.trim().split(/(?<=[.!?])\s+/);
+    const lines = [first];
+    for (const sentence of sentences) {
+      const verb = sentence.split(' ', 1)[0].toLowerCase();
+      if (instruction.test(sentence) || oppositeActions.has(verb) || /^(?:no )?display /i.test(sentence) || isUnresolved(sentence)) lines.push(sentence);
+      else lines[lines.length - 1] += ' ' + sentence;
     }
     if (lines.length < 2) return [entry];
-    return lines.map(value => ({ value, line: value, custom: entry.custom }));
+    return lines.map(value => ({ ...entry, value, line: value, unresolved: isUnresolved(value) }));
   });
-  const questions = [];
-  const known = entries.filter(e => !isUnresolved(e.value));
-  const open = entries.filter(e => isUnresolved(e.value));
+}
+
+function ruleQuestions(id, conflicts, titleFor, cite) {
+  return conflicts.map(({ actor, action, ambiguous, pair }, index) => {
+    const words = pair.map(entry => excerpt(entry.value, 145));
+    const subject = excerpt(actor, 45);
+    const rule = (!actor || subject) && excerpt(action, 90);
+    const why = !words.every(Boolean) ? 'The two instructions call for opposing behavior.' : ambiguous
+      ? 'The instructions ' + quote(words[0]) + ' and ' + quote(words[1]) + ' may refer to different information.'
+      : 'Following ' + quote(words[0]) + ' would violate ' + quote(words[1]) + '.';
+    const qualifier = conflicts.length > 1 ? ' in conflict ' + (index + 1) : '';
+    return question(id + '-' + (rule && words.every(Boolean) ? JSON.stringify(words) : index),
+      titleFor(rule, subject, qualifier), why, pair.map(cite));
+  });
+}
+
+function acceptanceQuestions(story, entries, outcome) {
+  const known = entries.filter(entry => !entry.unresolved);
+  const open = entries.filter(entry => entry.unresolved);
   const cite = entry => fieldFact(story, 'Acceptance criteria', entry);
-  for (const { actor, action, ambiguous, pair } of opposedCriteria(known)) {
-    const words = pair.map(entry => excerpt(entry.value.replace(/^[•*-]\s*/, ''), 145));
-    const task = excerpt(action, 90);
-    const title = !actor && task && /^(send|email|give|show|mail|offer|display|hide|export|include|exclude|allow|save|delete|share|remove|print|charge|store|require|keep) /.test(task)
-      ? 'Should we ' + task + '?'
-      : 'Which instruction applies to ' + quote(story.label) + '?';
-    const why = words.every(Boolean)
-      ? ambiguous
-        ? 'The instructions ' + quote(words[0]) + ' and ' + quote(words[1]) + ' may refer to different information.'
-        : 'Following ' + quote(words[0]) + ' would violate ' + quote(words[1]) + '.'
-      : 'One instruction requires the same action that the other forbids.';
-    questions.push(question('criteria-' + (task && words.every(Boolean) ? JSON.stringify(words) : questions.length),
-      title, why, pair.map(cite)));
+  const subject = quote(story.label);
+  const title = (action, actor, qualifier) => action ? 'Should ' + (actor || 'we') + ' ' + action + '?'
+    : 'Which instruction applies to ' + subject + qualifier + '?';
+  const questions = ruleQuestions('criteria', opposingRules(known), title, cite);
+  if (open.length && !known.length) {
+    const goal = excerpt(outcome);
+    questions.push(question('validation', 'What result would show that ' + subject + ' works?',
+      (goal ? 'The goal is ' + quote(goal) + '. ' : '') + 'The acceptance criteria leave the expected result open.', open.map(cite)));
   }
   if (open.length && known.length) {
     const location = open[0].custom ? 'The Jira acceptance field' : 'One entry in the description';
@@ -501,13 +560,16 @@ function conflictingEntries(story, passages) {
   const questions = [];
   const subject = quote(story.label);
   for (const [field, [title, why]] of Object.entries({
+    audience: ['Who needs ' + subject + '?', 'The audience determines whose needs this change should meet.'],
+    scope: ['What should ' + subject + ' cover?', 'The scope determines which earlier decisions apply.'],
+    validation: ['How will the team measure ' + subject + '?', 'The choice of measure can change how the team interprets the pilot.'],
     visibility: ['Who should have access in ' + subject + '?', 'The answer determines who can see the information.'],
     'proposed date': ['When should ' + subject + ' launch?', 'There is no single date to compare with the launch plan.'],
     'success threshold': ['Which target applies to the pilot for ' + subject + '?', 'The pilot could pass one target and miss the other.'],
   })) {
     const entries = passages[field] ?? [];
     const distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
-    if (distinct.length < 2) continue;
+    if (distinct.length < 2 || (field === 'validation' && !distinct.some(entry => isUnresolved(entry.value)))) continue;
     const facts = distinct.map(entry => fieldFact(story, field[0].toUpperCase() + field.slice(1), entry));
     const pair = distinct.map(entry => excerpt(entry.value, 75) || (/^tbd$/i.test(entry.value) && 'TBD'));
     const detail = pair.length === 2 && pair.every(Boolean)
@@ -518,25 +580,56 @@ function conflictingEntries(story, passages) {
   return questions;
 }
 
+function repeatedRequirements(story, passages) {
+  const questions = [];
+  const subject = quote(story.label);
+  for (const label of ['User need', 'Outcome']) {
+    const noun = label.toLowerCase();
+    const entries = passages[noun] ?? [];
+    if (entries.length < 2) continue;
+    const open = entries.filter(entry => isUnresolved(entry.value));
+    const cite = entry => fieldFact(story, label, entry);
+    const id = 'entries-' + noun;
+    questions.push(...ruleQuestions(id, opposingRules(entries.filter(entry => !isUnresolved(entry.value))),
+      (action, actor, qualifier) => action ? 'Does the ' + noun + ' call for ' + quote(action) + (actor ? ' for ' + actor : '') + '?'
+        : 'Which ' + noun + ' applies to ' + subject + qualifier + '?', cite));
+    if (open.length) questions.push(question(id, 'What ' + noun + ' is still open for ' + subject + '?',
+      'The repeated field includes an unresolved entry.', entries.map(cite)));
+  }
+  return questions;
+}
+
+function reuseConflicts(story, other, criteria, reuse) {
+  const target = sourceFor(other);
+  const passages = Object.create(null);
+  storyInputs(other, null, passages);
+  const related = criterionRules(acceptanceEntries(other, passages)).filter(entry => !entry.unresolved)
+    .map(entry => ({ ...entry, source: target }));
+  const known = criteria.filter(entry => !entry.unresolved).map(entry => ({ ...entry, source: story }));
+  return ruleQuestions('reuse-criteria-' + other.id, opposingRules(known, related),
+    (action, actor, qualifier) => action ? 'Should ' + (actor || 'we') + ' ' + action + ' when reusing ' + quote(target.label) + '?'
+      : 'Which rule applies to reuse of ' + quote(target.label) + qualifier + '?',
+    entry => fieldFact(entry.source, 'Acceptance criteria', entry))
+    .map(entry => ({ ...entry, facts: [...entry.facts, ...reuse] }));
+}
+
 export function panelReview(review, issue, visible, pages) {
   const issues = new Map(visible.map(entry => [issueCitation(entry)?.url, entry]));
   const sources = new Map(visible.map(entry => [issueCitation(entry)?.url, sourceFor(entry)]));
   const story = sourceFor(issue);
   if (!story) return { kind: 'unavailable' };
-  const fields = storyInputs(issue);
   const planning = review.graph.planning;
   const passages = Object.create(null);
-  const ctx = { fields, story, subject: quote(story.label), planning, sources, pages, passages };
+  const fields = storyInputs(issue, null, passages);
+  const ctx = { fields, story, subject: quote(story.label), planning, sources, pages, passages, launches: review.snapshot.launches };
   const active = review.findings.filter(item => ['warning', 'critical'].includes(item.severity));
   const description = documentText(issue.fields.description).trim();
-  namedFields(description, null, passages);
-  const custom = documentText(issue.fields.acceptanceCriteria).trim();
-  if (custom) (passages['acceptance criteria'] ??= []).push({ line: custom, value: custom, custom: true });
-  const criteria = acceptanceQuestions(story, passages['acceptance criteria'] ?? []);
-  const questions = [...conflictingEntries(story, passages), ...criteria];
+  const entries = criterionRules(acceptanceEntries(issue, passages));
+  const criteria = acceptanceQuestions(story, entries, fields.outcome);
+  const questions = [...conflictingEntries(story, passages), ...repeatedRequirements(story, passages), ...criteria];
   const conflicts = field => questions.some(entry => entry.id === 'entries-' + field);
-  for (const item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {
-    if (item.id === 'overlap' || item.id.startsWith('jira-link-')) continue;
+  for (let item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {
+    if (item.id === 'overlap') continue;
     if (item.id === 'need') {
       if (isUnresolved(description) && isUnresolved(fields['acceptance criteria'])) {
         questions.push(question('need', 'What would a successful attempt look like for ' + quote(story.label) + '?',
@@ -544,14 +637,27 @@ export function panelReview(review, issue, visible, pages) {
           [fact(story, description ? 'The description says “' + description + '”.' : 'The description is empty.')]));
         continue;
       }
+      const missing = item.missing.filter(field => !conflicts(field.toLowerCase()));
+      if (!missing.length) continue;
+      item = { ...item, missing };
     }
     if ((item.id === 'access' && conflicts('visibility')) ||
         (item.id === 'validation' && criteria.length) ||
-        (item.id === 'pilot' && conflicts('success threshold'))) continue;
+        (item.id === 'pilot' && (conflicts('success threshold') || conflicts('validation')))) continue;
     if (item.id === 'validation' && (issue.fields.acceptanceUnavailable ||
         (isUnresolved(description) && questions.some(entry => entry.id === 'need')))) continue;
     const entry = storyQuestion(item, ctx);
     if (entry) questions.push(entry);
+  }
+  const bias = review.findings.find(item => item.id === 'bias');
+  const openEvidence = 'evidence' in fields && bias.missing.includes('Evidence') && !bias.repeated;
+  if ((bias.evidenceKind || openEvidence) && !planning?.demand && !active.some(item => item.id === 'feedback')) {
+    const why = bias.evidenceKind === 'simulation'
+      ? 'A drill shows what can happen. It leaves open how often people encounter this during normal use.'
+      : bias.evidenceKind === 'assumption' ? 'The ticket describes an assumption. A concrete example would show who encounters this problem.'
+        : 'The ticket leaves the evidence open. An example from a user would show where the current process falls short.';
+    questions.push(question('observation', 'What have users experienced with ' + ctx.subject + '?', why,
+      passages.evidence.map(entry => fieldFact(story, 'Evidence', entry))));
   }
   const gaps = [];
   if (issue.fields.acceptanceUnavailable) {
@@ -564,14 +670,27 @@ export function panelReview(review, issue, visible, pages) {
     if (other.fields.acceptanceUnavailable) {
       gaps.push('The Jira acceptance field for ' + quote(sourceFor(other).label) + ' was unavailable for comparison.');
     }
-    const relation = active.find(item => item.id === 'jira-link-' + other.id);
-    const reused = row.reused || row.severity === 'positive';
+    const { reused } = row;
+    const reuse = reused ? (passages.reuse ?? []).map(entry => fieldFact(story, 'Reuse', entry)) : [];
+    if (reused && !row.comparison.titleOnly) questions.push(...reuseConflicts(story, other, entries, reuse));
     const access = accessQuestion(row.comparison, issue, other);
-    const entry = comparisonQuestion(row, issue, other, relation, reused, access);
+    if (access) access.facts.push(...reuse);
+    const entry = comparisonQuestion(row, issue, other, access);
     if (entry) questions.push(entry);
     if (access && entry?.id !== access.id) questions.push(access);
   }
+  if (review.graph.status === 'unavailable') gaps.push('Teamwork Graph was unavailable. Related Stories may be missing.');
+  else if (!review.graph.compared) gaps.push('AI could not verify all related Stories. Some overlaps may be missing.');
   if (review.graph.lead) gaps.push('A possible match lacked enough detail to confirm an overlap.');
   const limited = gaps.length > 0 || !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
+  // A shared title needs a visible distinction even after the evidence is collapsed.
+  const counts = new Map();
+  for (const item of questions) counts.set(item.title, (counts.get(item.title) ?? 0) + 1);
+  for (const [index, item] of questions.entries()) {
+    if (counts.get(item.title) > 1) {
+      const source = item.facts.find(f => f.source.url !== story.url)?.source;
+      item.context = 'Question ' + (index + 1) + (source ? ' · ' + source.label : '');
+    }
+  }
   return { kind: 'review', story, questions, limited, gaps };
 }

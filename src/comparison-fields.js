@@ -25,3 +25,7 @@ export function comparisonFields(issue) {
 export function comparisonConflict(fields, other) {
   return Boolean(fields && other && fields.every((value, index) => value !== other[index]));
 }
+
+export function sameScope(fields, other) {
+  return Boolean(fields && other && fields.every((value, index) => value === other[index]));
+}

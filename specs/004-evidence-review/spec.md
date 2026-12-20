@@ -23,6 +23,9 @@ A product owner comparing a saved request with earlier work needs to know which 
 | A measurement has no target, a field is explicitly unresolved, or a proposed fix assumes a failure | Ask about the missing detail in this task. Separate observed failures from a hypothetical risk. |
 | Two values compete for the same date, access rule or pilot target | Quote each value. Ask which applies without selecting the last one by default. Compatible acceptance criteria can coexist. |
 | Two acceptance instructions require opposite actions | Ask one question per conflicting pair. Put both lines under that question with their field names. Keep an unrelated blank or unresolved entry separate. Changing the recipient or the object can remove the conflict. |
+| A user need or outcome appears more than once | Surface opposing actions on the same object or an unresolved entry. Keep compatible entries together. |
+| The same evidence field appears twice | Quote both observations. Ask which one applies before comparing rates. |
+| An owner writes No-go and adds an explanation on the following line | Keep the hold question. Quote the reason only when it meets the same limits as a saved hold note. |
 | AI suggests a match without enough supporting detail | Explain that overlap remains uncertain. Do not call the tickets duplicates or show green. |
 | A requirement changed after a private comparison | Name the edited field and show its current words alongside the earlier note when safe. Keep the reason private and let the reader reconsider it. |
 | Nothing to ask after the available comparisons complete | Show one green **All good**. This says nothing about priority, approval or whether the idea is novel. |

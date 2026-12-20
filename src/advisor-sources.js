@@ -1,6 +1,6 @@
 import api, { route } from '@forge/api';
 import { documentText, hasIssueLink, issueCitation, issueLinkTarget, storyQuote } from './advisor.js';
-import { comparisonConflict, comparisonFields } from './comparison-fields.js';
+import { comparisonConflict, comparisonFields, sameScope } from './comparison-fields.js';
 
 const commonWords = new Set([
   'allow', 'allows', 'want', 'with', 'from', 'their', 'that', 'this', 'into', 'user', 'users',
@@ -44,7 +44,7 @@ const vagueWords = new Set([...filler, 'only', 'more', 'one', 'within', 'other',
 
 function matchKind(issue, fields, candidate) {
   const other = comparisonFields(candidate);
-  if (fields && other && fields.every((value, i) => value === other[i])) return 'structured';
+  if (sameScope(fields, other)) return 'structured';
   return hasIssueLink(issue, candidate) ? 'linked' : 'title';
 }
 
@@ -309,7 +309,6 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
     async evidence(issue, settings) {
       if (background) throw new Error('Background evidence discovery is disabled');
       let complete = true;
-      const coverage = ['The standard Jira review searches up to 20 recent issues in the enrolled project. It inspects up to six candidates, four explicit issue links, and three linked Confluence pages.'];
       const title = titleTerms(issue.fields.summary);
       const terms = [...title].sort((left, right) => right.length - left.length).slice(0, 4);
       let matches = [];
@@ -318,23 +317,18 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         const result = await read(await actor.requestJira(route`/rest/api/3/search/jql`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jql, fields: issueFields.split(','), maxResults: 20 }) }));
         if (result?.issues && result.isLast !== false && !result.nextPageToken) matches = result.issues;
         else { complete = false; matches = result?.issues ?? []; }
-        coverage.push(`Searched title terms: ${terms.join(', ')}. The search includes open and completed work visible to you.`);
-      } else { complete = false; coverage.push('No usable search terms in the title.'); }
-      const searchCount = matches.length;
+      } else complete = false;
       const request = comparisonTerms(issue.fields.summary);
       const fields = comparisonFields(issue);
       matches = matches.map(candidate => {
         const summary = candidate.fields?.summary;
         const other = candidate.fields && comparisonFields(candidate);
-        const exact = fields && other && fields.every((value, index) => value === other[index]);
+        const exact = sameScope(fields, other);
         const literal = hasTitleOverlap(title, summary);
         const known = literal && (exact || hasIssueLink(issue, candidate));
         return { candidate, score: known ? Infinity : titleScore(request, comparisonTerms(summary), literal) };
       }).filter(entry => entry.score > 0)
         .sort((left, right) => right.score - left.score).map(entry => entry.candidate);
-      if (matches.length !== searchCount) {
-        coverage.push(`Screened out ${searchCount - matches.length} keyword hits without a strong title match. Graph can check differently worded work.`);
-      }
       const linkedIds = [...new Set((issue.fields.issuelinks ?? []).map((link) => issueLinkTarget(link)?.id).filter(Boolean))];
       if (linkedIds.length > 4) complete = false;
       const requestedLinks = linkedIds.slice(0, 4);
@@ -356,7 +350,6 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       }
       if (discovered.size > 6) complete = false;
       const candidates = [...discovered.values()].slice(0, 6);
-      if (!issueCitation(issue)) coverage.push('The site URL could not be verified. Citation links and Confluence discovery are unavailable.');
       const pageSources = candidates.filter(candidate => matchKind(issue, fields, candidate) !== 'title');
       const linked = await linkedPages(issue, [issue, ...pageSources]);
       complete &&= linked.complete;
@@ -375,10 +368,8 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
         .map((page) => ({ ...page, origins: page.origins.filter((id) => readableOrigins.has(id)) }))
         .filter(({ origins }) => origins.length);
       complete &&= pages.length === linked.pages.length;
-      if (!pages.length) coverage.push('The standard Jira review found no current readable linked Confluence page.');
-      coverage.push('Only accessible, unchanged sources are shown. Some sources may be omitted or unavailable; no hidden titles, URLs, or excerpts are returned. Evidence beyond the quoted passage requires opening the source.');
       const pageGap = !linked.complete || pages.length !== linked.pages.length;
-      return { issues, pages, checkedPageIds: linked.checkedPageIds, pageGap, complete, coverage };
+      return { issues, pages, checkedPageIds: linked.checkedPageIds, pageGap, complete };
     },
   };
 }
