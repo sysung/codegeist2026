@@ -4,10 +4,10 @@
 
 ## Current development build
 
-**Development 3.80** · [Owner recording guide](rehearsal/owner-recording.md) · [What the three judges found](rehearsal/owner-feedback.md)
+**Development 3.81** · [Owner recording guide](rehearsal/owner-recording.md) · [What the three judges found](rehearsal/owner-feedback.md)
 
 - **Jira** · We checked [seven sandbox Stories](rehearsal/informational-review.md) in development 3.66.
-- **Local Forge panel** · [The invoice replay](rehearsal/panel-replay.md) shows how a dependency and an access difference each lead to their own evidence. The owner can clear one question without losing the other.
+- **Local Forge panel** · [The launch replay](rehearsal/panel-replay.md) follows a Graph match through the earlier Jira Story to a Confluence heading. It shows which question clears after each edit and what happens when the viewer loses access.
 - **Service responses** · We simulated Jira search, Teamwork Graph and the model to check which question survived a missed result. We also checked that losing access to the decision removed green.
 - **Still open** · Verify the original records, return path and Refresh in a signed-in browser on the current development build.
 

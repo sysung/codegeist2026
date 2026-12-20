@@ -270,9 +270,12 @@ function decisionQuestion(finding, fields, story, sources, pages) {
 }
 
 function pageSource(page, field) {
-  const heading = excerpt(page?.sections?.[field]);
+  if (!page?.citation) return null;
+  const heading = excerpt(page.sections?.[field]);
   const location = [heading, page?.version && 'v' + page.version].filter(Boolean).join(' · ');
-  return { ...page?.citation, location, url: (heading && page?.sectionUrls?.[heading]) || page?.citation?.url };
+  const section = heading && page?.sectionUrls?.[heading];
+  return { ...page.citation, location, url: section || page.citation.url,
+    label: section ? page.citation.label : page.citation.label + ' (page)' };
 }
 
 function fieldFact(story, label, { line, value, custom }) {
@@ -357,10 +360,11 @@ function storyQuestion(item, ctx) {
       const facts = [goal];
       const page = pages.find(page => !page.via && page.context);
       const context = page?.context;
-      const linked = context && excerpt(context.sentence, 185) && excerpt(context.heading) && excerpt(context.text, 185);
+      const linked = context?.url && excerpt(context.sentence, 185) && excerpt(context.heading) && excerpt(context.text, 185);
       if (linked) {
         facts[0] = here('The Story says ' + quote(context.text) + '.');
-        facts.push(fact({ url: context.url, label: context.heading, location: 'Guide' }, '“' + context.sentence + '”'));
+        const label = context.heading + (context.url.includes('#') ? '' : ' (page)');
+        facts.push(fact({ url: context.url, label, location: 'Guide' }, '“' + context.sentence + '”'));
       }
       for (const key of ['evidence', 'counterevidence', 'alternatives']) {
         const value = excerpt(fields[key], 230);
@@ -401,6 +405,8 @@ function actionKey(text) {
   return text.replace(/^repeat (?:the )?([a-z]+)$/, '$1 twice');
 }
 
+const instruction = /^(?:(.+?) )?(must not|shall not|cannot|(?:must|ca|do|should|does)n['’]t|do not|should not|never|always|must|shall|required to) (.+)$/i;
+
 // Keep actors, objects and conditions in the comparison. Two requirements
 // can use the same verb and still apply to different people or records.
 function opposedCriteria(entries) {
@@ -408,7 +414,7 @@ function opposedCriteria(entries) {
   const conflicts = new Map();
   for (const entry of entries) {
     const text = entry.value.toLowerCase().replace(/^[•*-]\s*/, '').replace(/\s+/g, ' ').replace(/[.!]$/, '');
-    const modal = /^(?:(.+?) )?(must not|shall not|cannot|(?:must|ca|do|should|does)n['’]t|do not|should not|never|always|must|shall|required to) (.+)$/.exec(text);
+    const modal = instruction.exec(text);
     const [, actor = '', verb = '', action = text] = modal ?? [];
     // “No display names” can mean a particular kind of name. Ask about
     // this wording only when another rule explicitly asks to show them.
@@ -427,7 +433,18 @@ function opposedCriteria(entries) {
 
 function acceptanceQuestions(story, passages) {
   const entries = passages.flatMap(entry => {
-    const lines = entry.value.split(/\n|(?<=[.!?])\s+(?=(?:always|never|do not|don['’]t)\s)/i).map(line => line.trim()).filter(Boolean);
+    // Use the same grammar for a second instruction as for a separate
+    // bullet. Keep explanatory sentences and qualifications with their rule.
+    const lines = [];
+    for (const line of entry.value.split('\n')) {
+      const sentences = line.trim().split(/(?<=[.!?])\s+/);
+      if (!sentences[0]) continue;
+      lines.push(sentences[0]);
+      for (const sentence of sentences.slice(1)) {
+        if (instruction.test(sentence) || /^no display /i.test(sentence)) lines.push(sentence);
+        else lines[lines.length - 1] += ' ' + sentence;
+      }
+    }
     if (lines.length < 2) return [entry];
     return lines.map(value => ({ value, line: value, custom: entry.custom }));
   });

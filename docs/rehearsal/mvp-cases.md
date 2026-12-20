@@ -13,7 +13,7 @@ The original 30 manual cases cover three quiet controls, eight single issues, th
 
 ## Start with a clean Story
 
-Paste the text below into Description. Leave any separate acceptance field empty for this exercise. A saved value in that field takes precedence.
+Paste the text below into Description. Leave any separate acceptance field empty for this exercise. TicketAdvisor can compare instructions in both places. If the configured field is unreadable, the panel names the affected Story and withholds green.
 
 ```text
 Audience: Students

@@ -6,6 +6,15 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## After the last vote · development 3.81
+
+“Always show names. Must not show names.” produced no question on the judged build. We changed the sentence reader to use the same instruction patterns as a list. In the local Forge panel it now asks **Should we show names?**
+
+- **View evidence 1** showed both sentences under **Description › Acceptance criteria**. Both linked to **Export attendance list**.
+- **Back to question 1** returned to the names question. Changing the second sentence to “Must not show balances” and refreshing showed **All good**. Different actors also stayed separate.
+- **Lab release plan (page)** identified the page fallback when a heading was missing, malformed or ambiguous. A valid copied heading retained its original fragment. The guest-list guide used the same distinction.
+- The simulated launch review below ran again, including loss and restoration of access. These checks used the local renderer and simulated services. No signed-in browser observation or additional judge score was recorded.
+
 ## From a Graph match to a launch decision · development 3.80
 
 We connected the viewer resolver to the installed Forge UI Kit renderer locally. Jira search returned no candidates. Simulated Teamwork Graph supplied the timetable Story, the model selected it, and the earlier Story linked to a Confluence decision. These were simulated service responses, including the 403 below. The controls and source-selection code were the app’s own.
