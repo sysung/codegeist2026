@@ -1,6 +1,8 @@
 # TicketAdvisor judge rehearsal
 
-**Final round 50 of 50** · Judges scored development 3.80 **9, 9 and 8 out of 10**. The mean was **8.67/10**. All three wanted signed-in browser evidence. Development 3.81 fixes the missed contradiction and labels links that open a whole page. It received [local checks](panel-replay.md) only. The unanimous 10/10 target remains unmet.
+[**Additional round 51 · 3.85**](round-51.md) · 8, 9 and 7 out of 10. The mean fell to **8.00/10**. All three judges wanted to see the exact source and the return to the question.
+
+**Original series · round 50 of 50** · Judges scored development 3.80 **9, 9 and 8 out of 10**. The mean was **8.67/10**. All three wanted signed-in browser evidence. Development 3.81 fixes the missed contradiction and labels links that open a whole page. It received [local checks](panel-replay.md) only. The unanimous 10/10 target remains unmet.
 
 Three independent model judges score each build out of ten. Each judge explains the deductions. The [internal UI rubric](judge-brief.md) focuses on how the owner reads and verifies a question. See the [official Codegeist criteria](https://codegeist2026.devpost.com/#judging-criteria) and [submission checklist](../submission.md) separately.
 
@@ -21,8 +23,9 @@ Three independent model judges score each build out of ten. Each judge explains 
 | [48 · 3.78](owner-feedback.md#round-48--80010) | 7 | 9 | 8 | 8.00 | A placeholder hid a separate conflict on the same Story. |
 | [49 · 3.79](owner-feedback.md#round-49--76710) | 7 | 9 | 7 | 7.67 | A missing field and a contracted prohibition could each yield green. |
 | [50 · 3.80](owner-feedback.md#round-50--86710) | 9 | 9 | 8 | 8.67 | The mixed Graph and Jira replay worked locally. Browser proof and a same-paragraph contradiction cost points. |
+| [51 · 3.85](round-51.md) | 8 | 9 | 7 | 8.00 | Signed-in Jira showed Dismiss and Undo. Missing acceptance criteria could still produce green. |
 
-The latest rounds use [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
+Rounds 39 through 50 used [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
 
 ## How to score each new round
 

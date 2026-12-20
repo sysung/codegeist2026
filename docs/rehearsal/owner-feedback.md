@@ -1,8 +1,10 @@
 # Can the owner verify the question?
 
-**Final round 50 of 50** · Judges scored development 3.80 **9, 9 and 8 out of 10**. The mean was **8.67/10**. All three wanted signed-in browser evidence. Development 3.81 fixes the missed contradiction and labels links that open a whole page. It received [local checks](panel-replay.md) only. The unanimous 10/10 target remains unmet.
+[**Additional round 51 · 3.85**](round-51.md) · 8, 9 and 7 out of 10. The mean fell to **8.00/10**. All three judges wanted to see the exact source and the return to the question.
 
-Three independent model judges reviewed each revision blind. Each used the [same five criteria](judge-brief.md). The marks below run from zero to two per criterion. Each judge has one vote. The mean is the sum of the three totals divided by three. Separate feedback reviewers helped choose which change to try. They had no product vote.
+**Original series · round 50 of 50** · Judges scored development 3.80 **9, 9 and 8 out of 10**. The mean was **8.67/10**. All three wanted signed-in browser evidence. Development 3.81 fixes the missed contradiction and labels links that open a whole page. It received [local checks](panel-replay.md) only. The unanimous 10/10 target remains unmet.
+
+The tables below cover rounds 39 through 50. Three independent model judges reviewed each revision blind. Each used the [same five criteria](judge-brief.md). The marks below run from zero to two per criterion. Each judge has one vote. The mean is the sum of the three totals divided by three. Separate feedback reviewers helped choose which change to try. They had no product vote.
 
 The judges had source, [local Forge interactions](panel-replay.md), [earlier sandbox observations](informational-review.md) and screenshots from 3.65 and 3.66. They did not have a live Jira session on the revisions below. A missing observation is a gap in the evidence. It does not establish that navigation failed.
 
