@@ -79,6 +79,13 @@ function pageId(value, origin) {
   } catch { return null; }
 }
 
+function headingMatches(url, heading) {
+  if (!url.hash) return false;
+  try {
+    return decodeURIComponent(url.hash.slice(1)).replace(/-/g, ' ') === heading.replace(/-/g, ' ');
+  } catch { return false; }
+}
+
 // Only quote the section explicitly linked by the author of this Story.
 function productContext(issue, origin, id, content) {
   const paragraphs = (issue.fields.description?.content ?? []).filter(node =>
@@ -93,6 +100,7 @@ function productContext(issue, origin, id, content) {
   if (!heading || matches.length !== 1) return null;
   const section = new URL(urls[0]);
   section.search = section.pathname === '/wiki/pages/viewpage.action' ? '?pageId=' + id : '';
+  if (!headingMatches(section, heading)) section.hash = '';
   // Preserve a copied Confluence heading link. A heading alone cannot tell us the anchor.
   // Compare individual statements. Combining the whole Story lets unrelated
   // mentions of the same roles and features swamp the actual point of concern.
@@ -151,9 +159,7 @@ function sectionLinks(page, urls, origin) {
     if (pageId(value, origin) !== page.id) continue;
     const url = new URL(value);
     if (!url.hash) continue;
-    let anchor;
-    try { anchor = decodeURIComponent(url.hash.slice(1)).replace(/-/g, ' '); } catch { continue; }
-    const headings = [...new Set(Object.values(page.sections))].filter(name => name.replace(/-/g, ' ') === anchor);
+    const headings = [...new Set(Object.values(page.sections))].filter(name => headingMatches(url, name));
     if (headings.length !== 1) continue;
     url.search = url.pathname === '/wiki/pages/viewpage.action' ? '?pageId=' + page.id : '';
     result[headings[0]] = url.href;

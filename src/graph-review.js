@@ -223,7 +223,7 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
     ...graph,
     ...(unconfirmed && { lead: { label: unconfirmed.key, url: issueCitation(unconfirmed).url,
       request: request.length > 100 ? request.slice(0, 97).trimEnd() + '…' : request } }),
-    status: partial ? 'partial' : graph.status,
+    status: partial || lead ? 'partial' : graph.status,
     compared: modelComplete && !candidateChanged && matches.every(({ candidate }) => modelMatches.has(candidate.id)),
     matches: freshMatches.filter(({ basis }) => basis !== 'lead').map(({ candidate, basis }) => {
       const current = freshCandidates.get(candidate.id);

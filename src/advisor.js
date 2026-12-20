@@ -44,7 +44,7 @@ export function namedFields(text, duplicates, passages) {
       if (passages) {
         const entry = passages[active].at(-1);
         entry.line += ' ' + line.trim();
-        entry.value = result[active];
+        entry.value = [entry.value, line.trim()].filter(Boolean).join('\n');
       }
     }
   }
@@ -236,7 +236,9 @@ function relatedRecord(fields, duplicates, related) {
 function comparableRule(field, value) {
   const text = value.toLowerCase();
   if (field !== 'visibility') return text;
-  return text.replace(/\s+/g, ' ').replace(/\.$/, '').replace(/\b(see|view|open|read) the /, '$1 ');
+  return text.replace(/\s+/g, ' ').replace(/\.$/, '')
+    .replace(/^(only [\p{L} -]+?|everyone|anyone) (?:can )?(?:see|view) (?:the )?/u, '$1 see ')
+    .replace(/\b(open|read) the /, '$1 ');
 }
 
 export function compareStories(issue, related, { includeHistory = true } = {}) {

@@ -387,6 +387,27 @@ function storyQuestion(item, ctx) {
   }
 }
 
+// Keep actors, objects and conditions in the comparison. Two requirements
+// can use the same verb and still apply to different people or records.
+function opposedCriteria(entries) {
+  const actions = new Map();
+  const conflicts = new Set();
+  for (const entry of entries) {
+    const text = entry.value.toLowerCase().replace(/^[•*-]\s*/, '').replace(/\s+/g, ' ').replace(/[.!]$/, '');
+    const modal = /^(?:(.+?) )?(must not|shall not|cannot|mustn’t|mustn't|can't|do not|never|always|must|shall|required to) (.+)$/.exec(text);
+    const [, actor = '', verb = '', action = text] = modal ?? [];
+    const negative = /not|n['’]t|never/.test(verb);
+    const key = actor + '|' + action.replace(/^repeat (?:the )?([a-z]+)$/, '$1 twice');
+    const prior = actions.get(key);
+    if (prior && prior.negative !== negative) {
+      conflicts.add(prior.entry);
+      conflicts.add(entry);
+    }
+    actions.set(key, { entry, negative });
+  }
+  return [...conflicts];
+}
+
 function conflictingEntries(story, passages) {
   const questions = [];
   const subject = quote(story.label);
@@ -396,28 +417,25 @@ function conflictingEntries(story, passages) {
     'success threshold': ['Which target applies to the pilot for ' + subject + '?', 'The pilot could pass one target and miss the other.'],
     'acceptance criteria': ['What should happen in ' + subject + '?', 'The team could follow one instruction and miss the other.'],
   })) {
-    const entries = passages[field] ?? [];
-    const distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
-    if (distinct.length < 2) continue;
+    let entries = passages[field] ?? [];
     if (field === 'acceptance criteria') {
-      // A list of complementary criteria is ordinary. Only flag opposite instructions
-      // about a shared term or a requirement explicitly left open.
-      const negative = distinct.filter(e => /\b(never|must not|cannot|do not|mustn’t|can't)\b/i.test(e.value));
-      const positive = distinct.filter(e => !negative.includes(e) && /\b(always|must|shall|required)\b/i.test(e.value));
-      const instruction = /\b(?:never|must not|cannot|do not|mustn’t|can't|always|must|shall|required to)\s+([a-z]+)\b/i;
-      const opposed = negative.some(a => positive.some(b => {
-        const left = instruction.exec(a.value)?.[1].toLowerCase();
-        const right = instruction.exec(b.value)?.[1].toLowerCase();
-        if (!left || !right) return false;
-        const words = value => value.toLowerCase().split(/\W+/);
-        if (left !== right) return words(b.value).includes(left) || words(a.value).includes(right);
-        return words(a.value).some(word => word.length >= 4 && word !== left &&
-          !['never', 'must', 'cannot', 'when', 'that', 'should', 'user', 'users', 'they'].includes(word) && words(b.value).includes(word));
-      }));
-      if (!opposed && !distinct.some(e => isUnresolved(e.value))) continue;
+      entries = entries.flatMap(entry => {
+        const lines = entry.value.split('\n').map(line => line.trim()).filter(Boolean);
+        if (lines.length < 2) return [entry];
+        return lines.map(value => ({ value, line: value, custom: entry.custom }));
+      });
     }
-    const values = distinct.map(entry => excerpt(entry.line));
-    const facts = [...new Set(values)].map(line => fact(story, line ? '“' + line + '”' : 'See the ' + field + ' entry in Jira.'));
+    let distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
+    if (distinct.length < 2) continue;
+    if (field === 'acceptance criteria' && !distinct.some(e => isUnresolved(e.value))) {
+      distinct = opposedCriteria(distinct);
+      if (!distinct.length) continue;
+    }
+    const facts = distinct.map(entry => {
+      const line = excerpt(entry.line);
+      const location = entry.custom ? 'Jira acceptance criteria' : 'Description';
+      return fact({ ...story, location }, line ? '“' + line + '”' : 'See the ' + field + ' entry in Jira.');
+    });
     const pair = distinct.map(entry => excerpt(entry.value, 55) || (/^tbd$/i.test(entry.value) && 'TBD'));
     const detail = pair.length === 2 && pair.every(Boolean)
       ? 'The ticket lists both ' + quote(pair[0]) + ' and ' + quote(pair[1]) + '. '
@@ -440,7 +458,7 @@ export function panelReview(review, issue, visible, pages) {
   const description = documentText(issue.fields.description).trim();
   namedFields(description, null, passages);
   const custom = documentText(issue.fields.acceptanceCriteria).trim();
-  if (custom) (passages['acceptance criteria'] ??= []).push({ line: 'Jira acceptance criteria: ' + custom, value: custom });
+  if (custom) (passages['acceptance criteria'] ??= []).push({ line: custom, value: custom, custom: true });
   const questions = conflictingEntries(story, passages);
   const conflicts = field => questions.some(entry => entry.id === 'entries-' + field);
   for (const item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {

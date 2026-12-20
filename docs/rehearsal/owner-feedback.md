@@ -87,3 +87,15 @@ The feedback reviewer chose B’s live check. The maintainer chose C’s access 
 | C | 2 | 1 | 1 | 2 | 2 | 8/10 | Different wording does not prove two sets of records exist. Ask if the information overlaps. |
 
 Both feedback reviewers chose C’s question with A’s original quotes. We reproduced the contradictory wording. B’s current browser check still needs a signed-in session.
+
+## Round 46 · 8.00/10
+
+[Development 3.76](https://github.com/sysung/codegeist2026/commit/2bb9a94eea18104ec63b9291812fa55a45aa3420) asked whether invoice totals and individual invoices contain the same information.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 1 | 7/10 | An unverified Graph suggestion could disappear behind green. A copied guide link could retain a fragment for another heading. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The invoice article variation and conditional access question make sense. Current browser navigation still lacks proof. |
+| C | 2 | 1 | 1 | 2 | 2 | 8/10 | “Only collectors see” and “Only collectors can view” can describe the same rule. Avoid implying a permission change. |
+
+The independent feedback reviewer preferred C’s bounded wording case. The maintainer preferred A after reproducing the false green with simulated Graph and model responses. We addressed both, checked the guide fragment, and kept B’s live navigation requirement.

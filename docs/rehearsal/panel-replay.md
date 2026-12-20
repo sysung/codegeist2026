@@ -6,6 +6,21 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## When the model suggests a weak match · development 3.77
+
+We replayed the viewer review with no Jira search result. The simulated Graph service returned an account settings request with the same audience as the invoice export, but a different task and outcome. The simulated model selected that key. Previously the panel had zero questions and complete coverage. Now it has zero questions and limited coverage. The weak suggestion cannot establish overlap. With no suggestion and a complete search, the review stayed clear.
+
+| Other local input | Result |
+| --- | --- |
+| Only collectors see individual invoices. Only collectors can view the individual invoices. | No difference in access. The same audience and object matter. |
+| Guest list guide with the copied fragment `#Who-sees-a-guest-list%3F` | The resulting URL kept the supplied heading. A different or malformed fragment fell back to the page. Denied access removed the quote and link. |
+| Never display the card number. Always display the card type. | No question. A common verb does not make the objects identical. |
+| Never email the roster to students. Always email it to organizers. | No question. The groups differ. |
+| Never email the roster to students. Always email the roster to students. | One question with both instructions. |
+| Do not share the guest list. Share the guest list. | One question for repeated criteria or separate bullet lines. |
+
+These examples exercise labeled criteria and simple wording patterns. The panel cannot validate all natural-language requirements.
+
 ## When the wording alone changes · development 3.76
 
 The previous version could describe “individual invoices” and “the individual invoices” as two different objects. We ran these local variations with an agreed storage reuse plan.
