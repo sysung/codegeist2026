@@ -6,7 +6,7 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
-## Local interaction record · development 3.72
+## Local interaction record · development 3.73
 
 We opened the panel using the installed Forge React reconciler. We invoked its actual button and form handlers and inspected the resulting Forge component tree. The local bridge supplied fictional Stories, an in-memory note store and simulated source access. Review generation and note comparison used the project functions. No data was written to Jira or Confluence.
 
@@ -46,9 +46,19 @@ These titles describe the local records. The [earlier sandbox run](informational
 
 ### Can the same change cover different readers?
 
-We replayed the two invoice requests with the same audience and different visibility rules. The panel asked “Could ‘Download outstanding balances’ cover both access rules?” It quoted “Only collectors see the individual invoice” beside “Everyone can see the totals”. Each rule linked to its own Story. On development 3.71, changing the second audience to Supervisors yielded a question about Collections staff and Supervisors. Adding a Jira dependency changed the question to “Does ‘Download outstanding balances’ still depend on this work?” The source named the direction of the link.
+We replayed the two invoice requests with the same audience and different visibility rules. The panel asked “Can ‘Download outstanding balances’ respect both access rules?” It quoted “Only collectors see the individual invoice” beside “Everyone can see the totals”. Each rule linked to its own Story. On development 3.71, changing the second audience to Supervisors yielded a question about Collections staff and Supervisors. Adding a Jira dependency changed the question to “Does ‘Download outstanding balances’ still depend on this work?” The source named the direction of the link.
 
 In 3.72 we made access differences take precedence over audience differences. We also added an explicit plan to reuse invoice storage. Before the fix, the panel was green despite “Only collectors see individual invoices” versus “Anyone can open individual invoices”. Now the question about both access rules stays open. Agreeing to share storage does not establish who can read the invoices.
+
+### What could change for a reader?
+
+The same invoice example on 3.73 ended with “If both use the broader rule, people other than collectors could see individual invoices.” When the second rule covered account totals instead, the review did not claim those readers would see individual invoices. The dependency example now names the work a delay could affect.
+
+### Does counting something make it a success?
+
+The fictitious refund pilot said “Count customers who are charged twice.” The previous question treated a higher count as a success. The current question asks what result would justify continuing the pilot. Evidence quotes the saved measure. Changing the input to “Count students who find the room offline” preserved the same neutral treatment. The owner supplies the target.
+
+We also replayed an invoice Story with an explicit TBD outcome. Evidence showed that entry instead of treating missing headings as unresolved decisions. A different Story contained both Go and No-go. Both entries appeared with the question about which recommendation applies.
 
 ### What happens to a copied section link?
 

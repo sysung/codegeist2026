@@ -39,3 +39,15 @@ A credited specificity. C deducted for the scope of green. The mean stayed flat.
 | C | 2 | 1 | 1 | 2 | 2 | 8/10 | “The Jira link changed” replaced the direction when a note existed. Show which ticket depends on which, with the saved reason. |
 
 Both feedback reviewers chose C’s exact example. A supplied the scheduling consequence. B’s live check is still outstanding. We reproduced the issue after saving a note. Dropping the note would have lost the reader’s reasoning.
+
+## Round 42 · 8.00/10
+
+[Development 3.72](https://github.com/sysung/codegeist2026/commit/a9d6904b5c59e1690de4af7d968eded09befcead) preserved the dependency direction and earlier note through a reversal. A reuse plan no longer hid a different visibility rule.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 2 | 8/10 | Showing collectors and anyone side by side leaves the consequence implicit. Explain who else could see individual invoices. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The dependency reverses correctly. Check where the live link lands and which question appears on return. |
+| C | 1 | 1 | 1 | 2 | 2 | 7/10 | “A delay here could hold up that work” fits any dependency. Name the work at risk and explain the access difference. |
+
+Both feedback reviewers chose A’s access example and retained B’s live check and C’s wording change. C’s status labels disagreed, but its five marks and total were consistent. We kept its score. The judge saw a clarity problem in a sentence that B credited. The replay still showed the correct direction.

@@ -10,6 +10,7 @@ Three independent model judges score each build out of ten. Each judge explains 
 | [39 · 3.69](owner-feedback.md#round-39--80010) | 7 | 9 | 8 | 8.00 | Kept decision passages and question order together. |
 | [40 · 3.70](owner-feedback.md#round-40--80010) | 8 | 9 | 7 | 8.00 | Named the edited field and preserved copied section links. |
 | [41 · 3.71](owner-feedback.md#round-41--83310) | 8 | 9 | 8 | 8.33 | Put the changed requirement ahead of the rename. |
+| [42 · 3.72](owner-feedback.md#round-42--80010) | 8 | 9 | 7 | 8.00 | Preserved access differences and the direction of new dependencies. |
 
 The latest rounds use [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
 

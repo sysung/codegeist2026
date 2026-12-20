@@ -43,6 +43,19 @@ function requestFact(issue, item, focus) {
   return fact({ ...source, location }, detail ? '“' + detail + '”' : 'Only the title was available for comparison.');
 }
 
+function accessDifference(left, right) {
+  const restricted = /^Only ([\p{L} -]{2,45}?) (?:can )?(?:see|view|open|read) ([\p{L} -]{2,55})\.?$/iu;
+  const broad = /^(?:Anyone|Everyone) (?:can )?(?:see|view|open|read) ([\p{L} -]{2,55})\.?$/iu;
+  for (const [rule, other] of [[left, right], [right, left]]) {
+    const limit = restricted.exec(rule);
+    const open = broad.exec(other);
+    if (limit && open && limit[2].toLowerCase() === open[1].toLowerCase()) {
+      return 'If both use the broader rule, people other than ' + limit[1] + ' could see ' + limit[2] + '.';
+    }
+  }
+  return 'One shared access rule might let someone see too much or hide information they need.';
+}
+
 function comparisonQuestion(row, issue, other, relation, reused) {
   const { items, titleOnly, detail } = row.comparison;
   const target = sourceFor(other);
@@ -117,8 +130,8 @@ function comparisonQuestion(row, issue, other, relation, reused) {
     const resolution = /Jira resolution · (.+)$/.exec(history)?.[1];
     const why = 'Jira says this ticket ' + directions.join(' and ') + ' the other request. ' +
       (resolution ? 'The other ticket lists its resolution as ' + quote(resolution) + '.'
-        : direction === 'blocks' ? 'A delay here could hold up that work.'
-          : direction === 'is blocked by' ? 'A delay there could hold up this work.'
+        : direction === 'blocks' ? 'A delay on ' + quote(current.label) + ' could hold up the other request.'
+          : direction === 'is blocked by' ? 'A delay there could hold up ' + quote(current.label) + '.'
             : !direction ? 'The links describe different relationships.'
               : 'The two requests may cover the same work.');
     const change = note?.changes?.find(entry => entry.label === 'Jira link');
@@ -137,7 +150,12 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   const currentRule = focus && excerpt(fields[focus], 120);
   const otherRule = focus && excerpt(related[focus], 120);
   if (currentRule && otherRule && ['visibility', 'audience', 'scope'].includes(focus)) {
-    const subject = { visibility: 'both access rules', audience: 'both groups', scope: 'both requests' }[focus];
+    if (focus === 'visibility') {
+      return question(id, 'Can ' + otherTitle + ' respect both access rules?',
+        'This ticket says ' + quote(currentRule) + '. The other says ' + quote(otherRule) + '. ' +
+        accessDifference(currentRule, otherRule), facts, note);
+    }
+    const subject = focus === 'audience' ? 'both groups' : 'both requests';
     return question(id, 'Could ' + otherTitle + ' cover ' + subject + '?',
       'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts, note);
   }
@@ -229,24 +247,30 @@ function pageSource(page, field) {
 }
 
 function storyQuestion(item, ctx) {
-  const { fields, story, subject, planning, sources, pages } = ctx;
+  const { fields, story, subject, planning, sources, pages, passages } = ctx;
   const { id, missing } = item;
   const here = text => fact(story, text);
   const ask = (title, why, ...facts) => question(id, title, why, facts);
   const request = excerpt(fields['user need']) || excerpt(fields.outcome) || story.label;
-  const goal = here('The request is ' + quote(request) + '.');
+  const goal = fact({ ...story, location: excerpt(fields['user need']) ? 'User need' : excerpt(fields.outcome) ? 'Outcome' : 'Title' },
+    '“' + request + '”');
+  const fieldFacts = label => (passages[label.toLowerCase()] ?? []).map(({ line, value }) => {
+    const text = excerpt(line);
+    return fact({ ...story, location: label }, !value ? 'The field is empty.' : text ? '“' + text + '”' : 'See this field in Jira.');
+  });
   const outcome = excerpt(fields.outcome);
   const focus = quote(outcome || request);
   if (item.earliest || id === 'decision') return decisionQuestion(item, fields, story, sources, pages);
   switch (id) {
     case 'owner-unclear':
-      return ask('Which owner decision is current?', subject + ' has more than one recommendation.',
-        here('The owner recommendation appears more than once in this ticket.'));
+      return ask('Which owner decision applies to ' + subject + '?', 'The ticket lists more than one recommendation. Their order does not establish which one is current.',
+        ...fieldFacts('Owner recommendation'));
     case 'owner-stop':
       return ask('Does the owner still want to defer ' + subject + '?',
-        fields['proposed date'] ? 'The owner recorded a No-go. Changing the date alone leaves that decision in place.'
-          : 'The owner recorded a No-go. The ticket still carries that recommendation.',
-        here('The owner recommendation on this ticket is No-go.'), item.source && excerpt(fields.decision) && here('The owner wrote ' + quote(fields.decision) + '.'));
+        item.source && excerpt(fields.decision) ? 'The owner recorded a No-go and wrote ' + quote(fields.decision) + '.'
+          : fields['proposed date'] ? 'The owner recorded a No-go. Changing the date alone leaves that decision in place.'
+            : 'The latest recommendation on the ticket is No-go. Scheduling it would revisit that decision.',
+        ...fieldFacts('Owner recommendation'), item.source && excerpt(fields.decision) && here('The owner wrote ' + quote(fields.decision) + '.'));
     case 'launch-gap':
       return ask('What supports the ' + date(fields['proposed date']) + ' launch?',
         'No verified decision confirms the timing of ' + subject + ' in the sources available for this review.',
@@ -260,38 +284,39 @@ function storyQuestion(item, ctx) {
       const measure = excerpt(fields.validation);
       const target = excerpt(fields['success threshold']);
       if (measure && missing.includes('Success threshold')) {
-        const count = /^Count (.{1,40}) who (.{1,70}?)\.?$/i.exec(measure);
-        const title = count ? 'How many ' + count[1] + ' need to ' + count[2] + '?'
-          : /\b(faster|quicker) than\b/i.test(measure) ? 'How much time would the pilot need to save?'
+        const title = /\b(faster|quicker) than\b/i.test(measure) ? 'How much time would the pilot need to save?'
             : 'What result would justify continuing the pilot for ' + subject + '?';
-        const why = count ? 'The plan counts successes but gives no minimum for continuing the pilot.'
-          : 'The plan says ' + quote(measure) + '. It gives no target for deciding whether to continue.';
-        return ask(title, why,
-          here('The pilot plan says ' + quote(measure) + '. It gives no target.'));
+        return ask(title, 'The plan says ' + quote(measure) + '. It gives no target for deciding whether to continue.',
+          ...fieldFacts('Validation'), ...fieldFacts('Success threshold'));
       }
-      if (target && missing.includes('Validation')) return ask('How will the team measure success?',
-        'The target for ' + subject + ' has no matching measurement plan.', here('The target is ' + quote(target) + '.'));
-      return ask('How will the team judge the pilot?', 'The pilot for ' + subject + ' has no clear measure and target.',
-        goal, here('The ticket leaves part of the validation plan open.'));
+      if (target && missing.includes('Validation')) return ask('How will the team measure success for ' + subject + '?',
+        'The target is ' + quote(target) + '. The ticket leaves the measurement method open.',
+        ...fieldFacts('Success threshold'), ...fieldFacts('Validation'));
+      return ask('How will the team judge the pilot for ' + subject + '?', 'The team needs a measure and a target to interpret the pilot results.',
+        ...fieldFacts('Validation'), ...fieldFacts('Success threshold'));
     }
     case 'need': {
-      const gaps = missing.map(key =>
-        ({ Audience: 'who is affected', Outcome: 'what should improve', 'User need': 'what someone needs to do' })[key]);
-      const title = gaps.length === 1 ? ({ Audience: 'Who needs this change?', Outcome: 'What should improve for the people using it?',
-        'User need': 'What task are people trying to finish?' })[missing[0]] : 'Who needs this change and why?';
-      return ask(title, 'The request for ' + quote(request) + ' leaves open ' + new Intl.ListFormat('en').format(gaps) + '.',
-        goal, here('The ticket leaves ' + new Intl.ListFormat('en').format(missing) + ' unresolved.'));
+      const open = missing.filter(key => key.toLowerCase() in fields);
+      const title = open.length === 1 ? ({ Audience: 'Who needs ' + subject + '?', Outcome: 'What should improve with ' + subject + '?',
+        'User need': 'What task should ' + subject + ' help someone finish?' })[open[0]] : 'Who needs ' + subject + ' and why?';
+      const reason = open.length === 1 ? ({
+        Audience: 'The ticket leaves open whose experience of ' + quote(request) + ' to check.',
+        Outcome: 'The request describes ' + quote(request) + ' but leaves the benefit open.',
+        'User need': 'The ticket names ' + quote(request) + ' but leaves the task it should support open.',
+      })[open[0]] : 'The open details make it hard to tell whose problem this change would solve.';
+      return ask(title, reason, goal, ...open.flatMap(fieldFacts));
     }
     case 'validation':
       if (item.label === 'Acceptance criteria unverified') return ask('How will the team check ' + subject + '?',
         'The acceptance field was unavailable, so the expected result for ' + focus + ' is unverified.', goal);
       return ask('What result would show that ' + subject + ' works?',
-        'The goal is ' + focus + '. The ticket gives no example of a successful attempt.',
+        (outcome ? 'The goal is ' + focus + '. ' : '') + 'The ticket gives no example of a successful attempt.',
         outcome ? here('The stated outcome is ' + focus + '.') : goal,
-        here('The acceptance criteria are still open.'));
+        ...fieldFacts('Acceptance criteria'));
     case 'access':
-      return ask('Who should have access?',
-        'The ticket leaves open who can see or change the information in ' + subject + '.', goal, here('The ticket leaves visibility undecided.'));
+      return ask('Who should have access to ' + subject + '?',
+        excerpt(fields.audience) ? 'The ticket names ' + quote(excerpt(fields.audience)) + ' as the audience but leaves access permissions open.'
+          : 'The ticket leaves open who can see or change this information.', goal, ...fieldFacts('Visibility'));
     case 'reuse':
       return ask('Which part of ' + subject + ' is already covered?',
         'The reuse plan could not be matched to a single verified ticket.',
@@ -333,13 +358,7 @@ function storyQuestion(item, ctx) {
   }
 }
 
-function conflictingEntries(issue, story, description) {
-  const passages = Object.create(null);
-  namedFields(description, null, passages);
-  const custom = documentText(issue.fields.acceptanceCriteria).trim();
-  if (custom && passages['acceptance criteria']) {
-    passages['acceptance criteria'].push({ line: 'Jira acceptance criteria: ' + custom, value: custom });
-  }
+function conflictingEntries(story, passages) {
   const questions = [];
   const subject = quote(story.label);
   for (const [field, [title, why]] of Object.entries({
@@ -386,10 +405,14 @@ export function panelReview(review, issue, visible, pages) {
   if (!story) return { kind: 'unavailable' };
   const fields = storyInputs(issue);
   const planning = review.graph.planning;
-  const ctx = { fields, story, subject: quote(story.label), planning, sources, pages };
+  const passages = Object.create(null);
+  const ctx = { fields, story, subject: quote(story.label), planning, sources, pages, passages };
   const active = review.findings.filter(item => ['warning', 'critical'].includes(item.severity));
   const description = documentText(issue.fields.description).trim();
-  const questions = conflictingEntries(issue, story, description);
+  namedFields(description, null, passages);
+  const custom = documentText(issue.fields.acceptanceCriteria).trim();
+  if (custom) (passages['acceptance criteria'] ??= []).push({ line: 'Jira acceptance criteria: ' + custom, value: custom });
+  const questions = conflictingEntries(story, passages);
   const conflicts = field => questions.some(entry => entry.id === 'entries-' + field);
   for (const item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {
     if (item.id === 'overlap' || item.id.startsWith('jira-link-')) continue;
