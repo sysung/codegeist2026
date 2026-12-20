@@ -13,7 +13,9 @@ function date(value) {
 function sourceFor(issue) {
   const source = issueCitation(issue);
   if (!source) return null;
-  return { ...source, label: excerpt(issue.fields.summary, 200) || 'Open Jira Story' };
+  const description = documentText(issue.fields.description);
+  const intro = ['I want', 'I need', 'I would like'].find(phrase => description.includes(phrase));
+  return { ...source, label: excerpt(issue.fields.summary, 200) || 'Open Jira Story', intro };
 }
 
 function fact(source, text) {
@@ -159,6 +161,11 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
     /\b(bookmark|bookmarks|save|saved|shortlist)\b/i.test(text);
   if (left && right && savesEvent(left) && savesEvent(right) &&
       [fields, related].every(story => /\bstudents?\b/i.test(story.audience))) {
+    for (const [source, need] of [[current, left], [target, right]]) {
+      if (!facts.some(entry => entry.source.url === source.url && entry.text === '“' + need + '”')) {
+        facts.push(fact({ ...source, location: 'Description' }, '“' + need + '”'));
+      }
+    }
     const instructions = [fields, related].map(story => story['acceptance criteria'] ?? '').join(' ');
     const twoScreens = /\bfeed\b/i.test(instructions) && /\bdetail[s]? page\b/i.test(instructions);
     const names = [left, right, current.label, target.label].join(' ');
@@ -176,17 +183,24 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       first !== fields.visibility && first !== fields.audience &&
       !first.endsWith('…') && !second.endsWith('…')) {
     const actions = [first, second].map(text => /^(include|show|display|list|save|send|export|record) ([^.!?]+)\.?$/i.exec(text));
-    const restrictive = /\b(only|unless|without|except|not|never|instead|exclude|excludes|excluding|no|mustn’t|mustn't)\b/i;
-    if (restrictive.test(first) || restrictive.test(second)) {
-      const [limit, requirement] = restrictive.test(first) ? [first, second] : [second, first];
-      const why = 'One ticket says ' + quote(limit) + '. That limit could exclude what the other asks for, ' + quote(requirement) + '.';
-      return question(id, 'Can one change meet both requirements for ' + otherTitle + '?', why, facts);
+    const pair = [first, second];
+    const exclusions = pair.map(line => /^(.+?) without ([\p{L} -]+)\.?$/iu.exec(line));
+    if (exclusions.every(Boolean) && exclusions[0][1].toLowerCase() === exclusions[1][1].toLowerCase() &&
+        exclusions.every(match => !/\b(and|or|if|when|unless|except|not|only)\b/i.test(match[2]))) {
+      const [a, b] = exclusions;
+      return question(id, title, 'Both tickets ask for ' + quote(a[1]) + '. A shared version would need to work without ' +
+        a[2] + ' and without ' + b[2] + '.', facts);
+    }
+    const [conflict] = opposedCriteria(pair.map(value => ({ value })));
+    if (conflict && !conflict.ambiguous) {
+      return question(id, title, 'This ticket says ' + quote(first) + '. The other says ' + quote(second) +
+        '. Following one instruction would break the other.', facts);
     }
     const combine = actions[0] && actions[1] && actions[0][1].toLowerCase() === actions[1][1].toLowerCase()
-      && !/\b(if|when)\b/i.test(first + ' ' + second);
+      && !/\b(if|when|only|unless|without|except|not|never|instead|excluding|no)\b/i.test(first + ' ' + second);
     const why = combine
       ? 'To cover both requests, one change would need to ' + task(first) + ' as well as ' + actions[1][2] + '.'
-      : 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '. Meeting one requirement may still leave the other unmet.';
+      : 'A shared solution would need to pass both checks. This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.';
     return question(id, title, why, facts);
   }
   if (left && right && left !== right && /^to /i.test(left) && /^to /i.test(right)) {
@@ -263,7 +277,7 @@ function pageSource(page, field) {
   const location = heading || undefined;
   const revision = page.citation.revision || (page.version && 'Confluence ' + page.version);
   const section = heading && page?.sectionUrls?.[heading];
-  return { ...page.citation, location, revision, url: section || page.citation.url,
+  return { ...page.citation, location, revision, field, url: section || page.citation.url,
     label: section ? page.citation.label + ' · ' + heading : page.citation.label + ' (page)' };
 }
 

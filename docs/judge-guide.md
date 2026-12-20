@@ -79,7 +79,9 @@ The earlier recording shows the same edits with individual green checks.
 
 Use the same project, Story type, and enrolled status for all three issues. Paste the following lines into each Story’s **Description** and save them as separate paragraphs. Open the Jira issue itself, then choose **View app actions → TicketAdvisor** and wait for the review.
 
-Each source title under a question opens the original Jira Story or Confluence page in a new tab. Return to the original tab to continue reviewing. A Jira link opens the whole issue. A Confluence link can go to a specific heading when the panel has verified its section link.
+Use the arrow beside a source to read the supporting field or passage and its revision. Select the arrow again to collapse it. You can compare sources without leaving the question.
+
+Select the title to open the original record in a new tab. TicketAdvisor preserves verified Confluence section links. For other sources, it can ask the browser to highlight a field label such as **Acceptance criteria** or **Not before**. If the browser opens the whole record or Jira hides the field, the arrow still shows the cited passage. Return to the original tab to continue reviewing.
 
 ### 1. Unrelated control
 

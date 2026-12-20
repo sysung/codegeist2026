@@ -10,15 +10,40 @@ const messages = {
   unavailable: 'Review unavailable. Check your access and try Refresh again.',
 };
 
+// Only fixed field labels go into browser history. Keep verified section links intact.
+function evidenceHref(url, sources) {
+  if (url.includes('#')) return url;
+  const labels = new Set();
+  for (const { field, location, intro } of sources) {
+    if (field === 'not before') labels.add('Not before:');
+    if (field === 'decision') labels.add('Decision:');
+    if (!url.includes('/browse/')) continue;
+    const heading = location?.replace(/^Description › /, '');
+    if (heading === 'Jira acceptance criteria' || heading === 'Acceptance criteria') labels.add('Acceptance criteria');
+    else if (['Proposed date', 'Owner recommendation', 'Success threshold', 'Validation', 'Visibility',
+      'Scope', 'Audience', 'Outcome', 'User need', 'Decision'].includes(heading)) labels.add(heading + ':');
+    if (['Description', 'User need', 'Outcome'].includes(heading) && ['I want', 'I need', 'I would like'].includes(intro)) {
+      labels.add(intro);
+    }
+  }
+  return labels.size ? url + '#:~:' + [...labels].map(label => 'text=' + encodeURIComponent(label)).join('&') : url;
+}
+
+function revisionLabel(revision) {
+  const ms = /^\d{4}-\d\d-\d\dT/.test(revision) ? Date.parse(revision) : NaN;
+  return Number.isFinite(ms) ? 'Jira · ' + new Date(ms).toUTCString() : revision;
+}
+
 function SourceLinks({ facts }) {
   const [open, setOpen] = useState(null);
   // Keep distinct Confluence sections, but link a repeated destination once.
   const links = new Map();
   for (const { source, text } of facts) {
-    if (!links.has(source.url)) links.set(source.url, { source, passages: new Set() });
+    if (!links.has(source.url)) links.set(source.url, { source, sources: [], passages: new Set() });
+    links.get(source.url).sources.push(source);
     links.get(source.url).passages.add(source.location ? source.location + ' · ' + text : text);
   }
-  return [...links.values()].map(({ source, passages }) => {
+  return [...links.values()].map(({ source, sources, passages }) => {
     const expanded = open === source.url;
     const action = expanded ? 'Hide evidence' : 'Show evidence';
     return <Stack key={source.url} space="space.050">
@@ -28,11 +53,11 @@ function SourceLinks({ facts }) {
             <Icon glyph={expanded ? 'chevron-down' : 'chevron-right'} size="small" label={action + ' for ' + source.label} />
           </Button>
         </Tooltip>
-        <Link href={source.url} openNewTab>{source.label}</Link>
+        <Link href={evidenceHref(source.url, sources)} openNewTab>{source.label}</Link>
       </Inline>
       {expanded && <Stack space="space.050">
         {[...passages].map(line => <Text key={line}>{line}</Text>)}
-        {source.revision && <Text size="small" color="color.text.subtle">Revision · {source.revision}</Text>}
+        {source.revision && <Text size="small" color="color.text.subtle">{revisionLabel(source.revision)}</Text>}
       </Stack>}
     </Stack>;
   });

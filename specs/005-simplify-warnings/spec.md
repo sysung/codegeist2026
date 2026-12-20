@@ -43,6 +43,9 @@ As a reviewer, I want to correct a mistaken click without searching for hidden q
 - **FR-005** Undo restores only that warning. Both actions recheck current access and evidence and leave Jira and Confluence untouched.
 - **FR-006** A dismissal survives Refresh for up to 12 hours while the question and evidence remain unchanged. Show green only after a complete review finds no concerns.
 - **FR-007** Make each question a bold heading that follows the Jira theme. Keep the source titles together. Dismiss sits to their right when space allows and wraps below them when needed. After Dismiss or Undo, put keyboard focus on the replacement action.
+- **FR-008** Let the owner expand a source beside its title to see the cited evidence and revision without leaving the warning. The same control collapses the evidence. Keep the title available as a direct link in either state. Clear previews on Refresh.
+- **FR-009** Preserve verified heading links. When the record has no section link, use fixed field labels for browser highlighting where possible. Keep ticket excerpts out of URLs. Preserve the record link and readable evidence if highlighting fails.
+- **FR-010** Compare the actual requirements before implying conflict. A restriction in one ticket can coexist with another requirement. For example, a CSV export can omit card numbers.
 
 ### Key Entities
 
