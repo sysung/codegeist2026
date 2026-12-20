@@ -6,7 +6,7 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
-## Local interaction record · development 3.70
+## Local interaction record · development 3.71
 
 We opened the panel using the installed Forge React reconciler. We invoked its actual button and form handlers and inspected the resulting Forge component tree. The local bridge supplied fictional Stories, an in-memory note store and simulated source access. Review generation and note comparison used the project functions. No data was written to Jira or Confluence.
 
@@ -16,12 +16,12 @@ We opened the panel using the installed Forge React reconciler. We invoked its a
 | Select **View evidence 3** | The date question and four linked facts appeared first. The return controls were numbered 3, 1, 2, 4. |
 | Select **Back to question 3** | The date question led Review. Its explanation gave the 17-day gap and registrar requirement. The rest stayed in order. |
 | Select **View evidence 4**, then **Record comparison** | We selected **Potential reuse** and saved “The same saved timetable may cover both room lookups.” The note appeared on that pair. |
-| Add a pilot target and select **Refresh** | The pilot question cleared. Evidence stayed open. The same comparison was now 3. Its earlier note and the new pilot target appeared together. |
-| Select **Back to question 3** | “Could ‘Download the weekly lab timetable’ still cover this request?” appeared first. The explanation read “On this ticket, the pilot target now reads ‘Nine of ten students find the room’. The same feature could serve both tasks and still miss this target.” |
+| Rename the proposal and add a pilot target, then select **Refresh** | The pilot question cleared. Evidence stayed open. The same comparison was now 3. The new target came first, then the rename and the earlier note. Both edits linked to **Look up a lab room without Wi-Fi**. |
+| Select **Back to question 3** | “Can ‘Download the weekly lab timetable’ meet the new pilot target?” appeared first. The explanation read “On this ticket, the pilot target now reads ‘Nine of ten students find the room’.” |
 | Remove the note | The local store was empty. |
 | Record February 1, Go, reuse and confirmation by the named decision owner | Review showed **All good**. Evidence retained the reuse and confirmation links. |
 | Deny the page and refresh | The review withheld green. The earlier date and decision text disappeared. The launch timing remained unverified. |
-| Restore access and refresh | The complete review showed **All good** again. |
+| Restore access and refresh | The complete review showed **All good** again. Its tooltip said “No open questions in the checks run. You decide whether to proceed.” |
 
 Before the ordering fix, the reconciler displayed 3, 4, 2, 1 when the reader selected question 3. Rebuilding the list when the selection changes kept the other questions in their original order.
 
@@ -40,6 +40,10 @@ These titles describe the local records. The [earlier sandbox run](informational
 - **Invoice export** used the same dates and cited finance approval instead of room confirmation. The related Story asked for “Include only a row for each account and its total.” The review asked whether that limit could exclude the requested invoice number and due date. Evidence quoted each requirement separately and attributed No-go to the related ticket.
 - **Shuttle** left the outcome, acceptance and visibility open. The acceptance question used the goal “Find the last shuttle home” and identified the missing example of success.
 - **Event check-in** paired “A downloaded list can miss a cancellation” with the guest-list guide’s explanation of stale entries. A supplied heading fragment survived the local replay. A bare page URL stayed bare. A denied page contributed no title, URL or quote.
+
+### Can the same change cover different readers?
+
+We replayed the two invoice requests with the same audience and different visibility rules. The panel asked “Could ‘Download outstanding balances’ cover both access rules?” It quoted “Only collectors see the individual invoice” beside “Everyone can see the totals”. Each rule linked to its own Story. Changing the second audience to Supervisors yielded a question about Collections staff and Supervisors. Adding a Jira dependency changed the question to “Does ‘Download outstanding balances’ still depend on this work?” The source named the direction of the link.
 
 ### What happens to a copied section link?
 

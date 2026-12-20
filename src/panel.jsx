@@ -37,7 +37,11 @@ function Questions({ review, view, navigate, refresh }) {
   // Rebuild this list on a new selection. Moving existing Forge nodes can
   // otherwise reverse the siblings that follow the selected question.
   return <Stack key={selected?.id ?? 'all'} space="space.100">
-    {!questions.length && !limited && !evidence && <Inline><Lozenge appearance="success">All good</Lozenge></Inline>}
+    {!questions.length && !limited && !evidence && <Inline>
+      <Tooltip content="No open questions in the checks run. You decide whether to proceed.">
+        <Lozenge appearance="success">All good</Lozenge>
+      </Tooltip>
+    </Inline>}
     {limited && <Text color="color.text.subtle">{questions.length
       ? 'Some related work could not be checked.'
       : 'No questions came up, but some related work could not be checked.'}</Text>}

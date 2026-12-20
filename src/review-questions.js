@@ -28,15 +28,19 @@ function question(id, title, why, facts, note) {
   return { id, title, why, facts: facts.filter(Boolean), note };
 }
 
-function requestFact(issue, item) {
+function requestFact(issue, item, focus) {
   const values = storyInputs(issue);
+  const boundary = focus && excerpt(values[focus]);
+  const source = sourceFor(issue);
+  if (boundary) {
+    const location = focus === 'acceptance criteria' && documentText(issue.fields.acceptanceCriteria).trim()
+      ? 'Jira acceptance criteria' : focus[0].toUpperCase() + focus.slice(1);
+    return fact({ ...source, location }, '“' + boundary + '”');
+  }
   const request = excerpt(values['user need']) || excerpt(item.description) || excerpt(issue.fields.summary);
   const detail = excerpt(values['acceptance criteria']) || request;
-  const boundary = !item.boundary?.endsWith('…') && excerpt(item.boundary);
-  const passages = [detail, boundary !== detail && boundary].filter(Boolean);
-  const text = passages.map(value => '“' + value + '”').join(' ');
   const location = detail && detail === values['acceptance criteria'] ? 'Acceptance criteria' : 'Request';
-  return fact({ ...sourceFor(issue), location }, text || 'Only the title was available for comparison.');
+  return fact({ ...source, location }, detail ? '“' + detail + '”' : 'Only the title was available for comparison.');
 }
 
 function comparisonQuestion(row, issue, other, relation, reused) {
@@ -49,7 +53,14 @@ function comparisonQuestion(row, issue, other, relation, reused) {
     ...change, source: change.source.url === current.url ? current : target,
   })) };
   const id = 'pair-' + other.id;
-  const facts = [requestFact(issue, items[0]), requestFact(other, items[1])];
+  const focus = !titleOnly && row.comparison.focus;
+  const facts = [requestFact(issue, items[0], focus), requestFact(other, items[1], focus)];
+  if (focus && focus !== 'acceptance criteria') {
+    for (const [index, ticket] of [issue, other].entries()) {
+      const requirement = requestFact(ticket, items[index]);
+      if (requirement.text !== facts[index].text) facts.push(requirement);
+    }
+  }
   const otherTitle = quote(target.label);
   const fields = storyInputs(issue);
   const outcome = excerpt(fields.outcome);
@@ -57,9 +68,13 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   const shared = outcome && outcome === related.outcome;
   const history = items[1].history;
   if (history && !titleOnly) {
-    const vote = /^Owner recommendation · (Go|No-go|Clarify)$/i.exec(history);
-    facts.push(fact(target, vote ? 'The owner recorded ' + vote[1] + ' on this related ticket.'
-      : 'The related ticket records ' + quote(history) + '.'));
+    const vote = /^Owner recommendation · (Go|No-go|Clarify)/i.exec(history);
+    const resolution = /Jira resolution · (.+)$/.exec(history)?.[1];
+    if (vote) facts.push(fact({ ...target, location: 'Owner recommendation' }, 'The owner recorded ' + vote[1] + ' on this related ticket.'));
+    if (resolution) facts.push(fact({ ...target, location: 'Resolution' }, 'Jira lists ' + quote(resolution) + ' on the related ticket.'));
+    if (!vote && !history.startsWith('Jira resolution · ')) {
+      facts.push(fact({ ...target, location: 'Decision' }, history.split(' · Jira resolution · ')[0]));
+    }
   }
   if (reused && !note?.changes?.length) return null;
   if (note?.changes?.length) {
@@ -67,22 +82,40 @@ function comparisonQuestion(row, issue, other, relation, reused) {
     const title = note.choice === 'reuse' ? 'Could ' + otherTitle + ' still cover this request?'
       : 'Does this request still need work separate from ' + otherTitle + '?';
     const changed = edit.source.url === current.url ? 'this ticket' : 'the related ticket';
+    const update = 'On ' + changed + ', ' + edit.text.replace(/^The /, 'the ');
+    if (edit.label === 'pilot target' && edit.hasQuote) {
+      const targetQuestion = note.choice === 'reuse'
+        ? 'Can ' + otherTitle + ' meet the new pilot target?'
+        : 'Does the new pilot target still call for separate work from ' + otherTitle + '?';
+      return question(id, targetQuestion, update, facts, note);
+    }
+    if (edit.label === 'title') {
+      return question(id, title, 'The title of ' + changed + ' changed. The description and acceptance criteria stayed the same.', facts, note);
+    }
     const reason = {
-      'pilot target': 'The same feature could serve both tasks and still miss this target.',
       'visibility rule': 'A shared solution would need to respect who can see each result.',
       audience: 'The two requests may now serve different people.',
       'proposed date': 'The two requests may now need the same work at different times.',
     }[edit.label] ?? (note.choice === 'reuse' ? 'The shared work may no longer cover both requests.'
       : 'The difference you recorded may no longer apply.');
-    return question(id, title, 'On ' + changed + ', ' + edit.text.replace(/^The /, 'the ') + ' ' + reason, facts, note);
+    return question(id, title, update + ' ' + reason, facts, note);
   }
   if (relation) {
     const directions = row.comparison.directions;
-    const why = directions?.length === 1
-      ? 'Jira says this ticket ' + directions[0] + ' ' + otherTitle + '.'
-      : 'Jira records more than one relationship with ' + otherTitle + '.';
-    facts.unshift(fact(current, directions.map(direction => 'This ticket ' + direction + ' ' + otherTitle + '.').join(' ')));
-    return question(id, relation.action, why, facts, note);
+    const linked = directions.map(direction => 'This ticket ' + direction + ' ' + otherTitle + '.').join(' ');
+    const direction = directions.length === 1 && directions[0];
+    const title = {
+      'is blocked by': 'What does this request still need from ' + otherTitle + '?',
+      blocks: 'Does ' + otherTitle + ' still depend on this work?',
+      duplicates: 'Does ' + otherTitle + ' already cover this request?',
+      'is duplicated by': 'Would this change cover everything in ' + otherTitle + '?',
+    }[direction] ?? 'Which link to ' + otherTitle + ' still applies?';
+    const resolution = /Jira resolution · (.+)$/.exec(history)?.[1];
+    const why = resolution ? 'Jira says this ticket ' + directions.join(' and ') + ' the other request. Its resolution is ' + quote(resolution) + '.'
+      : 'Jira says this ticket ' + directions.join(' and ') + ' the other request. ' + (direction === 'blocks' || direction === 'is blocked by'
+        ? 'That dependency could affect which work starts first.' : 'The two requests may cover the same work.');
+    facts.unshift(fact({ ...current, location: 'Linked work' }, linked));
+    return question(id, title, why, facts, note);
   }
   if (titleOnly && detail && excerpt(detail.phrase)) {
     const wording = 'The other description ' + (detail.found ? 'also mentions ' : 'doesn’t use the phrase ') + quote(detail.phrase) + '.';
@@ -92,6 +125,13 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   }
   const left = excerpt(fields['user need'], 105);
   const right = excerpt(related['user need'], 105);
+  const currentRule = focus && excerpt(fields[focus], 120);
+  const otherRule = focus && excerpt(related[focus], 120);
+  if (currentRule && otherRule && ['visibility', 'audience', 'scope'].includes(focus)) {
+    const subject = { visibility: 'both access rules', audience: 'both groups', scope: 'both requests' }[focus];
+    return question(id, 'Could ' + otherTitle + ' cover ' + subject + '?',
+      'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts, note);
+  }
   const title = 'Could one change also cover ' + otherTitle + '?';
   const [first, second] = items.map(item => excerpt(item.boundary));
   if (first && second && first !== second && first.length + second.length < 155 &&

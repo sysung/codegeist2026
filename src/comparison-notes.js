@@ -65,9 +65,16 @@ function changedSources(saved, current, pair, relation, rules) {
       const plural = label.includes('criteria');
       const detail = removed ? (plural ? 'were removed' : 'was removed')
         : current ? (plural ? 'now read' : 'now reads') + ' “' + current.replace(/[.]$/, '') + '”' : 'changed';
-      return { label, text: 'The ' + label + ' ' + detail + '.', source: issueCitation(pair[index]) };
+      return { label, text: 'The ' + label + ' ' + detail + '.', source: issueCitation(pair[index]),
+        hasQuote: Boolean(current), removed: Boolean(removed) };
     });
-  });
+  }).sort((a, b) => editPriority(a) - editPriority(b));
+}
+
+function editPriority(edit) {
+  if (edit.label === 'title') return 3;
+  if (edit.hasQuote || edit.removed) return 0;
+  return edit.label === 'description' ? 2 : 1;
 }
 
 export async function attachNotes(review, issues, viewer, storage, edit) {

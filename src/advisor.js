@@ -269,7 +269,7 @@ export function compareStories(issue, related, { includeHistory = true } = {}) {
   const impact = history?.impact ?? (history ? `${related.key} · ${history.text}` : comparisonImpact);
   const action = requests.every(Boolean) ? history?.action ?? comparisonQuestion
     : 'Confirm both requests before reusing the work.';
-  return { items, action, impact, boundaryQuestion };
+  return { items, action, impact, boundaryQuestion, focus };
 }
 
 const linkAdvice = new Map([
