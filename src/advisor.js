@@ -161,6 +161,7 @@ function focusTitleComparison(issue, missing, matches, overlap) {
     const found = literal.test(text);
     if (found) mentions++;
     const wording = found ? `mentions “${phrase}”` : `lacks the phrase “${phrase}”`;
+    row.comparison.detail = { phrase, found };
     row.text = `Similar title · ${related.key} description ${wording}`;
     row.comparison.action = row.text;
   }

@@ -33,12 +33,12 @@ function requestFact(issue, item) {
   const request = excerpt(values['user need']) || excerpt(item.description) || excerpt(issue.fields.summary);
   const detail = excerpt(values['acceptance criteria']) || request;
   const boundary = excerpt(item.boundary);
-  const text = [detail, boundary !== detail && boundary].filter(Boolean).map(value => quote(value) + '.').join(' ');
+  const text = [detail, boundary !== detail && boundary].filter(Boolean).map(value => '“' + value.replace(/([^.!?])$/, '$1.') + '”').join(' ');
   return fact(sourceFor(issue), text || 'Only the title was available for comparison.');
 }
 
 function comparisonQuestion(row, issue, other, relation, reused) {
-  const { items, titleOnly } = row.comparison;
+  const { items, titleOnly, detail } = row.comparison;
   const target = sourceFor(other);
   const current = sourceFor(issue);
   if (!target || !current) return null;
@@ -51,9 +51,10 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   const otherTitle = quote(target.label);
   const fields = storyInputs(issue);
   const outcome = excerpt(fields.outcome);
-  const shared = outcome && outcome === storyInputs(other).outcome;
+  const related = storyInputs(other);
+  const shared = outcome && outcome === related.outcome;
   const history = items[1].history;
-  if (history) {
+  if (history && !titleOnly) {
     const vote = /^Owner recommendation · (Go|No-go|Clarify)$/i.exec(history);
     facts.push(fact(target, vote ? 'The owner recorded ' + vote[1] + ' on this related ticket.'
       : 'The related ticket records ' + quote(history) + '.'));
@@ -71,13 +72,34 @@ function comparisonQuestion(row, issue, other, relation, reused) {
     facts.unshift(fact(current, directions.map(direction => 'This ticket ' + direction + ' ' + otherTitle + '.').join(' ')));
     return question(id, relation.action, why, facts, note);
   }
-  const need = excerpt(fields['user need'], 105);
-  const otherNeed = excerpt(storyInputs(other)['user need'], 105);
-  const reason = shared ? 'One change might meet the goal both tickets describe as ' + quote(outcome) + '.'
-    : need && otherNeed ? 'This ticket asks for ' + quote(need) + '. The other asks for ' + quote(otherNeed) + '.'
-      : titleOnly ? 'The titles share wording. The two requests may still require different changes.'
-        : 'The requests may overlap. The acceptance criteria determine whether one change could cover both.';
-  const title = 'Does ' + otherTitle + ' cover the same task?';
+  if (titleOnly && detail && excerpt(detail.phrase)) {
+    const wording = 'The other description ' + (detail.found ? 'also mentions ' : 'doesn’t use the phrase ') + quote(detail.phrase) + '.';
+    return question(id, 'Does ' + otherTitle + ' cover ' + quote(detail.phrase) + '?',
+      'This request mentions ' + quote(detail.phrase) + '. ' + wording,
+      [fact(current, 'The title and description both mention ' + quote(detail.phrase) + '.'), fact(target, wording), ...facts], note);
+  }
+  const left = excerpt(fields['user need'], 105);
+  const right = excerpt(related['user need'], 105);
+  const title = 'Could one change also cover ' + otherTitle + '?';
+  const [first, second] = items.map(item => excerpt(item.boundary));
+  if (first && second && first !== second && first.length + second.length < 155 &&
+      first !== fields.visibility && first !== fields.audience &&
+      !first.endsWith('…') && !second.endsWith('…')) {
+    return question(id, title, 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.', facts, note);
+  }
+  if (left && right && left !== right && /^to /i.test(left) && /^to /i.test(right)) {
+    return question(id, title, 'This ticket asks to ' + task(left) + '. The other asks to ' + task(right) + '.', facts, note);
+  }
+  if (shared) {
+    const goal = 'Both tickets name the same goal, ' + quote(outcome) + '.';
+    facts[0].text = 'The stated goal is ' + quote(outcome) + '. ' + facts[0].text;
+    facts[1].text = 'The same goal appears here. ' + facts[1].text;
+    return question(id, title, goal, facts, note);
+  }
+  const reason = left && right
+    ? 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '.'
+    : titleOnly ? 'The title resembles ' + quote(current.label) + '. Similar wording alone can’t establish a duplicate.'
+      : 'The available detail is too limited to tell whether ' + quote(left || current.label) + ' is already covered.';
   return question(id, title, reason, facts, note);
 }
 
@@ -95,9 +117,10 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const subject = excerpt(fields.scope, 80) || story.label;
   const source = page?.citation;
   const via = sources.get(page?.via?.url);
-  const current = finding.id === 'decision'
-    ? 'This ticket does not establish a single date that can be checked against the page.'
-    : proposed ? 'The proposed launch date is ' + date(proposed) + '.' : 'This ticket gives no proposed launch date.';
+  const current = finding.id === 'decision' && earliest
+    ? 'The ticket has no clear proposed launch date.'
+    : finding.id === 'decision' ? 'The ticket and this page could not be matched to one current launch decision.'
+      : 'The proposed launch date is ' + date(proposed) + '.';
   const facts = [fact(story, current),
     via && fact(via, 'The related ticket links to the launch decision for ' + quote(subject) + '.'),
     fact(source, earliest
@@ -131,8 +154,9 @@ function storyQuestion(item, ctx) {
         here('The owner recommendation appears more than once in this ticket.'));
     case 'owner-stop':
       return ask('Does the owner still want to defer ' + subject + '?',
-        'The owner recorded a No-go. A change to the schedule alone would leave that decision in place.',
-        here('The owner recommendation on this ticket is No-go.'), excerpt(fields.decision) && here('The owner wrote ' + quote(fields.decision) + '.'));
+        fields['proposed date'] ? 'The owner recorded a No-go. Changing the date alone leaves that decision in place.'
+          : 'The owner recorded a No-go. The ticket still carries that recommendation.',
+        here('The owner recommendation on this ticket is No-go.'), item.source && excerpt(fields.decision) && here('The owner wrote ' + quote(fields.decision) + '.'));
     case 'launch-gap':
       return ask('What supports the ' + date(fields['proposed date']) + ' launch?',
         'No verified decision confirms the timing of ' + subject + ' in the sources available for this review.',
@@ -142,7 +166,9 @@ function storyQuestion(item, ctx) {
       const target = excerpt(fields['success threshold']);
       if (measure && missing.includes('Success threshold')) {
         const count = /^Count (.{1,40}) who (.{1,70}?)\.?$/i.exec(measure);
-        const title = count ? 'How many ' + count[1] + ' need to ' + count[2] + '?' : 'What result would count as success?';
+        const title = count ? 'How many ' + count[1] + ' need to ' + count[2] + '?'
+          : /\b(faster|quicker) than\b/i.test(measure) ? 'How much time would the pilot need to save?'
+            : 'What result would count as success?';
         return ask(title, 'The pilot has no target for deciding whether to continue with ' + subject + '.',
           here('The pilot plan says ' + quote(measure) + '. It gives no target.'));
       }
@@ -151,15 +177,18 @@ function storyQuestion(item, ctx) {
       return ask('How will the team judge the pilot?', 'The pilot for ' + subject + ' has no clear measure and target.',
         goal, here('The ticket leaves part of the validation plan open.'));
     }
-    case 'need':
+    case 'need': {
+      const open = new Intl.ListFormat('en').format(missing);
       return ask('What should change for someone using ' + subject + '?',
-        'The ticket does not make clear ' + new Intl.ListFormat('en').format(missing.map(key =>
-          ({ Audience: 'who is affected', Outcome: 'what should improve', 'User need': 'what someone needs to do' })[key])) + '.', goal);
+        'The request leaves open ' + new Intl.ListFormat('en').format(missing.map(key =>
+          ({ Audience: 'who is affected', Outcome: 'what should improve', 'User need': 'what someone needs to do' })[key])) + '.',
+        goal, here(open + (missing.length === 1 ? ' is' : ' are') + ' missing or unresolved in this ticket.'));
+    }
     case 'validation':
       return ask('What would show that ' + subject + ' works?',
         item.label === 'Acceptance criteria unverified' ? 'The acceptance field could not be read.'
           : 'The ticket leaves the expected behavior open, so two people could test different results.',
-        goal, here(item.label === 'Acceptance criteria unverified' ? 'The configured acceptance field was unavailable.' : 'No acceptance example was found in the ticket.'));
+        goal, here(item.label === 'Acceptance criteria unverified' ? 'The configured acceptance field was unavailable.' : 'The acceptance criteria are still open.'));
     case 'access':
       return ask('Who should have access?',
         'The visibility rule for ' + subject + ' is still open.', goal, here('The ticket leaves visibility undecided.'));
@@ -171,8 +200,11 @@ function storyQuestion(item, ctx) {
     case 'demand': {
       const facts = [goal];
       const page = pages.find(page => !page.via && page.context);
-      if (page && excerpt(page.context.sentence, 185) && excerpt(page.context.heading)) {
-        facts.push(fact({ ...page.citation, label: page.context.heading }, 'The guide says ' + quote(page.context.sentence) + '.'));
+      const context = page?.context;
+      const linked = context && excerpt(context.sentence, 185) && excerpt(context.heading) && excerpt(context.text, 185);
+      if (linked) {
+        facts[0] = here('The Story says ' + quote(context.text) + '.');
+        facts.push(fact({ url: context.url, label: context.heading }, 'The guide says ' + quote(context.sentence) + '.'));
       }
       for (const key of ['evidence', 'counterevidence', 'alternatives']) {
         const value = excerpt(fields[key], 230);
@@ -188,15 +220,12 @@ function storyQuestion(item, ctx) {
       }
       if (id === 'demand') {
         const scope = excerpt(fields.scope, 65);
-        const label = scope ? quote(scope) : subject;
-        const outcome = excerpt(fields.outcome, 90);
-        const why = outcome && /^(check|open|save|find|see|reach|use|read|download|return|send|view|book) /i.test(outcome) && !/[.!?]/.test(outcome)
-          ? 'The goal is to ' + task(outcome) + '. The ticket gives no count of failed attempts.'
-          : 'It’s unclear how many failed attempts ' + label + ' could prevent.';
-        const activity = excerpt(fields.scope, 65)?.replace(/^offline /i, '');
-        const title = activity && /(?:in|out|ing|tion|ment|access|up|down|sync|transfer|delivery|payment|download)$/i.test(activity) && !/[.!?]/.test(activity)
-          ? 'How often does ' + task(activity) + ' fail when ' + item.premise + '?'
-          : 'How often do attempts fail when ' + item.premise + '?';
+        const activity = scope?.replace(/^offline /i, '');
+        const named = activity && /(?:-in|-out|ing|tion|ment|access|sync|transfer|delivery|payment|download)$/i.test(activity) && !/[.!?]/.test(activity);
+        const title = 'When ' + item.premise + ', how many ' + (named ? task(activity) + ' ' : '') + 'attempts fail out of the total?';
+        const why = linked
+          ? 'The Story says ' + quote(context.text) + '. That doesn’t establish how often attempts fail when ' + item.premise + '.'
+          : 'For ' + quote(request) + ', the ticket gives no failure rate across all attempts.';
         return ask(title, why, ...facts);
       }
       return ask(item.action, item.feedback ? 'The ticket also reports ' + quote(item.impact) + '.' : item.impact, ...facts);

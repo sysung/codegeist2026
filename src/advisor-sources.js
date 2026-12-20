@@ -91,18 +91,33 @@ function productContext(issue, origin, id, content) {
   const blocks = content?.content ?? [];
   const matches = blocks.filter(block => block.type === 'heading' && documentText(block).trim() === heading);
   if (!heading || matches.length !== 1) return null;
-  const terms = comparisonTerms(documentText(issue.fields.description).replace(documentText(paragraph), ''));
-  let best = 1;
+  const section = new URL(urls[0]);
+  section.search = section.pathname === '/wiki/pages/viewpage.action' ? '?pageId=' + id : '';
+  if (!section.hash) section.hash = heading.replace(/\s+/g, '-');
+  // Compare individual statements. Combining the whole Story lets unrelated
+  // mentions of the same roles and features swamp the actual point of concern.
+  const keywords = text => new Set([...comparisonTerms(text)].filter(word => word.length >= 4 && !vagueWords.has(word)));
+  const narrative = issue.fields.description.content
+    .filter(node => node.type === 'paragraph' && !/^[a-z ]{1,40}:/i.test(documentText(node).trim()))
+    .flatMap(node => documentText(node).split(/(?<=[.!?])\s+/))
+    .map(text => storyQuote(text, 185)).filter(Boolean).slice(0, 12)
+    .map(text => ({ text, terms: keywords(text) }));
+  let best = 0;
   let context = null;
   const start = blocks.indexOf(matches[0]) + 1;
   for (const block of blocks.slice(start, start + 3)) {
     if (block.type !== 'paragraph') break;
     for (const sentence of documentText(block).split(/(?<=[.!?])\s+/)) {
       if (!storyQuote(sentence, 185)) continue;
-      const count = [...comparisonTerms(sentence)].filter(word => terms.has(word) && !vagueWords.has(word)).length;
-      if (count > best) {
-        best = count;
-        context = { heading, sentence };
+      const words = [...keywords(sentence)];
+      for (const { text, terms } of narrative) {
+        const count = words.filter(word => terms.has(word)).length;
+        if (count < 2) continue;
+        const similarity = 2 * count / (words.length + terms.size);
+        if (similarity > best) {
+          best = similarity;
+          context = { heading, sentence, text, url: section.href };
+        }
       }
     }
   }

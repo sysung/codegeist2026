@@ -45,3 +45,28 @@ We wrote original descriptions for Campus Commons. Its dates, users, owner decis
 - Public Jira examples helped separate [who needs an export](https://jira.atlassian.com/browse/JRACLOUD-88117), [which dates it covers](https://jira.atlassian.com/browse/JRASERVER-71885), [what stays available offline](https://issues.apache.org/jira/browse/IVY-879) and [who can see an event](https://jira.atlassian.com/browse/CONFSERVER-53340).
 
 [Current behavior](../../specs/004-evidence-review/spec.md) · [Judge instructions](judge-brief.md)
+
+## Follow-up in development
+
+The revised app compares individual sentences in the Jira background and an explicitly linked Confluence section. It uses shared terms relative to the length of each sentence. Two words in common are the minimum. This can still pick the wrong passage. The linked page supplies context for an owner to check.
+
+### What the local replay returned
+
+**When Wi-Fi is down, how many event check-in attempts fail out of the total?**
+
+The Story says “A downloaded list can miss a cancellation”. That doesn’t establish how often attempts fail when Wi-Fi is down.
+
+- “A downloaded list can miss a cancellation.” [Check attendees in during network outages](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12)
+- “A phone that downloaded the list before a cancellation could still show the old entry.” [Who sees a guest list?](https://one-atlas-rqpr.atlassian.net/wiki/spaces/TICKETADVISOR/pages/9404661#Who-sees-a-guest-list?)
+
+To use this on another Story, write the background in an ordinary paragraph. In a separate paragraph type `Product context:` followed by the exact heading linked to the page on your site. Prefer a [heading link copied from Confluence](https://support.atlassian.com/confluence-cloud/docs/insert-links-and-anchors/). The app keeps the supplied fragment or derives one from a unique heading. It checks up to three paragraphs under the heading. Missing or ambiguous headings yield no excerpt.
+
+| Input to the local replay | Observed result |
+| --- | --- |
+| Guest list page denied | The question remained. No guide title, link or excerpt appeared. The review stayed limited. |
+| Two fictional invoice exports with a shared goal | “Could one change also cover ‘Download outstanding balances’?” The explanation contrasted invoice number and due date with a row per account and its total. Only the related ticket carried the No-go. |
+| Invoice export with a proposed date of TBD | The review asked when to launch. Changing it to January 15 yielded a 17-day difference from a fictional February 1 decision. |
+| Invoice export with no related work | A complete result had zero questions. An incomplete result also had zero questions but withheld green. |
+| Shuttle Story with three TBD entries | Separate questions covered outcome, acceptance and visibility. |
+
+The replay used local inputs and simulated permissions. It did not open Jira or exercise Teamwork Graph. In the next live walkthrough, use **View evidence** on the check-in question, open the guide, check the cancellation sentence and return with **Back to question**. A copied heading link is preferable because punctuation or a renamed heading can affect scrolling.
