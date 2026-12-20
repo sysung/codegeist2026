@@ -186,20 +186,20 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       && !/\b(if|when)\b/i.test(first + ' ' + second);
     const why = combine
       ? 'To cover both requests, one change would need to ' + task(first) + ' as well as ' + actions[1][2] + '.'
-      : 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.';
+      : 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '. Meeting one requirement may still leave the other unmet.';
     return question(id, title, why, facts);
   }
   if (left && right && left !== right && /^to /i.test(left) && /^to /i.test(right)) {
-    return question(id, title, 'This ticket asks to ' + task(left) + '. The other asks to ' + task(right) + '.', facts);
+    return question(id, title, 'To cover both requests, someone would need to ' + task(left) + ' and ' + task(right) + '.', facts);
   }
   if (shared) {
     const goal = 'Both tickets name the same goal, ' + quote(outcome) + '.';
     facts[0].text = 'The stated goal is ' + quote(outcome) + '. ' + facts[0].text;
     facts[1].text = 'The same goal appears here. ' + facts[1].text;
-    return question(id, title, goal, facts);
+    return question(id, title, goal + ' The team could end up building two ways to do the same thing.', facts);
   }
   const reason = left && right
-    ? 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '.'
+    ? 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '. Closing either as a duplicate could drop part of the request.'
     : titleOnly ? 'The title resembles ' + quote(current.label) + '. Similar wording alone can’t establish a duplicate.'
       : 'The available detail is too limited to tell whether ' + quote(left || current.label) + ' is already covered.';
   return question(id, title, reason, facts);
@@ -239,7 +239,7 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const current = finding.id === 'decision' && earliest
     ? 'The ticket has no clear proposed launch date.'
     : finding.id === 'decision' ? 'The ticket and this page could not be matched to one current launch decision.'
-      : 'The proposed launch date is ' + date(proposed) + '.';
+      : '“' + (excerpt(fields['proposed date']) ?? date(proposed)) + '”';
   const facts = [fact({ ...story, location: 'Proposed date' }, current),
     via && fact(via, 'The related ticket links to the launch decision for ' + quote(subject) + '.'),
     ...evidence];

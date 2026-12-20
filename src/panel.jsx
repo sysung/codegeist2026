@@ -11,17 +11,31 @@ const messages = {
 };
 
 function SourceLinks({ facts }) {
+  const [open, setOpen] = useState(null);
   // Keep distinct Confluence sections, but link a repeated destination once.
   const links = new Map();
   for (const { source, text } of facts) {
     if (!links.has(source.url)) links.set(source.url, { source, passages: new Set() });
     links.get(source.url).passages.add(source.location ? source.location + ' · ' + text : text);
   }
-  return [...links.values()].map(({ source, passages }) => (
-    <Tooltip key={source.url} content={[...passages, source.revision].filter(Boolean).join(' ')}>
-      <Link href={source.url} openNewTab>{source.label}</Link>
-    </Tooltip>
-  ));
+  return [...links.values()].map(({ source, passages }) => {
+    const expanded = open === source.url;
+    const action = expanded ? 'Hide evidence' : 'Show evidence';
+    return <Stack key={source.url} space="space.050">
+      <Inline alignBlock="center" space="space.050">
+        <Tooltip content={action}>
+          <Button appearance="subtle" spacing="compact" onClick={() => setOpen(expanded ? null : source.url)}>
+            <Icon glyph={expanded ? 'chevron-down' : 'chevron-right'} size="small" label={action + ' for ' + source.label} />
+          </Button>
+        </Tooltip>
+        <Link href={source.url} openNewTab>{source.label}</Link>
+      </Inline>
+      {expanded && <Stack space="space.050">
+        {[...passages].map(line => <Text key={line}>{line}</Text>)}
+        {source.revision && <Text size="small" color="color.text.subtle">Revision · {source.revision}</Text>}
+      </Stack>}
+    </Stack>;
+  });
 }
 
 function Questions({ review, toggleDismissal, focusToken }) {
