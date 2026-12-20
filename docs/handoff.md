@@ -63,6 +63,7 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 ### What stays in Forge
 
 - **Enrollment** persists as project, type, status and optional field IDs.
+- **Dismissals** are private to one reviewer on one Story. Forge stores a hashed key and expiry for up to 12 hours. The key depends on the question, evidence and comparison note. Dismiss and Restore recheck access and rebuild the review. An outdated click cannot hide a changed question. A storage failure leaves the question visible.
 - **Personal notes** keep the viewer’s choice, their reason (up to 160 characters), fingerprints of Jira inputs and an expiry in Forge storage for 12 hours. A hash of the authenticated viewer and ordered issue IDs selects the entry. Use fictional, non-sensitive text in the pilot. Notes stay out of Jira, Confluence and model prompts. Save and removal refresh the panel. A changed pair or note version can reject the edit. Simultaneous saves can still race.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
 - **Refresh** rereads the saved sources and keeps the selected view. The mounted panel remembers which launch sources were available on earlier reviews of the same viewer and Story. If one disappears, it marks the current review as limited. Closing the panel clears this memory. The panel does not store a refresh history.

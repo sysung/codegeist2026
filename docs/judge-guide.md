@@ -133,7 +133,7 @@ If the panel says some related work could not be checked, open the relevant Jira
 
 ### Check whether a feature is worth building
 
-Try the question first. Then [add two gate counts](rehearsal/failure-rates.md) to see why four failures can mean 20% or 2%.
+Start with one event. If organizers report recurring delays, [compare gate counts](rehearsal/failure-rates.md) to see how widespread the problem is.
 
 Create a Story called **Check attendees in during network outages**. Leave any separate acceptance field empty and paste these lines into Description.
 
@@ -147,9 +147,9 @@ Visibility: Only organizers can see the names.
 ```
 
 1. Before opening TicketAdvisor, decide whether to schedule the work and note why.
-2. Find the question about how often a network outage prevents check-in. Use its numbered evidence link to see what the Story says about the request.
-3. Ask organizers what they tried and what has changed. The review can only draw on the sources it could check.
-4. Add `Prior decisions: The staffed entrance had reliable Wi-Fi in the first pilot.` Save and refresh. Use the numbered evidence link again. Check the earlier note against its linked Story, then record whether your next step changed.
+2. Find **Did a network outage delay event check-in?** Open **View evidence** and compare the requested offline list with the check-in outcome.
+3. Ask the organizer whether anyone waited for the list to load. A line caused by slow ID checks would give you a different reason for the delay.
+4. In the sandbox, add the fictional observation `Evidence: At Friday’s event, eleven students waited five minutes while the list loaded.` Save and refresh. The question about the delay clears. The owner still decides whether the delay warrants an offline feature.
 
 [More sandbox scenarios](rehearsal/mvp-cases.md) cover multiple warnings, conflicting dates and corrections.
 

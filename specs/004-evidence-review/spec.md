@@ -10,6 +10,7 @@ A product owner comparing a saved request with earlier work needs to know which 
 2. Choose **View evidence**. The matching numbered item appears first. Each statement ends with a link named for the Story, decision or section it came from. Other questions stay in their original order. Show the checked words from the record in Evidence. Label a page link as a page and preserve a heading link when provided.
 3. Follow **Back to question** to return to the same item. The number belongs to this review. The source identity ties the two views together.
 4. Edit the underlying record if appropriate, then choose **Refresh**. Both tabs update from the same saved revision, including a new Graph and AI comparison attempt.
+5. If a question seems wrong, **Dismiss** hides it from your open questions. **Show dismissed** reveals it and **Restore** brings it back. Evidence keeps all readable findings. Each dismissal is private for up to 12 hours and stops applying when the question or cited evidence changes. Dismissing every question leaves a neutral count. It cannot earn green or hide incomplete coverage.
 
 ## When to interrupt the reader
 
@@ -30,7 +31,8 @@ A product owner comparing a saved request with earlier work needs to know which 
 ## Evidence boundaries
 
 - A Jira key belongs in a URL or a saved reference. Use the title to tell the reader where a link goes.
-- A Story can include a paragraph beginning with `Product context:` followed by a linked Confluence heading. For a demand question, quote a short matching sentence from that section only when the viewer can read the direct page and its version still matches. A guide cannot establish a failure rate.
+- When the problem is hypothetical, ask how it affected someone and name one observation that would help. Start with an example. Counts may help compare frequency later. For an offline guest list, a delay loading the roster matters to the queue. A stale cancellation concerns roster accuracy.
+- A Story can include a paragraph beginning with `Product context:` followed by a linked Confluence heading. For an impact question, quote a short matching sentence only if it mentions the condition under review, the viewer can read the page and its version still matches. The request and outcome remain visible.
 - A copied decision heading link must come from the confirmed Jira path and match the field’s unique heading. Keep the date and decision under their own headings. Fall back to the page link if the section is ambiguous.
 - A private comparison note records one reader's interpretation. It does not change the backlog, decide a launch or speak for another owner.
 - The comparison recognizes a limited set of opposing instructions. It can miss paraphrases. A green review means the checks that ran raised no question. It cannot certify that all requirements agree.

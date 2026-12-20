@@ -6,6 +6,7 @@ import { viewerSources } from './atlassian.js';
 import { advisorSources } from './advisor-sources.js';
 import { generateGraphReview } from './graph-review.js';
 import { attachNotes } from './comparison-notes.js';
+import { attachDismissals } from './dismissals.js';
 import { parseSettings, prepareCreatedIssue, reviewForViewer } from './advisor.js';
 
 const settingsKey = 'ticketadvisor-settings';
@@ -26,18 +27,20 @@ function withViewer(operation) {
   };
 }
 
-async function currentReview(context, edit) {
+async function currentReview(context, edit, dismissal) {
   const settings = await kvs.get(settingsKey);
   const review = await reviewForViewer({ issueId: context.extension?.issue?.id,
     sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
     enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId,
       annotate: (result, issues) => attachNotes(result, issues, context.accountId, kvs, edit) }) });
   if (review.kind !== 'review') return review;
+  await attachDismissals(review.panel, context.accountId, review.issueId, kvs, dismissal);
   return { ...review.panel, viewer: context.accountId, issueId: review.issueId,
     launches: review.snapshot.launches.map(page => page.url) };
 }
 const getReview = withViewer(context => currentReview(context));
 const updateComparison = withViewer(currentReview);
+const updateDismissal = withViewer((context, edit) => currentReview(context, undefined, edit));
 const getEnrollment = withViewer(async () => {
   if (!await viewerSources().canAdminister()) return { kind: 'denied' };
   return { kind: 'enrollment', enrollment: await kvs.get(settingsKey) ?? null };
@@ -98,4 +101,4 @@ export async function issueCreated(event) {
   }
 }
 
-export const handler = makeResolver({ getReview, updateComparison, getEnrollment, lookupEnrollmentStory, saveEnrollment });
+export const handler = makeResolver({ getReview, updateComparison, updateDismissal, getEnrollment, lookupEnrollmentStory, saveEnrollment });

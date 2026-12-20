@@ -189,6 +189,19 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts, note);
   }
   const title = 'Could one change also cover ' + otherTitle + '?';
+  const savesEvent = text => /\b(event|events|gathering|gatherings)\b/i.test(text) &&
+    /\b(bookmark|bookmarks|save|saved|shortlist)\b/i.test(text);
+  if (left && right && savesEvent(left) && savesEvent(right) &&
+      [fields, related].every(story => /\bstudents?\b/i.test(story.audience))) {
+    const instructions = [fields, related].map(story => story['acceptance criteria'] ?? '').join(' ');
+    const twoScreens = /\bfeed\b/i.test(instructions) && /\bdetail[s]? page\b/i.test(instructions);
+    return {
+      ...question(id, twoScreens ? 'Should saves from the feed and the event page go to the same list?'
+        : 'Should both ways of saving an event use the same list?',
+        'With separate lists, students could save an event in one place and look for it in the other.', facts, note),
+      next: 'Compare where each Story says students can find their saved events.',
+    };
+  }
   const [first, second] = items.map(item => excerpt(item.boundary));
   if (first && second && first !== second && first.length + second.length < 155 &&
       first !== fields.visibility && first !== fields.audience &&
@@ -358,11 +371,17 @@ function storyQuestion(item, ctx) {
     case 'bias':
     case 'demand': {
       const facts = [goal];
-      const page = pages.find(page => !page.via && page.context);
+      if (id === 'demand' && outcome && outcome !== request) {
+        facts.push(fact({ ...story, location: 'Outcome' }, '“' + outcome + '”'));
+      }
+      // A shared phrase with the ticket background can describe a different
+      // problem. Only cite a guide here if it discusses the condition itself.
+      const page = pages.find(page => !page.via && page.context && (id !== 'demand' ||
+        page.context.sentence.toLowerCase().includes(item.premise.toLowerCase())));
       const context = page?.context;
       const linked = context?.url && excerpt(context.sentence, 185) && excerpt(context.heading) && excerpt(context.text, 185);
       if (linked) {
-        facts[0] = here('The Story says ' + quote(context.text) + '.');
+        if (id !== 'demand') facts[0] = here('The Story says ' + quote(context.text) + '.');
         const label = context.heading + (context.url.includes('#') ? '' : ' (page)');
         facts.push(fact({ url: context.url, label, location: 'Guide' }, '“' + context.sentence + '”'));
       }
@@ -371,7 +390,8 @@ function storyQuestion(item, ctx) {
         if (value) facts.push(here('The ticket lists ' + quote(value) + ' under ' + key + '.'));
       }
       const prior = planning?.history;
-      if (prior?.source && !prior.inComparison && excerpt(prior.text)) {
+      if (prior?.source && !prior.inComparison && excerpt(prior.text) &&
+          (id !== 'demand' || prior.text === fields['prior decisions'])) {
         facts.push(fact(sources.get(prior.source.url) ?? prior.source, 'The earlier record says ' + quote(prior.text) + '.'));
       }
       if (item.rates?.length) {
@@ -379,14 +399,22 @@ function storyQuestion(item, ctx) {
         return ask(item.action, rates.join(' '), ...facts);
       }
       if (id === 'demand') {
-        const scope = excerpt(fields.scope, 65);
-        const activity = scope?.replace(/^offline /i, '');
-        const named = activity && /(?:-in|-out|ing|tion|ment|access|sync|transfer|delivery|payment|download)$/i.test(activity) && !/[.!?]/.test(activity);
-        const title = 'When ' + item.premise + ', how many ' + (named ? task(activity) + ' ' : '') + 'attempts fail out of the total?';
-        const why = linked
-          ? 'The Story says ' + quote(context.text) + '. That doesn’t establish how often attempts fail when ' + item.premise + '.'
-          : 'For ' + quote(request) + ', the ticket gives no failure rate across all attempts.';
-        return ask(title, why, ...facts);
+        const checkIn = /\b(?:wi[‑-]?fi|network|internet)\b/i.test(item.premise) &&
+          /\b(?:rsvp|guest) list\b/i.test(request) && /\bcheck[ -](?:\w+ )?in\b/i.test(outcome ?? '');
+        if (checkIn) {
+          return {
+            ...ask('Did a network outage delay event check-in?',
+              'An offline list could shorten the line if organizers had to wait for the guest list to load.', ...facts),
+            next: 'Ask the last event’s organizer if anyone waited for the list to load and for how long.',
+          };
+        }
+        const why = item.evidenceKind === 'simulation'
+          ? 'The drill shows what could happen. It leaves open whether anyone struggled with ' + focus + ' in practice.'
+          : 'The goal is ' + focus + '. The Story leaves open whether this situation gets in the way.';
+        return {
+          ...ask('What happens when ' + item.premise + '?', why, ...facts),
+          next: 'Ask someone who tried it what they couldn’t do or how much time they lost.',
+        };
       }
       return ask(item.action, item.feedback ? 'The ticket also reports ' + quote(item.impact) + '.' : item.impact, ...facts);
     }

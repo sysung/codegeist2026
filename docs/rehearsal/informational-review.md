@@ -50,7 +50,9 @@ We wrote original descriptions for Campus Commons. Its dates, users, owner decis
 
 Development 3.67 compares individual sentences in the Jira background and an explicitly linked Confluence section. It uses shared terms relative to the length of each sentence. Two words in common are the minimum. This can still pick the wrong passage. The linked page supplies context for an owner to check.
 
-### What the local replay returned
+### Earlier local replay · development 3.67
+
+[Development 3.82](panel-replay.md) replaced the frequency question below. It asks whether the outage delayed entry and leaves the unrelated cancellation out of the evidence.
 
 **When Wi-Fi is down, how many event check-in attempts fail out of the total?**
 

@@ -2,14 +2,21 @@
 
 Use the development sandbox. Keep unrelated tickets, account details and notifications out of frame. Pick one flow to try first. Speak your own decision before opening the panel.
 
-**For candid feedback** · Start with the [shuttle exercise](#would-you-reuse-the-same-work) below. Stop before the example screenshots. Say what you expect each button to do and where you hesitate. Keeping your original decision is a useful result too.
+## Start here · Do bookmarks and shortlists need separate lists?
+
+1. Open [Bookmark an event](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-7) and choose **TicketAdvisor**. Look for the comparison with [the shortlist](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8). If the comparison is missing, record that result. The [two-Story setup](../judge-guide.md#2-existing-story-to-cite) also works in an empty sandbox.
+2. Choose **View evidence**. Where would a student find an event saved from each place? Would saving it twice create two entries?
+3. Choose **Back to question**. If you think the warning is wrong, choose **Dismiss**. Refresh the review. Your teammates still see their own questions.
+4. Open **Show dismissed** and choose **Restore**. Evidence stays available throughout. Dismissing the last question shows **No open questions**. A complete review with no findings earns **All good**.
+
+You can do this without editing either Story. Dismissals last up to 12 hours and apply only to the current evidence.
 
 ## Can the evidence explain a failed check-in?
 
 1. Open [the check-in Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12). Say what would make an offline list worth building.
-2. In **TicketAdvisor**, select the numbered **View evidence** link. Read the cancellation detail and open **Who sees a guest list?**. Note whether it lands on the right heading.
-3. Return to Jira and choose **Back to question**. Check whether it brings the original question to the top.
-4. Explain what the guide tells you and which count you still need. Keep the Story unchanged for this read-only walkthrough.
+2. In **TicketAdvisor**, open **View evidence**. The request and outcome explain why organizers want an offline list. Neither establishes that anyone waited.
+3. Choose **Back to question**. Ask the last event’s organizer whether they had to wait for the list to load. If so, for how long?
+4. Explain whether that answer changes your priorities. A stale cancellation is a separate concern about who appears on the list.
 
 ## Can we launch on January 15?
 

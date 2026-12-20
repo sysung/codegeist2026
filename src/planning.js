@@ -1,4 +1,4 @@
-import { issueCitation, jiraRecordExcerpt, namedFields, storyInputs, isUnresolved, storyQuote as quote } from './advisor.js';
+import { issueCitation, namedFields, storyInputs, isUnresolved, storyQuote as quote } from './advisor.js';
 
 // Only use whole phrases from the saved Story. A possible failure is not evidence of frequency.
 const condition = /\b(?:when|if|while)\s+([^.!?\n,;]{1,90}?\b(?:is|are|fails?|stops?|drops?|cannot|can't|runs? out)\b[^.!?\n,;]{0,60})/i;
@@ -58,21 +58,7 @@ export function planningAdvice(issue, review, evidence, graph) {
   const premise = checkDemand && quote(condition.exec(fields['user need'])?.[1] ?? condition.exec(fields.outcome)?.[1], 90);
   if (!premise) return context;
 
-  // An acceptance list can join two nouns ("room and start time"). Keep the outcome intact.
-  const goal = jiraRecordExcerpt(fields.outcome, 68);
-  const assumption = bias.evidenceKind === 'assumption';
-  const simulation = bias.evidenceKind === 'simulation';
-  const showGoal = goal && !assumption && !simulation && !alternative && premise.length <= 42;
-  const impact = assumption ? 'The Story states a belief without an observed example.'
-    : simulation ? 'A drill cannot establish how often this happens in real use.'
-    : showGoal ? `Outcome at risk · “${goal}”`
-    : `The Story gives no failure rate when ${premise}.`;
-  const action = alternative ? 'How often does the problem persist with the recorded alternative?'
-    : showGoal ? `When ${premise}, how many attempts fail out of the total?`
-    : 'How many recent attempts failed for this reason, out of how many?';
   return { ...context, demand: {
-    id: 'demand', severity: 'warning',
-    label: assumption ? 'Assumption needs evidence' : simulation ? 'Real-world frequency unknown' : 'Demand unverified',
-    ...context, impact, action, premise, counterevidence,
+    id: 'demand', severity: 'warning', premise, evidenceKind: bias.evidenceKind,
   } };
 }

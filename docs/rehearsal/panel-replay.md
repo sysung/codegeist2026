@@ -6,6 +6,28 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## Dismiss a question · development 3.82
+
+Start with [the event bookmark walkthrough](owner-recording.md). The two-Story example in the judge guide produced this review in the local Forge renderer.
+
+**Should saves from the feed and the event page go to the same list?**
+
+With separate lists, students could save an event in one place and look for it in the other.
+
+**Next** · Compare where each Story says students can find their saved events.
+
+| Interaction | Result |
+| --- | --- |
+| Dismiss the only question | **No open questions** and **Show dismissed (1)**. No green badge. |
+| Open Evidence and restore | Both acceptance criteria stayed visible, with a title link for each. The question returned to Review. |
+| Refresh or change reviewers | The dismissal survived Refresh for its author. A second viewer still saw the question. |
+| Change the lab decision from February 1 to February 4 | The previously dismissed date question returned. It showed a 20-day difference. |
+| Submit an outdated dismissal, expire the saved entry or fail a storage write | The question remained visible. Failed edits explained what happened. |
+
+For the offline guest list, **Did a network outage delay event check-in?** asks the owner to find out whether people waited for the list to load. Evidence quotes the request and expected outcome. The guide’s cancellation passage did not appear. A fictional example of a five-minute wait cleared the impact question.
+
+**Verification** · Scope and interaction checks passed locally with the installed UI Kit renderer. The launch exercise used the registered resolver with simulated services and storage. Build, ten existing tests, Forge lint and development deployment passed. The Mac was locked. Signed-in desktop and mobile layout, focus, keyboard behavior and hosted persistence remain unverified.
+
 ## After the last vote · development 3.81
 
 “Always show names. Must not show names.” produced no question on the judged build. We changed the sentence reader to use the same instruction patterns as a list. In the local Forge panel it now asks **Should we show names?**
