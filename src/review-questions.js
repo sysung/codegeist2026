@@ -220,12 +220,13 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const subject = excerpt(fields.scope, 80) || story.label;
   const owner = earliest && excerpt(record.owner, 60);
   const audience = earliest && excerpt(record.audience, 60);
+  const scope = earliest && excerpt(record.scope);
   const condition = decision && earliest ? ' The decision says ' + quote(decision) + '.' : '';
   const evidence = [];
   if (earliest) {
     const bound = excerpt(passages['not before']?.[0].line);
     const basis = [owner && 'Decision owner · ' + owner, audience && 'Audience · ' + audience,
-      'Scope · ' + subject].filter(Boolean).join(' · ');
+      scope && 'Scope · ' + scope].filter(Boolean).join(' · ');
     const boundary = bound ? '“' + bound + '”' : 'The earliest agreed date is ' + earliest + '.';
     evidence.push(fact(pageSource(page, 'not before'), boundary + ' ' + basis));
     const line = decision && excerpt(passages.decision?.[0].line, 210);
@@ -259,9 +260,10 @@ function decisionQuestion(finding, fields, story, sources, pages) {
 function pageSource(page, field) {
   if (!page?.citation) return null;
   const heading = excerpt(page.sections?.[field]);
-  const location = [heading, page?.version && 'v' + page.version].filter(Boolean).join(' · ');
+  const location = heading || undefined;
+  const revision = page.citation.revision || (page.version && 'Confluence ' + page.version);
   const section = heading && page?.sectionUrls?.[heading];
-  return { ...page.citation, location, url: section || page.citation.url,
+  return { ...page.citation, location, revision, url: section || page.citation.url,
     label: section ? page.citation.label + ' · ' + heading : page.citation.label + ' (page)' };
 }
 
@@ -319,19 +321,24 @@ function storyQuestion(item, ctx) {
         ...fieldFacts('Validation'), ...fieldFacts('Success threshold'));
     }
     case 'need': {
-      const open = missing;
-      const title = open.length === 1 ? ({ Audience: 'Who needs ' + subject + '?', Outcome: 'What should improve with ' + subject + '?',
-        'User need': 'What task should ' + subject + ' help someone finish?' })[open[0]] : 'Who needs ' + subject + ' and why?';
-      const reason = open.length === 1 ? ({
-        Audience: 'The ticket leaves open whose experience of ' + quote(request) + ' to check.',
-        Outcome: 'The request describes ' + quote(request) + ' but leaves the benefit open.',
-        'User need': 'The ticket names ' + quote(request) + ' but leaves the task it should support open.',
-      })[open[0]] : 'The open details make it hard to tell whose problem this change would solve.';
-      return ask(title, reason, goal, ...open.flatMap(fieldFacts));
+      const audience = excerpt(fields.audience, 80);
+      const facts = [goal, ...fieldFacts('Audience'), ...missing.filter(key => key !== 'Audience').flatMap(fieldFacts)];
+      if (missing.includes('Audience')) {
+        const why = outcome ? 'The goal is ' + quote(outcome) + '. The audience determines whose experience to check.'
+          : 'TicketAdvisor couldn’t tell who would benefit from this change. Different groups may need different behavior.';
+        return ask('Who needs ' + subject + (missing.includes('Outcome') ? ' and why?' : '?'), why, ...facts);
+      }
+      if (missing.includes('User need')) {
+        return ask('What task should ' + subject + ' help someone finish?',
+          (audience ? 'The ticket names ' + quote(audience) + ' as the audience. ' : '') +
+          'Without a specific task, the team could deliver the feature and still miss the need.', ...facts);
+      }
+      return ask('What should improve with ' + subject + '?',
+        'The request describes ' + quote(request) + ' but leaves the benefit open.', ...facts);
     }
     case 'validation':
       return ask('What result would show that ' + subject + ' works?',
-        (outcome ? 'The goal is ' + focus + '. ' : '') + 'The ticket gives no example of a successful attempt.',
+        (outcome ? 'The goal is ' + focus + '. ' : '') + 'TicketAdvisor couldn’t identify which result counts as a pass.',
         outcome ? here('The stated outcome is ' + focus + '.') : goal,
         ...fieldFacts('Acceptance criteria'));
     case 'access':
@@ -517,13 +524,12 @@ export function panelReview(review, issue, visible, pages) {
   for (const item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {
     if (item.id === 'overlap' || item.id.startsWith('jira-link-')) continue;
     if (item.id === 'need') {
-      if (isUnresolved(description) && !excerpt(fields['acceptance criteria'])) {
+      if (isUnresolved(description) && isUnresolved(fields['acceptance criteria'])) {
         questions.push(question('need', 'What would a successful attempt look like for ' + quote(story.label) + '?',
           'The title names the work, but the description leaves the expected behavior open.',
           [fact(story, description ? 'The description says “' + description + '”.' : 'The description is empty.')]));
         continue;
       }
-      if (!['audience', 'user need', 'outcome'].some(key => key in fields)) continue;
     }
     if ((item.id === 'access' && conflicts('visibility')) ||
         (item.id === 'validation' && criteria.length) ||
