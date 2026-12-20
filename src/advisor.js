@@ -240,7 +240,7 @@ export function compareStories(issue, related, { includeHistory = true } = {}) {
   const sameType = issue.fields.issuetype?.id && issue.fields.issuetype.id === related.fields.issuetype?.id;
   const history = includeHistory && sameType ? relatedRecord(inputs[1], repeated, related) : null;
   const requests = inputs.map((fields) => comparisonExcerpt(fields['user need']) ?? comparisonExcerpt(fields.scope));
-  const focus = ['audience', 'visibility', 'scope', 'acceptance criteria'].find((key) => {
+  const focus = ['visibility', 'audience', 'scope', 'acceptance criteria'].find((key) => {
     const [left, right] = inputs.map((fields) => comparisonExcerpt(fields[key]));
     return left && right && left.toLowerCase() !== right.toLowerCase() &&
       (left !== requests[0] || right !== requests[1]);

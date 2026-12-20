@@ -76,12 +76,16 @@ function comparisonQuestion(row, issue, other, relation, reused) {
       facts.push(fact({ ...target, location: 'Decision' }, history.split(' · Jira resolution · ')[0]));
     }
   }
-  if (reused && !note?.changes?.length) return null;
-  if (note?.changes?.length) {
+  if (reused && !note?.changes?.length && focus !== 'visibility' && !relation) return null;
+  if (note?.changes?.length && !relation && focus !== 'visibility') {
     const edit = note.changes[0];
     const title = note.choice === 'reuse' ? 'Could ' + otherTitle + ' still cover this request?'
       : 'Does this request still need work separate from ' + otherTitle + '?';
     const changed = edit.source.url === current.url ? 'this ticket' : 'the related ticket';
+    if (edit.label === 'Jira link') {
+      return question(id, 'How does this work now relate to ' + otherTitle + '?',
+        'The earlier dependency or duplicate link no longer appears. The two requests may still share work.', facts, note);
+    }
     const update = 'On ' + changed + ', ' + edit.text.replace(/^The /, 'the ');
     if (edit.label === 'pilot target' && edit.hasQuote) {
       const targetQuestion = note.choice === 'reuse'
@@ -111,10 +115,15 @@ function comparisonQuestion(row, issue, other, relation, reused) {
       'is duplicated by': 'Would this change cover everything in ' + otherTitle + '?',
     }[direction] ?? 'Which link to ' + otherTitle + ' still applies?';
     const resolution = /Jira resolution · (.+)$/.exec(history)?.[1];
-    const why = resolution ? 'Jira says this ticket ' + directions.join(' and ') + ' the other request. Its resolution is ' + quote(resolution) + '.'
-      : 'Jira says this ticket ' + directions.join(' and ') + ' the other request. ' + (direction === 'blocks' || direction === 'is blocked by'
-        ? 'That dependency could affect which work starts first.' : 'The two requests may cover the same work.');
-    facts.unshift(fact({ ...current, location: 'Linked work' }, linked));
+    const why = 'Jira says this ticket ' + directions.join(' and ') + ' the other request. ' +
+      (resolution ? 'The other ticket lists its resolution as ' + quote(resolution) + '.'
+        : direction === 'blocks' ? 'A delay here could hold up that work.'
+          : direction === 'is blocked by' ? 'A delay there could hold up this work.'
+            : !direction ? 'The links describe different relationships.'
+              : 'The two requests may cover the same work.');
+    const change = note?.changes?.find(entry => entry.label === 'Jira link');
+    if (change) change.text = linked;
+    else facts.unshift(fact({ ...current, location: 'Linked work' }, linked));
     return question(id, title, why, facts, note);
   }
   if (titleOnly && detail && excerpt(detail.phrase)) {
@@ -196,7 +205,7 @@ function decisionQuestion(finding, fields, story, sources, pages) {
     ? 'The ticket has no clear proposed launch date.'
     : finding.id === 'decision' ? 'The ticket and this page could not be matched to one current launch decision.'
       : 'The proposed launch date is ' + date(proposed) + '.';
-  const facts = [fact(story, current),
+  const facts = [fact({ ...story, location: 'Proposed date' }, current),
     via && fact(via, 'The related ticket links to the launch decision for ' + quote(subject) + '.'),
     ...evidence];
   if (finding.id === 'decision') {
@@ -409,12 +418,20 @@ export function panelReview(review, issue, visible, pages) {
     const reused = row.reused || row.severity === 'positive';
     const entry = comparisonQuestion(row, issue, other, relation, reused);
     if (entry) questions.push(entry);
-    if (reused) receipts.push(fact(sourceFor(other), 'The ticket names this work in its reuse plan.'));
+    if (reused) {
+      const purpose = excerpt(fields.reuse?.replace(/^\S+ for /, ''), 100);
+      const target = sourceFor(other);
+      receipts.push(fact({ ...story, location: 'Reuse' }, 'This ticket names ' + quote(target.label) +
+        (purpose ? ' for ' + task(purpose) : ' in its reuse plan') + '.'));
+      if (!entry) receipts.push(requestFact(other, row.comparison.items[1]));
+    }
   }
   for (const item of review.findings.filter(item => item.id.startsWith('launch-confirmed-'))) {
     const page = pages.find(p => p.citation.url === item.source.url);
+    const confirmed = page && excerpt(namedFields(page.text)['confirmed by'], 60);
     receipts.push(fact(page ? pageSource(page, 'launch conditions confirmed for') : item.source,
       'The decision records confirmation for ' + date(fields['proposed date']) + '.'));
+    if (confirmed) receipts.push(fact(pageSource(page, 'confirmed by'), 'The recorded confirmation came from ' + quote(confirmed) + '.'));
   }
   const limited = !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
   return { kind: 'review', story, questions, receipts, limited, noteProblem: review.noteProblem };

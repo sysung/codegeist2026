@@ -7,8 +7,11 @@ Three independent model judges score each build out of ten. Each judge explains 
 | [36 · 3.66](round-36-feedback.md) | 7 | 8 | 7 | 7.33 | Replaced the checklist with linked questions across seven Jira Stories. |
 | [37 · 3.67](round-37-feedback.md) | 7 | 8 | 8 | 7.67 | Matched the cancellation passage and compared different export requirements. |
 | [38 · 3.68](round-38-feedback.md) | 7 | 9 | 7 | 7.67 | Added the launch condition and explained what shared work would need to cover. |
+| [39 · 3.69](owner-feedback.md#round-39--80010) | 7 | 9 | 8 | 8.00 | Kept decision passages and question order together. |
+| [40 · 3.70](owner-feedback.md#round-40--80010) | 8 | 9 | 7 | 8.00 | Named the edited field and preserved copied section links. |
+| [41 · 3.71](owner-feedback.md#round-41--83310) | 8 | 9 | 8 | 8.33 | Put the changed requirement ahead of the rename. |
 
-**Paused at 38 of 50 rounds** for the [owner walkthrough](owner-recording.md). Keep the build stable for recording. The next useful evidence is a reader opening the actual source and returning to the same question. The last two scores use local follow-ups to the seven live checks. A model review cannot establish whether an owner made a better decision.
+The latest rounds use [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
 
 ## How to score each new round
 

@@ -6,7 +6,7 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
-## Local interaction record · development 3.71
+## Local interaction record · development 3.72
 
 We opened the panel using the installed Forge React reconciler. We invoked its actual button and form handlers and inspected the resulting Forge component tree. The local bridge supplied fictional Stories, an in-memory note store and simulated source access. Review generation and note comparison used the project functions. No data was written to Jira or Confluence.
 
@@ -18,8 +18,11 @@ We opened the panel using the installed Forge React reconciler. We invoked its a
 | Select **View evidence 4**, then **Record comparison** | We selected **Potential reuse** and saved “The same saved timetable may cover both room lookups.” The note appeared on that pair. |
 | Rename the proposal and add a pilot target, then select **Refresh** | The pilot question cleared. Evidence stayed open. The same comparison was now 3. The new target came first, then the rename and the earlier note. Both edits linked to **Look up a lab room without Wi-Fi**. |
 | Select **Back to question 3** | “Can ‘Download the weekly lab timetable’ meet the new pilot target?” appeared first. The explanation read “On this ticket, the pilot target now reads ‘Nine of ten students find the room’.” |
+| Add a dependency and refresh | “What does this request still need from ‘Download the weekly lab timetable’?” Evidence showed “This ticket is blocked by ‘Download the weekly lab timetable’.” The earlier note and both other edits remained visible. |
+| Reverse the dependency and refresh in Evidence | “This ticket blocks ‘Download the weekly lab timetable’.” Back to question 3 asked whether the timetable still depended on this work. A delay here could hold up the timetable. |
+| Remove the dependency and refresh | The question about the pilot target returned. |
 | Remove the note | The local store was empty. |
-| Record February 1, Go, reuse and confirmation by the named decision owner | Review showed **All good**. Evidence retained the reuse and confirmation links. |
+| Record February 1, Go, reuse and confirmation by the named decision owner | Review showed **All good**. Evidence linked the reuse purpose to the proposal and the acceptance quote to the timetable. Confirmation linked to the date and registrar on the decision page. |
 | Deny the page and refresh | The review withheld green. The earlier date and decision text disappeared. The launch timing remained unverified. |
 | Restore access and refresh | The complete review showed **All good** again. Its tooltip said “No open questions in the checks run. You decide whether to proceed.” |
 
@@ -43,7 +46,9 @@ These titles describe the local records. The [earlier sandbox run](informational
 
 ### Can the same change cover different readers?
 
-We replayed the two invoice requests with the same audience and different visibility rules. The panel asked “Could ‘Download outstanding balances’ cover both access rules?” It quoted “Only collectors see the individual invoice” beside “Everyone can see the totals”. Each rule linked to its own Story. Changing the second audience to Supervisors yielded a question about Collections staff and Supervisors. Adding a Jira dependency changed the question to “Does ‘Download outstanding balances’ still depend on this work?” The source named the direction of the link.
+We replayed the two invoice requests with the same audience and different visibility rules. The panel asked “Could ‘Download outstanding balances’ cover both access rules?” It quoted “Only collectors see the individual invoice” beside “Everyone can see the totals”. Each rule linked to its own Story. On development 3.71, changing the second audience to Supervisors yielded a question about Collections staff and Supervisors. Adding a Jira dependency changed the question to “Does ‘Download outstanding balances’ still depend on this work?” The source named the direction of the link.
+
+In 3.72 we made access differences take precedence over audience differences. We also added an explicit plan to reuse invoice storage. Before the fix, the panel was green despite “Only collectors see individual invoices” versus “Anyone can open individual invoices”. Now the question about both access rules stays open. Agreeing to share storage does not establish who can read the invoices.
 
 ### What happens to a copied section link?
 

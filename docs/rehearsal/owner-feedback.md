@@ -27,3 +27,15 @@ The design reviewers both preferred keeping the exact passage in the panel over 
 | C | 2 | 1 | 1 | 2 | 1 | 7/10 | Ask if the timetable can meet the nine-of-ten target. “All good” could imply that every sentence was checked for contradictions. Explain the scope of green. |
 
 A credited specificity. C deducted for the scope of green. The mean stayed flat. Both feedback reviewers chose A’s simultaneous edits because we reproduced the failure. We kept C’s target question and put the meaning of green in a tooltip to avoid another permanent row. B’s live check remains open.
+
+## Round 41 · 8.33/10
+
+[Development 3.71](https://github.com/sysung/codegeist2026/commit/3a1216381c86a17c8479d3d6182d35d8e67e9a6c) put the changed pilot target ahead of a rename. The question asked whether the earlier timetable could meet that target. Green gained an explanation on hover.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 2 | 8/10 | A saved comparison hid the direction of a new dependency. The owner could schedule the blocked Story first. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The invoice access rules and changed pilot target are specific. Verify the live passage and return. |
+| C | 2 | 1 | 1 | 2 | 2 | 8/10 | “The Jira link changed” replaced the direction when a note existed. Show which ticket depends on which, with the saved reason. |
+
+Both feedback reviewers chose C’s exact example. A supplied the scheduling consequence. B’s live check is still outstanding. We reproduced the issue after saving a note. Dropping the note would have lost the reader’s reasoning.

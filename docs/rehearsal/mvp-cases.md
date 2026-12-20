@@ -1,5 +1,7 @@
 # TicketAdvisor MVP scenarios
 
+**Current panel** · Start with the [numbered questions and evidence](panel-replay.md) or [record the launch exercise](owner-recording.md). Checkmarks, severity labels and scores below describe earlier builds. The current panel asks about specific differences and explicitly unfinished requirements. Omitting an optional heading alone does not trigger a question.
+
 The original 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. Four [free-text cases](#review-free-text) and four [related decision cases](comparison.md#replay-on-development-334) bring the total to 38. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
 
 | Sandbox Story | Product owner’s question |
@@ -23,7 +25,7 @@ Validation: Count students who identify the last ride without help.
 Success threshold: At least four of five students find the correct stop and time.
 ```
 
-**What counts as a pass** · Check the expected finding and its source. Check that unrelated warnings stay absent. A checkmark records that you read a finding. It never approves or transitions the Story.
+**What counts as a pass** · Check the expected finding and its source. Check that unrelated warnings stay absent. A complete review without open questions shows **All good**. Only the owner can decide whether to proceed.
 
 ### Quiet controls
 

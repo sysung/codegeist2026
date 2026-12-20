@@ -16,6 +16,8 @@ A product owner comparing a saved request with earlier work needs to know which 
 | What the sources establish | What to show |
 | --- | --- |
 | Two requests might share work | Quote each requirement separately. Ask whether one change would cover both. Attribute a previous decision to the right ticket. |
+| A Jira dependency changes while a note exists | Keep the earlier note. Name the ticket that blocks the other and explain which work could be delayed. |
+| A reuse plan names a ticket with a different access rule | Keep the access question open. Link the reuse purpose to the proposal and the earlier requirement to its own Story. |
 | A date differs from an accepted decision for this audience and scope | Give both dates and the interval. Show the route through any earlier Story to the decision. A matching date alone does not confirm launch conditions. |
 | A measurement has no target, a field is explicitly unresolved, or a proposed fix assumes a failure | Ask about the missing detail in this task. Separate observed failures from a hypothetical risk. |
 | Two values compete for the same date, access rule or pilot target | Quote each value. Ask which applies without selecting the last one by default. Compatible acceptance criteria can coexist. |

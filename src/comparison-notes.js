@@ -48,7 +48,7 @@ function changedSources(saved, current, pair, relation, rules) {
   return current.flatMap((source, index) => {
     const previous = saved.basis[index];
     const fields = ['title', 'description', 'acceptance', 'status'].filter(field => source[field] !== previous[field]);
-    if (index === 1 && saved.relation !== relation) fields.push('Jira link');
+    if (index === 0 && saved.relation !== relation) fields.push('Jira link');
     if (!fields.length) return [];
     const details = fields.flatMap(field => {
       const keys = field === 'description' ? Object.keys(ruleLabels).filter(key => key !== 'custom')
