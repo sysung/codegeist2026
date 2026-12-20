@@ -51,3 +51,15 @@ Both feedback reviewers chose C’s exact example. A supplied the scheduling con
 | C | 1 | 1 | 1 | 2 | 2 | 7/10 | “A delay here could hold up that work” fits any dependency. Name the work at risk and explain the access difference. |
 
 Both feedback reviewers chose A’s access example and retained B’s live check and C’s wording change. C’s status labels disagreed, but its five marks and total were consistent. We kept its score. The judge saw a clarity problem in a sentence that B credited. The replay still showed the correct direction.
+
+## Round 43 · 8.33/10
+
+[Development 3.73](https://github.com/sysung/codegeist2026/commit/db9e484cac1638095d5957ffaa99c32af5a6bfa8) explained how using a broader access rule could expose invoices. The pilot question stopped assuming a higher count was better.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 2 | 8/10 | Adding a dependency pushed invoice access out of Review. Keep both consequences visible. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The access example explains who could see invoices. Capture live navigation and a note refresh. |
+| C | 2 | 1 | 1 | 2 | 2 | 8/10 | “Does … still depend on this work?” displaced the separate disclosure risk. A product owner might never open Evidence to find it. |
+
+Both feedback reviewers chose C’s combined case. We reproduced A’s finding in the invoice example. We separated the two questions and kept one private note per pair. Automatically blocking reuse would make the decision for the owner. B’s browser check remains open.

@@ -6,6 +6,22 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## When a dependency and an access difference coexist · development 3.74
+
+We opened the same local Forge panel with two invoice tickets and simulated Jira access. Before the change, Review showed only the dependency. Here is what the component tree contained after the change.
+
+| Control | First item after the click |
+| --- | --- |
+| Open Review | 1. Does “Download outstanding balances” still depend on this work? Question 2 asked if that work could respect both access rules. |
+| View evidence 2 | **Visibility** · “Only collectors see individual invoices.” linked to **Export overdue invoices for collection**. “Anyone can open individual invoices.” linked to **Download outstanding balances**. |
+| Back to question 2 | The access question appeared first with the risk to individual invoices. The dependency followed. |
+| View evidence 1 | **Linked work** · This ticket blocks “Download outstanding balances”. The link pointed to the export ticket. Each acceptance criterion linked to its own Story. |
+| Back to question 1 | The dependency appeared first with the name of the export that could delay the other work. |
+| View evidence 2, remove the dependency and refresh | Evidence stayed on access. Its number changed to 1. Back to question 1 returned to access. The panel still had one comparison editor. |
+| Align both rules to collectors and record the storage reuse plan, then refresh | **All good**. Evidence linked the reuse purpose to the export proposal and the earlier acceptance criterion to the balances request. |
+
+These were handler calls with the installed Forge reconciler. The two issue URLs ended in `/browse/TST-1` and `/browse/TST-2` on a simulated site. We did not open a browser or write to Jira.
+
 ## Local interaction record · development 3.73
 
 We opened the panel using the installed Forge React reconciler. We invoked its actual button and form handlers and inspected the resulting Forge component tree. The local bridge supplied fictional Stories, an in-memory note store and simulated source access. Review generation and note comparison used the project functions. No data was written to Jira or Confluence.
@@ -41,7 +57,7 @@ These titles describe the local records. The [earlier sandbox run](informational
 ### Does the explanation follow the ticket?
 
 - **Invoice export** used the same dates and cited finance approval instead of room confirmation. The related Story asked for “Include only a row for each account and its total.” The review asked whether that limit could exclude the requested invoice number and due date. Evidence quoted each requirement separately and attributed No-go to the related ticket.
-- **Shuttle** left the outcome, acceptance and visibility open. The acceptance question used the goal “Find the last shuttle home” and identified the missing example of success.
+- **Shuttle** left the outcome, acceptance and visibility open. Evidence showed the request “Find the last shuttle home” and the separate unresolved fields. The acceptance question identified the missing example of success.
 - **Event check-in** paired “A downloaded list can miss a cancellation” with the guest-list guide’s explanation of stale entries. A supplied heading fragment survived the local replay. A bare page URL stayed bare. A denied page contributed no title, URL or quote.
 
 ### Can the same change cover different readers?

@@ -56,7 +56,23 @@ function accessDifference(left, right) {
   return 'One shared access rule might let someone see too much or hide information they need.';
 }
 
-function comparisonQuestion(row, issue, other, relation, reused) {
+function accessQuestion(comparison, issue, other) {
+  if (comparison.titleOnly || comparison.focus !== 'visibility') return null;
+  const current = sourceFor(issue);
+  const target = sourceFor(other);
+  if (!current || !target) return null;
+  const left = excerpt(storyInputs(issue).visibility, 120);
+  const right = excerpt(storyInputs(other).visibility, 120);
+  const why = left && right
+    ? 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '. ' + accessDifference(left, right)
+    : 'The tickets describe different access rules. Shared work could change who can see the information.';
+  const rule = (source, value) => fact({ ...source, location: 'Visibility' },
+    value ? '“' + value + '”' : 'See the full visibility rule in this ticket.');
+  return question('visibility-' + other.id, 'Can ' + quote(target.label) + ' respect both access rules?', why,
+    [rule(current, left), rule(target, right)]);
+}
+
+function comparisonQuestion(row, issue, other, relation, reused, access) {
   const { items, titleOnly, detail } = row.comparison;
   const target = sourceFor(other);
   const current = sourceFor(issue);
@@ -66,7 +82,7 @@ function comparisonQuestion(row, issue, other, relation, reused) {
     ...change, source: change.source.url === current.url ? current : target,
   })) };
   const id = 'pair-' + other.id;
-  const focus = !titleOnly && row.comparison.focus;
+  const focus = !titleOnly && !access && row.comparison.focus;
   const facts = [requestFact(issue, items[0], focus), requestFact(other, items[1], focus)];
   if (focus && focus !== 'acceptance criteria') {
     for (const [index, ticket] of [issue, other].entries()) {
@@ -89,8 +105,11 @@ function comparisonQuestion(row, issue, other, relation, reused) {
       facts.push(fact({ ...target, location: 'Decision' }, history.split(' · Jira resolution · ')[0]));
     }
   }
-  if (reused && !note?.changes?.length && focus !== 'visibility' && !relation) return null;
-  if (note?.changes?.length && !relation && focus !== 'visibility') {
+  if (access && !relation && !note?.changes?.some(change => change.label !== 'visibility rule')) {
+    return { ...access, note, facts: [...access.facts, ...facts] };
+  }
+  if (reused && !note?.changes?.length && !relation) return null;
+  if (note?.changes?.length && !relation) {
     const edit = note.changes[0];
     const title = note.choice === 'reuse' ? 'Could ' + otherTitle + ' still cover this request?'
       : 'Does this request still need work separate from ' + otherTitle + '?';
@@ -149,12 +168,7 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   const right = excerpt(related['user need'], 105);
   const currentRule = focus && excerpt(fields[focus], 120);
   const otherRule = focus && excerpt(related[focus], 120);
-  if (currentRule && otherRule && ['visibility', 'audience', 'scope'].includes(focus)) {
-    if (focus === 'visibility') {
-      return question(id, 'Can ' + otherTitle + ' respect both access rules?',
-        'This ticket says ' + quote(currentRule) + '. The other says ' + quote(otherRule) + '. ' +
-        accessDifference(currentRule, otherRule), facts, note);
-    }
+  if (currentRule && otherRule && ['audience', 'scope'].includes(focus)) {
     const subject = focus === 'audience' ? 'both groups' : 'both requests';
     return question(id, 'Could ' + otherTitle + ' cover ' + subject + '?',
       'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts, note);
@@ -439,8 +453,12 @@ export function panelReview(review, issue, visible, pages) {
     if (!other) continue;
     const relation = active.find(item => item.id === 'jira-link-' + other.id);
     const reused = row.reused || row.severity === 'positive';
-    const entry = comparisonQuestion(row, issue, other, relation, reused);
+    const access = accessQuestion(row.comparison, issue, other);
+    const entry = comparisonQuestion(row, issue, other, relation, reused, access);
+    // A dependency and an access difference have separate evidence and return
+    // destinations. Keep one note editor for the pair.
     if (entry) questions.push(entry);
+    if (access && entry?.id !== access.id) questions.push(access);
     if (reused) {
       const purpose = excerpt(fields.reuse?.replace(/^\S+ for /, ''), 100);
       const target = sourceFor(other);
