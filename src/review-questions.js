@@ -32,9 +32,11 @@ function requestFact(issue, item) {
   const values = storyInputs(issue);
   const request = excerpt(values['user need']) || excerpt(item.description) || excerpt(issue.fields.summary);
   const detail = excerpt(values['acceptance criteria']) || request;
-  const boundary = excerpt(item.boundary);
-  const text = [detail, boundary !== detail && boundary].filter(Boolean).map(value => '“' + value.replace(/([^.!?])$/, '$1.') + '”').join(' ');
-  return fact(sourceFor(issue), text || 'Only the title was available for comparison.');
+  const boundary = !item.boundary?.endsWith('…') && excerpt(item.boundary);
+  const passages = [detail, boundary !== detail && boundary].filter(Boolean);
+  const text = passages.map(value => '“' + value + '”').join(' ');
+  const location = detail && detail === values['acceptance criteria'] ? 'Acceptance criteria' : 'Request';
+  return fact({ ...sourceFor(issue), location }, text || 'Only the title was available for comparison.');
 }
 
 function comparisonQuestion(row, issue, other, relation, reused) {
@@ -86,8 +88,14 @@ function comparisonQuestion(row, issue, other, relation, reused) {
       first !== fields.visibility && first !== fields.audience &&
       !first.endsWith('…') && !second.endsWith('…')) {
     const actions = [first, second].map(text => /^(include|show|display|list|save|send|export|record) ([^.!?]+)\.?$/i.exec(text));
+    const restrictive = /\b(only|unless|without|except|not|never|instead|exclude|excludes|excluding|no|mustn’t|mustn't)\b/i;
+    if (restrictive.test(first) || restrictive.test(second)) {
+      const [limit, requirement] = restrictive.test(first) ? [first, second] : [second, first];
+      const why = 'One ticket says ' + quote(limit) + '. That limit could exclude what the other asks for, ' + quote(requirement) + '.';
+      return question(id, 'Can one change meet both requirements for ' + otherTitle + '?', why, facts, note);
+    }
     const combine = actions[0] && actions[1] && actions[0][1].toLowerCase() === actions[1][1].toLowerCase()
-      && !/\b(only|unless|without|except|not|never|instead|exclude|if|when)\b/i.test(first + ' ' + second);
+      && !/\b(if|when)\b/i.test(first + ' ' + second);
     const why = combine
       ? 'To cover both requests, one change would need to ' + task(first) + ' as well as ' + actions[1][2] + '.'
       : 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.';
@@ -116,13 +124,19 @@ function task(text) {
 function decisionQuestion(finding, fields, story, sources, pages) {
   const page = pages.find(p => p.citation.url === finding.source.url);
   const duplicates = new Set();
-  const record = namedFields(page?.text ?? '', duplicates);
+  const passages = Object.create(null);
+  const record = namedFields(page?.text ?? '', duplicates, passages);
   const decision = !duplicates.has('decision') && excerpt(record.decision);
   const earliest = finding.earliest && date(finding.earliest);
   const proposed = fields['proposed date'];
   const subject = excerpt(fields.scope, 80) || story.label;
   const condition = decision && earliest ? ' The decision says ' + quote(decision) + '.' : '';
   const source = page?.citation;
+  const section = excerpt(page?.sections?.decision) || excerpt(page?.sections?.['not before']);
+  const location = [section, page?.version && 'v' + page.version].filter(Boolean).join(' · ');
+  const quotes = [excerpt(passages['not before']), decision && excerpt(passages.decision, 210)]
+    .filter(Boolean).map(line => '“' + line + '”').join(' · ');
+  const id = 'decision-' + finding.source.url;
   const via = sources.get(page?.via?.url);
   const current = finding.id === 'decision' && earliest
     ? 'The ticket has no clear proposed launch date.'
@@ -130,20 +144,20 @@ function decisionQuestion(finding, fields, story, sources, pages) {
       : 'The proposed launch date is ' + date(proposed) + '.';
   const facts = [fact(story, current),
     via && fact(via, 'The related ticket links to the launch decision for ' + quote(subject) + '.'),
-    fact(source, earliest
-      ? 'The earliest agreed date is ' + earliest + '.' + condition
+    fact({ ...source, location }, earliest
+      ? quotes || 'The earliest agreed date is ' + earliest + '.'
       : 'The page does not establish a current launch date for this ticket.')];
   if (finding.id === 'decision') {
     return earliest
-      ? question(finding.id, 'When should ' + quote(subject) + ' launch?',
+      ? question(id, 'When should ' + quote(subject) + ' launch?',
         'The ticket has no clear launch date. Confluence sets ' + earliest + ' as the earliest date.' + condition, facts)
-      : question(finding.id, 'Which launch decision applies to ' + quote(subject) + '?',
+      : question(id, 'Which launch decision applies to ' + quote(subject) + '?',
         'The linked page and the ticket do not establish one current launch date.', facts);
   }
   const days = (Date.parse(finding.earliest) - Date.parse(proposed)) / 86400000;
-  if (days > 0) return question(finding.id, 'Is the ' + date(proposed) + ' launch for ' + quote(subject) + ' intentional?',
+  if (days > 0) return question(id, 'Is the ' + date(proposed) + ' launch for ' + quote(subject) + ' intentional?',
     'That’s ' + days + (days === 1 ? ' day' : ' days') + ' before the earliest launch in Confluence, ' + earliest + '.' + condition, facts);
-  return question(finding.id, 'Are the launch conditions confirmed for ' + quote(subject) + ' on ' + date(proposed) + '?',
+  return question(id, 'Are the launch conditions confirmed for ' + quote(subject) + ' on ' + date(proposed) + '?',
     'The date fits the plan. The page has no matching confirmation for that date.' + condition, facts);
 }
 
@@ -154,6 +168,8 @@ function storyQuestion(item, ctx) {
   const ask = (title, why, ...facts) => question(id, title, why, facts);
   const request = excerpt(fields['user need']) || excerpt(fields.outcome) || story.label;
   const goal = here('The request is ' + quote(request) + '.');
+  const outcome = excerpt(fields.outcome);
+  const focus = quote(outcome || request);
   if (item.earliest || id === 'decision') return decisionQuestion(item, fields, story, sources, pages);
   switch (id) {
     case 'owner-unclear':
@@ -175,8 +191,10 @@ function storyQuestion(item, ctx) {
         const count = /^Count (.{1,40}) who (.{1,70}?)\.?$/i.exec(measure);
         const title = count ? 'How many ' + count[1] + ' need to ' + count[2] + '?'
           : /\b(faster|quicker) than\b/i.test(measure) ? 'How much time would the pilot need to save?'
-            : 'What result would count as success?';
-        return ask(title, 'The pilot has no target for deciding whether to continue with ' + subject + '.',
+            : 'What result would justify continuing the pilot for ' + subject + '?';
+        const why = count ? 'The plan counts successes but gives no minimum for continuing the pilot.'
+          : 'The plan says ' + quote(measure) + '. It gives no target for deciding whether to continue.';
+        return ask(title, why,
           here('The pilot plan says ' + quote(measure) + '. It gives no target.'));
       }
       if (target && missing.includes('Validation')) return ask('How will the team measure success?',
@@ -185,20 +203,23 @@ function storyQuestion(item, ctx) {
         goal, here('The ticket leaves part of the validation plan open.'));
     }
     case 'need': {
-      const open = new Intl.ListFormat('en').format(missing);
-      return ask('What should change for someone using ' + subject + '?',
-        'The request leaves open ' + new Intl.ListFormat('en').format(missing.map(key =>
-          ({ Audience: 'who is affected', Outcome: 'what should improve', 'User need': 'what someone needs to do' })[key])) + '.',
-        goal, here(open + (missing.length === 1 ? ' is' : ' are') + ' missing or unresolved in this ticket.'));
+      const gaps = missing.map(key =>
+        ({ Audience: 'who is affected', Outcome: 'what should improve', 'User need': 'what someone needs to do' })[key]);
+      const title = gaps.length === 1 ? ({ Audience: 'Who needs this change?', Outcome: 'What should improve for the people using it?',
+        'User need': 'What task are people trying to finish?' })[missing[0]] : 'Who needs this change and why?';
+      return ask(title, 'The request for ' + quote(request) + ' leaves open ' + new Intl.ListFormat('en').format(gaps) + '.',
+        goal, here('The ticket leaves ' + new Intl.ListFormat('en').format(missing) + ' unresolved.'));
     }
     case 'validation':
-      return ask('What would show that ' + subject + ' works?',
-        item.label === 'Acceptance criteria unverified' ? 'The acceptance field could not be read.'
-          : 'The ticket leaves the expected behavior open, so two people could test different results.',
-        goal, here(item.label === 'Acceptance criteria unverified' ? 'The configured acceptance field was unavailable.' : 'The acceptance criteria are still open.'));
+      if (item.label === 'Acceptance criteria unverified') return ask('How will the team check ' + subject + '?',
+        'The acceptance field was unavailable, so the expected result for ' + focus + ' is unverified.', goal);
+      return ask('What result would show that ' + subject + ' works?',
+        'The goal is ' + focus + '. The ticket gives no example of a successful attempt.',
+        outcome ? here('The stated outcome is ' + focus + '.') : goal,
+        here('The acceptance criteria are still open.'));
     case 'access':
       return ask('Who should have access?',
-        'The visibility rule for ' + subject + ' is still open.', goal, here('The ticket leaves visibility undecided.'));
+        'The ticket leaves open who can see or change the information in ' + subject + '.', goal, here('The ticket leaves visibility undecided.'));
     case 'reuse':
       return ask('Which part of ' + subject + ' is already covered?',
         'The reuse plan could not be matched to a single verified ticket.',
@@ -211,7 +232,7 @@ function storyQuestion(item, ctx) {
       const linked = context && excerpt(context.sentence, 185) && excerpt(context.heading) && excerpt(context.text, 185);
       if (linked) {
         facts[0] = here('The Story says ' + quote(context.text) + '.');
-        facts.push(fact({ url: context.url, label: context.heading }, 'The guide says ' + quote(context.sentence) + '.'));
+        facts.push(fact({ url: context.url, label: context.heading, location: 'Guide' }, '“' + context.sentence + '”'));
       }
       for (const key of ['evidence', 'counterevidence', 'alternatives']) {
         const value = excerpt(fields[key], 230);

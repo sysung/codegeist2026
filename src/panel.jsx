@@ -12,7 +12,11 @@ const messages = {
 };
 
 function Citation({ fact }) {
-  return <Text>{fact.text} <Link href={fact.source.url} openNewTab>{fact.source.label}</Link></Text>;
+  const { text, source } = fact;
+  return <Text>
+    {source.location && <Text as="span" weight="semibold">{source.location} · </Text>}
+    {text} <Link href={source.url} openNewTab>{source.label}</Link>
+  </Text>;
 }
 
 function Evidence({ item, refresh }) {
@@ -30,7 +34,9 @@ function Questions({ review, view, navigate, refresh }) {
   const evidence = view.tab === 'Evidence';
   const selected = questions.find(item => item.id === view.id);
   const ordered = selected ? [selected, ...questions.filter(item => item !== selected)] : questions;
-  return <Stack space="space.100">
+  // Rebuild this list on a new selection. Moving existing Forge nodes can
+  // otherwise reverse the siblings that follow the selected question.
+  return <Stack key={selected?.id ?? 'all'} space="space.100">
     {!questions.length && !limited && !evidence && <Inline><Lozenge appearance="success">All good</Lozenge></Inline>}
     {limited && <Text color="color.text.subtle">{questions.length
       ? 'Some related work could not be checked.'

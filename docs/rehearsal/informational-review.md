@@ -59,7 +59,7 @@ The Story says “A downloaded list can miss a cancellation”. That doesn’t e
 - “A downloaded list can miss a cancellation.” [Check attendees in during network outages](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12)
 - “A phone that downloaded the list before a cancellation could still show the old entry.” [Who sees a guest list?](https://one-atlas-rqpr.atlassian.net/wiki/spaces/TICKETADVISOR/pages/9404661#Who-sees-a-guest-list?)
 
-To use this on another Story, write the background in an ordinary paragraph. In a separate paragraph type `Product context:` followed by the exact heading linked to the page on your site. Prefer a [heading link copied from Confluence](https://support.atlassian.com/confluence-cloud/docs/insert-links-and-anchors/). The app keeps the supplied fragment or derives one from a unique heading. It checks up to three paragraphs under the heading. Missing or ambiguous headings yield no excerpt.
+To use this on another Story, write the background in an ordinary paragraph. In a separate paragraph type `Product context:` followed by the exact heading linked to the page on your site. Prefer a [heading link copied from Confluence](https://support.atlassian.com/confluence-cloud/docs/insert-links-and-anchors/). The current app keeps a supplied fragment. A plain page link stays a page link. It checks up to three paragraphs under the heading. Missing or ambiguous headings yield no excerpt.
 
 | Input to the local replay | Observed result |
 | --- | --- |

@@ -22,7 +22,7 @@ export function documentText(node) {
   return text;
 }
 
-export function namedFields(text, duplicates) {
+export function namedFields(text, duplicates, passages) {
   const result = Object.create(null);
   let active;
   const headings = new Set([...checklist.flatMap(([, , fields]) => fields), 'Scope', 'Proposed date', 'Not before', 'Owner', 'Status', 'Decision', 'Superseded by', 'Owner recommendation'].map((key) => key.toLowerCase()));
@@ -34,7 +34,11 @@ export function namedFields(text, duplicates) {
       if (key in result) duplicates?.add(key);
       active = key;
       result[active] = match?.[2].trim() ?? '';
-    } else if (active && line.trim()) result[active] = [result[active], line.trim()].filter(Boolean).join(' ');
+      if (passages) passages[active] = line.trim();
+    } else if (active && line.trim()) {
+      result[active] = [result[active], line.trim()].filter(Boolean).join(' ');
+      if (passages) passages[active] += ' ' + line.trim();
+    }
   }
   return result;
 }

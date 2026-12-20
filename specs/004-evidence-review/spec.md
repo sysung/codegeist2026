@@ -7,7 +7,7 @@ A product owner comparing a saved request with earlier work needs to know which 
 ## Reading a review
 
 1. Open the panel. Read the question and one short explanation. Use the actual proposal, constraint, task or observation. A question must still make sense read aloud without the issue key.
-2. Choose **View evidence**. The matching numbered item appears first. Each statement ends with a link named for the Story, decision or section it came from. Other questions stay available.
+2. Choose **View evidence**. The matching numbered item appears first. Each statement ends with a link named for the Story, decision or section it came from. Other questions stay in their original order. Show the checked words from the record in Evidence. Label a page link as a page and preserve a heading link when provided.
 3. Follow **Back to question** to return to the same item. The number belongs to this review. The source identity ties the two views together.
 4. Edit the underlying record if appropriate, then choose **Refresh**. Both tabs update from the same saved revision, including a new Graph and AI comparison attempt.
 
@@ -28,4 +28,4 @@ A product owner comparing a saved request with earlier work needs to know which 
 - A private comparison note records one reader's interpretation. It does not change the backlog, decide a launch or speak for another owner.
 - No suggestion box, generated verdict, automatic transition or per-field score. Keep generic passed checks off both tabs.
 
-[Live examples and limitations](../../docs/rehearsal/informational-review.md) · [Three-judge review](../../docs/rehearsal/judge-brief.md)
+[Panel navigation and refresh](../../docs/rehearsal/panel-replay.md) · [Live examples and limitations](../../docs/rehearsal/informational-review.md) · [Three-judge review](../../docs/rehearsal/judge-brief.md)

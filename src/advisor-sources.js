@@ -93,7 +93,7 @@ function productContext(issue, origin, id, content) {
   if (!heading || matches.length !== 1) return null;
   const section = new URL(urls[0]);
   section.search = section.pathname === '/wiki/pages/viewpage.action' ? '?pageId=' + id : '';
-  if (!section.hash) section.hash = heading.replace(/\s+/g, '-');
+  // Preserve a copied Confluence heading link. A heading alone cannot tell us the anchor.
   // Compare individual statements. Combining the whole Story lets unrelated
   // mentions of the same roles and features swamp the actual point of concern.
   const keywords = text => new Set([...comparisonTerms(text)].filter(word => word.length >= 4 && !vagueWords.has(word)));
@@ -122,6 +122,21 @@ function productContext(issue, origin, id, content) {
     }
   }
   return context;
+}
+
+// Keep each decision field with its actual heading. The panel only reads these
+// locations after the viewer, page version and link path have been rechecked.
+function decisionSections(content) {
+  let heading;
+  const sections = {};
+  for (const block of content?.content ?? []) {
+    if (block.type === 'heading') heading = storyQuote(documentText(block), 90);
+    for (const line of documentText(block).split('\n')) {
+      const field = /^(not before|decision|launch conditions confirmed for|confirmed by)(?:\s*:|$)/i.exec(line.trim());
+      if (field && heading) sections[field[1].toLowerCase()] = heading;
+    }
+  }
+  return sections;
 }
 
 export function advisorSources({ background = false, siteUrl, acceptanceFieldId } = {}) {
@@ -213,7 +228,8 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) return null;
       const text = documentText(content);
       const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}` };
-      return { id, text, context: productContext(issue, origin, id, content), version: page.version.number, citation, origins: pageOrigins.get(id) };
+      return { id, text, sections: decisionSections(content), context: productContext(issue, origin, id, content),
+        version: page.version.number, citation, origins: pageOrigins.get(id) };
     }));
     const pages = pageResults.filter(Boolean);
     if (pages.length !== selectedIds.length) complete = false;
