@@ -49,6 +49,40 @@ Owner recommendation: Go
 Evidence: A student missed a lab after losing the room number offline.
 ```
 
+## Can we share storage without changing who sees invoices?
+
+Use a sandbox with two fictional backlog Stories. Keep real invoice data out of the recording. These titles share search terms so Jira can still find the pair after you remove the dependency.
+
+**Earlier Story** · Download outstanding balances for overdue invoices
+
+```text
+Audience: Collections staff
+Scope: Invoice export
+User need: Download open balances
+Outcome: Follow up on unpaid accounts
+Acceptance criteria: Include a row for each account and its total.
+Visibility: Anyone can open individual invoices.
+```
+
+**New Story** · Export overdue invoices for collection
+
+```text
+Audience: Collections staff
+Scope: Invoice export
+User need: Export open invoices
+Outcome: Follow up on unpaid accounts
+Acceptance criteria: Include invoice number and due date in the CSV.
+Visibility: Only collectors see individual invoices.
+```
+
+1. On the new Story, link it to the earlier Story using **blocks**. Open TicketAdvisor and refresh. Show the dependency and access questions separately.
+2. Follow the access question’s **View evidence** link. Compare the two visibility rules. Return with **Back to question**. Follow the dependency question and check which Story would have to wait.
+3. Remove the fictional dependency and refresh. The access question should remain if the app still finds the pair. If the earlier ticket disappears, record that result. A missed comparison tells us nothing about access.
+4. For this example, assume the owner chooses collector-only access for both exports. Change the earlier rule to match the new one. On the new Story add `Reuse: YOUR-123 for invoice storage`, replacing `YOUR-123` with the earlier Story’s key. Save and refresh.
+5. If all comparisons complete and no other questions remain, show **All good**. Open Evidence to show where the reuse plan came from. Keep both tickets in Backlog.
+
+[What the local replay showed](panel-replay.md) · This scenario still needs a live Jira recording.
+
 ## Would you reuse the same work?
 
 This shorter exercise uses [the shuttle Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9). The question is whether public shuttle departures and private lab schedules need separate work. You can disagree with the example.
@@ -56,7 +90,7 @@ This shorter exercise uses [the shuttle Story](https://one-atlas-rqpr.atlassian.
 1. Save the original summary and visibility line. Temporarily change the summary to **Download the last shuttle timetable**. Open TicketAdvisor and refresh. Choose the lab question’s numbered **View evidence** link. Check the link to the lab timetable. If no comparison appears, leave that in the recording.
 2. Choose **Record comparison**. Pick **Different needs** or **Potential reuse**, give a reason and save. What could the two requests share?
 3. In the shuttle Description, replace only the visibility line with `Visibility: Only signed-in students can see saved departures.` Save and refresh.
-4. In **Review**, open the changed pair’s numbered **View evidence** link. Read the **Recheck** line and **Earlier note** before checking the two Story links. Does the new rule change your answer? Try the matching **Back to question** link to return to the same comparison in **Review**.
+4. In **Review**, open the changed pair’s numbered **View evidence** link. Read the changed visibility rule and **Earlier note** before checking the two Story links. Does the new rule change your answer? Try the matching **Back to question** link to return to the same comparison in **Review**.
 5. Reopen the pair’s evidence. Choose **Review my note** and record what you’d share and what remains separate. The note records your reasoning. The owner’s approval and reuse plan belong in Jira. Restore the test data by removing your rehearsal note and putting back the original visibility and title. Save and refresh.
 
 **If you get a different result**, keep that moment in the recording. Tell us what you expected, what you saw and which decision was harder to make.

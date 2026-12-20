@@ -34,26 +34,31 @@ function requestFact(issue, item, focus) {
   const source = sourceFor(issue);
   if (boundary) {
     const location = focus === 'acceptance criteria' && documentText(issue.fields.acceptanceCriteria).trim()
-      ? 'Jira acceptance criteria' : focus[0].toUpperCase() + focus.slice(1);
+      ? 'Jira acceptance criteria' : 'Description › ' + focus[0].toUpperCase() + focus.slice(1);
     return fact({ ...source, location }, '“' + boundary + '”');
   }
   const request = excerpt(values['user need']) || excerpt(item.description) || excerpt(issue.fields.summary);
   const detail = excerpt(values['acceptance criteria']) || request;
-  const location = detail && detail === values['acceptance criteria'] ? 'Acceptance criteria' : 'Request';
+  const location = detail && detail === values['acceptance criteria']
+    ? (documentText(issue.fields.acceptanceCriteria).trim() ? 'Jira acceptance criteria' : 'Description › Acceptance criteria')
+    : detail === issue.fields.summary ? 'Summary' : 'Description';
   return fact({ ...source, location }, detail ? '“' + detail + '”' : 'Only the title was available for comparison.');
 }
 
 function accessDifference(left, right) {
+  const pair = 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '. ';
   const restricted = /^Only ([\p{L} -]{2,45}?) (?:can )?(?:see|view|open|read) ([\p{L} -]{2,55})\.?$/iu;
   const broad = /^(?:Anyone|Everyone) (?:can )?(?:see|view|open|read) ([\p{L} -]{2,55})\.?$/iu;
   for (const [rule, other] of [[left, right], [right, left]]) {
     const limit = restricted.exec(rule);
     const open = broad.exec(other);
-    if (limit && open && limit[2].toLowerCase() === open[1].toLowerCase()) {
-      return 'If both use the broader rule, people other than ' + limit[1] + ' could see ' + limit[2] + '.';
+    if (limit && open) {
+      return limit[2].toLowerCase() === open[1].toLowerCase()
+        ? pair + 'If both use the broader rule, people other than ' + limit[1] + ' could see ' + limit[2] + '.'
+        : 'A shared view would need to show everyone ' + open[1] + ' while keeping ' + limit[2] + ' visible only to ' + limit[1] + '.';
     }
   }
-  return 'One shared access rule might let someone see too much or hide information they need.';
+  return pair + 'One shared access rule might let someone see too much or hide information they need.';
 }
 
 function accessQuestion(comparison, issue, other) {
@@ -63,13 +68,15 @@ function accessQuestion(comparison, issue, other) {
   if (!current || !target) return null;
   const left = excerpt(storyInputs(issue).visibility, 120);
   const right = excerpt(storyInputs(other).visibility, 120);
-  const why = left && right
-    ? 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '. ' + accessDifference(left, right)
+  const why = left && right ? accessDifference(left, right)
     : 'The tickets describe different access rules. Shared work could change who can see the information.';
-  const rule = (source, value) => fact({ ...source, location: 'Visibility' },
-    value ? '“' + value + '”' : 'See the full visibility rule in this ticket.');
+  const rule = (source, value, ticket) => {
+    const location = namedFields(documentText(ticket.fields.description)).visibility ? 'Description › Visibility'
+      : documentText(ticket.fields.acceptanceCriteria).includes(value) ? 'Jira acceptance criteria' : 'Description';
+    return fact({ ...source, location }, value ? '“' + value + '”' : 'See the full access rule in this ticket.');
+  };
   return question('visibility-' + other.id, 'Can ' + quote(target.label) + ' respect both access rules?', why,
-    [rule(current, left), rule(target, right)]);
+    [rule(current, left, issue), rule(target, right, other)]);
 }
 
 function comparisonQuestion(row, issue, other, relation, reused, access) {
@@ -123,7 +130,10 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       const targetQuestion = note.choice === 'reuse'
         ? 'Can ' + otherTitle + ' meet the new pilot target?'
         : 'Does the new pilot target still call for separate work from ' + otherTitle + '?';
-      return question(id, targetQuestion, update, facts, note);
+      const requirement = excerpt((edit.source.url === current.url ? related : fields)['acceptance criteria'], 100);
+      const consequence = requirement ? 'The other ticket requires ' + quote(requirement) + '. That alone may not establish the pilot result.'
+        : 'The earlier comparison predates this target.';
+      return question(id, targetQuestion, update + ' ' + consequence, facts, note);
     }
     if (edit.label === 'title') {
       return question(id, title, 'The title of ' + changed + ' changed. The description and acceptance criteria stayed the same.', facts, note);

@@ -6,6 +6,31 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## Two kinds of access · development 3.75
+
+The installed Forge UI handlers took us from question 2 to both **Description › Visibility** passages and back to access. Question 1 showed **Linked work** and each **Description › Acceptance criteria** passage, then returned to the dependency. Changing the second ticket from individual invoices to account totals produced this explanation.
+
+> A shared view would need to show everyone account totals while keeping individual invoices visible only to collectors.
+
+Removing the dependency left access at number 1. Choosing the same rule for both exports and recording the reuse plan led to **All good** with the two sources in Evidence.
+
+The separate lab replay now compares the target “Nine of ten students find the room” with “A saved week includes the room and time”. The requirement for a saved copy alone cannot show how many students found the room.
+
+### Does it survive a search miss?
+
+We used the titles from the [invoice recording guide](owner-recording.md#can-we-share-storage-without-changing-who-sees-invoices) and ran the viewer review, Jira search, Graph and model comparison code with simulated service responses. Both Graph and model calls appeared in the local request log. The returned panel data showed the following results.
+
+| Sources provided | Result |
+| --- | --- |
+| Jira link and title match | Dependency and access questions. |
+| Remove the link, keep the title match | Access only. |
+| No Jira match, Graph supplies the pair and the model selects it | Access only. |
+| Same Graph result, model returns no match | Access still visible from matching fields. Coverage limited. |
+| Model selects the pair and the owner records reuse | Access stays open. The proposal links to the storage plan. |
+| Align both rules and retain reuse | No questions and complete coverage with either discovery path. Both ticket links remain. |
+
+These observations concern simulated inputs. They establish no live discovery rate. The [Jira sharing guide](https://support.atlassian.com/jira-software-cloud/docs/watch-share-and-comment-on-a-work-item/) describes work-item and comment links. We use the issue URL and display the field name and passage in Evidence. For a Confluence heading, use the [copied section URL](https://support.atlassian.com/confluence-cloud/docs/insert-links-and-anchors/).
+
 ## When a dependency and an access difference coexist · development 3.74
 
 We opened the same local Forge panel with two invoice tickets and simulated Jira access. Before the change, Review showed only the dependency. Here is what the component tree contained after the change.

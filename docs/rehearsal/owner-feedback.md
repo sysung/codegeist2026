@@ -63,3 +63,15 @@ Both feedback reviewers chose A’s access example and retained B’s live check
 | C | 2 | 1 | 1 | 2 | 2 | 8/10 | “Does … still depend on this work?” displaced the separate disclosure risk. A product owner might never open Evidence to find it. |
 
 Both feedback reviewers chose C’s combined case. We reproduced A’s finding in the invoice example. We separated the two questions and kept one private note per pair. Automatically blocking reuse would make the decision for the owner. B’s browser check remains open.
+
+## Round 44 · 8.33/10
+
+[Development 3.74](https://github.com/sysung/codegeist2026/commit/76ec92d7a9bfaa3d69b29019f9119bccbfa0af27) showed the dependency and access question together. Each led to its own evidence and returned to the same question.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 2 | 8/10 | The changed target alone leaves the effect on reuse implicit. Compare it with what the saved timetable promises. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | Both local return paths worked. Show the actual source landing, return and refresh in Jira. |
+| C | 2 | 1 | 1 | 2 | 2 | 8/10 | “See too much” is vague when balances are public and invoices restricted. Say which information each audience can see. |
+
+The feedback reviewer chose B’s live check. The maintainer chose C’s access example because it had a reproducible input. We kept both checks and A’s comparison. We did not invent Jira field fragments. A source label tells the reader where to look inside the issue.
