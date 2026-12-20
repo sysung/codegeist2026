@@ -111,3 +111,15 @@ The independent feedback reviewer preferred C’s bounded wording case. The main
 | C | 2 | 1 | 1 | 2 | 1 | 7/10 | “Some related work could not be checked” concealed a weak match. Explain why overlap is uncertain and identify the two incompatible instructions. |
 
 Both feedback reviewers prioritized A’s receipt example. We also took C’s wording change and kept B’s browser check open. The account settings suggestion did not justify a warning about invoices.
+
+## Round 48 · 8.00/10
+
+[Development 3.78](https://github.com/sysung/codegeist2026/commit/39bc164a930a649c5fa3b171a58e2837a64c3775) recognized different word orders for the same receipt request and explained the weak match.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 1 | 7/10 | “No display names” alongside “Always show names” could still yield green. Ask what the two lines mean. Tie the open acceptance field to the roster requirement. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | Reordered receipts and the changed recipient behaved differently. Confirm live section landing, return, Refresh and note retention. |
+| C | 2 | 1 | 1 | 2 | 2 | 8/10 | A custom field containing TBD hid two known opposing rules. Give the unresolved entry and the conflicting rules their own questions. |
+
+Both reviewers picked C. We reproduced the hidden conflict with two pairs of rules and a placeholder. A’s example is ambiguous because a display name can be a particular kind of name. We kept it a question. B’s browser check remains open.

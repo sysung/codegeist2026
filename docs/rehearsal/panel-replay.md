@@ -6,6 +6,20 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## One Story with three questions · development 3.79
+
+We used the installed Forge renderer and a simulated Jira document with a four-item bullet list. The custom acceptance field contained “TBD”. The review for **Export attendance list** showed three separate questions.
+
+| Question | What Evidence showed |
+| --- | --- |
+| Should we email the roster to students? | The two description bullets that forbid and require that email. |
+| Should we show names? | “Never show names.” and “Always show names.” under **Description › Acceptance criteria**. |
+| What else should the team check for “Export attendance list”? | “TBD” under **Jira acceptance criteria**. |
+
+**View evidence 2** put the names pair first. Each line linked to the Jira issue by title. After removing the email pair and pressing Refresh, the selected names pair became number 1. **Back to question 1** returned to the names question. Setting both fields to “Never show names” and refreshing showed **All good**.
+
+The earlier “No display names” example now asks whether to show names. The phrase could refer to a particular type of name. This narrow check cannot interpret arbitrary paraphrases. The renderer trace shows the link target, not the live Jira destination.
+
 ## What changed · development 3.78
 
 The local review asked **Which instruction applies to “Send receipt”?** It explained that following “Do not send customers a receipt” would violate “Always send a receipt to customers”. Both source lines appeared in Evidence. Changing the recipient to staff cleared the question. The same check distinguished a class roster from a timetable.

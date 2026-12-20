@@ -275,6 +275,13 @@ function pageSource(page, field) {
   return { ...page?.citation, location, url: (heading && page?.sectionUrls?.[heading]) || page?.citation?.url };
 }
 
+function fieldFact(story, label, { line, value, custom }) {
+  const text = excerpt(line) || (value && isUnresolved(value) && value.length <= 40 ? value : null);
+  const location = custom ? 'Jira acceptance criteria' : 'Description › ' + label;
+  return fact({ ...story, location }, !value ? 'The field is empty.'
+    : text ? '“' + text + '”' : 'See this field in Jira.');
+}
+
 function storyQuestion(item, ctx) {
   const { fields, story, subject, planning, sources, pages, passages } = ctx;
   const { id, missing } = item;
@@ -283,10 +290,7 @@ function storyQuestion(item, ctx) {
   const request = excerpt(fields['user need']) || excerpt(fields.outcome) || story.label;
   const goal = fact({ ...story, location: excerpt(fields['user need']) ? 'User need' : excerpt(fields.outcome) ? 'Outcome' : 'Title' },
     '“' + request + '”');
-  const fieldFacts = label => (passages[label.toLowerCase()] ?? []).map(({ line, value }) => {
-    const text = excerpt(line);
-    return fact({ ...story, location: label }, !value ? 'The field is empty.' : text ? '“' + text + '”' : 'See this field in Jira.');
-  });
+  const fieldFacts = label => (passages[label.toLowerCase()] ?? []).map(entry => fieldFact(story, label, entry));
   const outcome = excerpt(fields.outcome);
   const focus = quote(outcome || request);
   if (item.earliest || id === 'decision') return decisionQuestion(item, fields, story, sources, pages);
@@ -390,6 +394,7 @@ function storyQuestion(item, ctx) {
 // Compare both "send customers a receipt" and "send a receipt to customers"
 // in direct-object order. Keep qualifications and recipient names intact.
 function actionKey(text) {
+  text = text.replace(/^display /, 'show ');
   const transfer = /^(send|email|give|show|mail|offer) ((?:the )?[\p{L}-]+(?: [\p{L}-]+)?) ((?:a|an|the) [\p{L}-]+(?: [\p{L}-]+){0,3})$/u.exec(text);
   if (transfer && !/\b(to|from|when|only|unless|after|before|with|if|without|and|or)\b/.test(text)) {
     const [, verb, recipient, object] = transfer;
@@ -402,21 +407,60 @@ function actionKey(text) {
 // can use the same verb and still apply to different people or records.
 function opposedCriteria(entries) {
   const actions = new Map();
-  const conflicts = new Set();
+  const conflicts = new Map();
   for (const entry of entries) {
     const text = entry.value.toLowerCase().replace(/^[•*-]\s*/, '').replace(/\s+/g, ' ').replace(/[.!]$/, '');
     const modal = /^(?:(.+?) )?(must not|shall not|cannot|mustn’t|mustn't|can't|do not|never|always|must|shall|required to) (.+)$/.exec(text);
     const [, actor = '', verb = '', action = text] = modal ?? [];
-    const negative = /not|n['’]t|never/.test(verb);
-    const key = actor + '|' + actionKey(action);
+    // “No display names” can mean a particular kind of name. Ask about
+    // this wording only when another rule explicitly asks to show them.
+    const shorthand = !modal && /^no display (.+)$/.exec(text);
+    const negative = Boolean(shorthand) || /not|n['’]t|never/.test(verb);
+    const key = actor + '|' + actionKey(shorthand ? 'show ' + shorthand[1] : action);
     const prior = actions.get(key);
     if (prior && prior.negative !== negative) {
-      conflicts.add(prior.entry);
-      conflicts.add(entry);
+      if (!conflicts.has(key)) conflicts.set(key, { actor, action: negative ? prior.action : action,
+        ambiguous: Boolean(shorthand || prior.shorthand), pair: [prior.entry, entry] });
     }
-    actions.set(key, { entry, negative });
+    actions.set(key, { entry, negative, action, shorthand });
   }
-  return [...conflicts];
+  return conflicts.values();
+}
+
+function acceptanceQuestions(story, passages) {
+  const entries = passages.flatMap(entry => {
+    const lines = entry.value.split(/\n|(?<=[.!?])\s+(?=(?:always|never|do not)\s)/i).map(line => line.trim()).filter(Boolean);
+    if (lines.length < 2) return [entry];
+    return lines.map(value => ({ value, line: value, custom: entry.custom }));
+  });
+  const questions = [];
+  const known = entries.filter(e => !isUnresolved(e.value));
+  const open = entries.filter(e => isUnresolved(e.value));
+  const cite = entry => fieldFact(story, 'Acceptance criteria', entry);
+  for (const { actor, action, ambiguous, pair } of opposedCriteria(known)) {
+    const words = pair.map(entry => excerpt(entry.value.replace(/^[•*-]\s*/, ''), 145));
+    const task = excerpt(action, 90);
+    const title = !actor && task && /^(send|email|give|show|mail|offer|display|hide|export|include|exclude|allow|save|delete|share|remove|print|charge|store|require|keep) /.test(task)
+      ? 'Should we ' + task + '?'
+      : 'Which instruction applies to ' + quote(story.label) + '?';
+    const why = words.every(Boolean)
+      ? ambiguous
+        ? 'The instructions ' + quote(words[0]) + ' and ' + quote(words[1]) + ' may refer to different information.'
+        : 'Following ' + quote(words[0]) + ' would violate ' + quote(words[1]) + '.'
+      : 'One instruction requires the same action that the other forbids.';
+    questions.push(question('criteria-' + (task && words.every(Boolean) ? JSON.stringify(words) : questions.length),
+      title, why, pair.map(cite)));
+  }
+  if (open.length && known.length) {
+    const location = open[0].custom ? 'The Jira acceptance field' : 'An acceptance entry in the description';
+    const criterion = !questions.length && known.length === 1 && excerpt(known[0].value, 105);
+    questions.push(question('criteria-open', criterion
+      ? 'Is ' + quote(criterion) + ' the only rule for ' + quote(story.label) + '?'
+      : 'What else should the team check for ' + quote(story.label) + '?',
+      location + ' is still open. The team may be missing a requirement.',
+      (criterion ? [...open, known[0]] : open).map(cite)));
+  }
+  return questions;
 }
 
 function conflictingEntries(story, passages) {
@@ -426,43 +470,12 @@ function conflictingEntries(story, passages) {
     visibility: ['Who should have access in ' + subject + '?', 'The answer determines who can see the information.'],
     'proposed date': ['When should ' + subject + ' launch?', 'There is no single date to compare with the launch plan.'],
     'success threshold': ['Which target applies to the pilot for ' + subject + '?', 'The pilot could pass one target and miss the other.'],
-    'acceptance criteria': ['Which instruction applies to ' + subject + '?', 'The same behavior could pass one check and fail the other.'],
   })) {
-    let entries = passages[field] ?? [];
-    if (field === 'acceptance criteria') {
-      entries = entries.flatMap(entry => {
-        const lines = entry.value.split('\n').map(line => line.trim()).filter(Boolean);
-        if (lines.length < 2) return [entry];
-        return lines.map(value => ({ value, line: value, custom: entry.custom }));
-      });
-    }
-    let distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
+    const entries = passages[field] ?? [];
+    const distinct = [...new Map(entries.map(entry => [entry.value.toLowerCase(), entry])).values()];
     if (distinct.length < 2) continue;
-    const open = distinct.filter(e => isUnresolved(e.value));
-    if (field === 'acceptance criteria' && !open.length) {
-      distinct = opposedCriteria(distinct);
-      if (!distinct.length) continue;
-    }
-    const facts = distinct.map(entry => {
-      const line = excerpt(entry.line) || (/^tbd$/i.test(entry.value) ? entry.value : null);
-      const location = entry.custom ? 'Jira acceptance criteria' : 'Description';
-      return fact({ ...story, location }, !entry.value ? 'The ' + field + ' entry is blank.'
-        : line ? '“' + line + '”' : 'See the ' + field + ' entry in Jira.');
-    });
-    if (open.length && field === 'acceptance criteria') {
-      const known = distinct.find(e => !isUnresolved(e.value));
-      const criterion = known && excerpt(known.value, 105);
-      const location = open[0].custom ? 'The Jira acceptance field' : 'An acceptance entry in the description';
-      questions.push(question('entries-' + field, 'Which criteria should the team use for ' + subject + '?',
-        location + ' is still open.' + (criterion ? ' Another entry says ' + quote(criterion) + '.' : ''), facts));
-      continue;
-    }
-    const pair = distinct.map(entry => excerpt(entry.value.replace(/^[•*-]\s*/, ''), 75) || (/^tbd$/i.test(entry.value) && 'TBD'));
-    if (field === 'acceptance criteria' && pair.length === 2 && pair.every(Boolean)) {
-      questions.push(question('entries-' + field, title,
-        'Following ' + quote(pair[0]) + ' would violate ' + quote(pair[1]) + '.', facts));
-      continue;
-    }
+    const facts = distinct.map(entry => fieldFact(story, field[0].toUpperCase() + field.slice(1), entry));
+    const pair = distinct.map(entry => excerpt(entry.value, 75) || (/^tbd$/i.test(entry.value) && 'TBD'));
     const detail = pair.length === 2 && pair.every(Boolean)
       ? 'The ticket lists both ' + quote(pair[0]) + ' and ' + quote(pair[1]) + '. '
       : 'The ticket has different entries for ' + field + '. ';
@@ -485,7 +498,8 @@ export function panelReview(review, issue, visible, pages) {
   namedFields(description, null, passages);
   const custom = documentText(issue.fields.acceptanceCriteria).trim();
   if (custom) (passages['acceptance criteria'] ??= []).push({ line: custom, value: custom, custom: true });
-  const questions = conflictingEntries(story, passages);
+  const criteria = acceptanceQuestions(story, passages['acceptance criteria'] ?? []);
+  const questions = [...conflictingEntries(story, passages), ...criteria];
   const conflicts = field => questions.some(entry => entry.id === 'entries-' + field);
   for (const item of [...active, ...(planning?.demand ? [planning.demand] : [])]) {
     if (item.id === 'overlap' || item.id.startsWith('jira-link-')) continue;
@@ -499,7 +513,7 @@ export function panelReview(review, issue, visible, pages) {
       if (!item.missing.some(name => name.toLowerCase() in fields)) continue;
     }
     if ((item.id === 'access' && conflicts('visibility')) ||
-        (item.id === 'validation' && conflicts('acceptance criteria')) ||
+        (item.id === 'validation' && criteria.length) ||
         (item.id === 'pilot' && conflicts('success threshold'))) continue;
     if (item.id === 'validation' && !('acceptance criteria' in fields) && !issue.fields.acceptanceUnavailable) continue;
     const entry = storyQuestion(item, ctx);
