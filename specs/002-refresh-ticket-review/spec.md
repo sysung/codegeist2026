@@ -1,5 +1,8 @@
 # Refresh the TicketAdvisor review and evidence
 
+> [Spec 004](../004-evidence-review/spec.md) replaces the panel wording and checklist layout for all Stories.
+
+
 **Feature** `002-refresh-ticket-review` · **Created** 2026-12-13 · **Status** Draft
 
 Opening TicketAdvisor runs the checklist, searches Jira and linked Confluence pages, and compares related work using Teamwork Graph and AI. Refresh repeats the same review.

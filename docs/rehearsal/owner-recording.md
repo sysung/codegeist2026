@@ -10,12 +10,12 @@ Open [the proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11). S
 
 | What to change | What to show after each save and Refresh |
 | --- | --- |
-| Nothing yet | The proposed date is 17 days early. Trace the finding through the earlier Story to Confluence. |
-| Set the February proposal, target and reuse plan | The date meets the boundary. Room confirmation and the owner's No-go still matter. |
-| Publish the room confirmation in Confluence only | The launch check turns green. The owner hold stays yellow. |
-| Record Go and the fictional observation in Jira | The remaining warnings clear. The Story stays in Backlog. |
+| Nothing yet | The proposed date is 17 days early. Choose its numbered **View evidence** link and open the earlier Story and decision by title. Return with the matching **Back to question** link. |
+| Set the February proposal, target and reuse plan | The early-date question gives way to a room confirmation question. The owner’s No-go still has its own question. |
+| Publish the room confirmation in Confluence only | The room confirmation question clears. Open **Evidence** to show the confirmation link. The owner’s question stays. |
+| Record Go and the fictional observation in Jira | The owner’s question clears. A complete review with no questions shows **All good**. The Story stays in Backlog. |
 
-Keep the panel open between edits. Pause on the remaining yellow hold so viewers can see who made the final decision. [Exact text and setup](../judge-guide.md#replay-the-launch-review) · [Screenshots](../release-rehearsal.md#which-edit-cleared-each-warning)
+Keep the panel open between edits. Pause on the owner’s question after the Confluence edit so viewers can see who made the final decision. [Exact text and setup](../judge-guide.md#replay-the-launch-review) · [Earlier rehearsal screenshots](../release-rehearsal.md#which-edit-cleared-each-warning)
 
 ### Copy for the sandbox
 
@@ -46,23 +46,23 @@ Evidence: A student missed a lab after losing the room number offline.
 
 This shorter exercise uses [the shuttle Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9). The question is whether public shuttle departures and private lab schedules need separate work. You can disagree with the example.
 
-1. Save the original summary and visibility line. Temporarily change the summary to **Download the last shuttle timetable**. Open TicketAdvisor and refresh. Choose **Compare in Evidence**. Check the link to the lab timetable. If no comparison appears, leave that in the recording.
+1. Save the original summary and visibility line. Temporarily change the summary to **Download the last shuttle timetable**. Open TicketAdvisor and refresh. Choose the lab question’s numbered **View evidence** link. Check the link to the lab timetable. If no comparison appears, leave that in the recording.
 2. Choose **Record comparison**. Pick **Different needs** or **Potential reuse**, give a reason and save. What could the two requests share?
 3. In the shuttle Description, replace only the visibility line with `Visibility: Only signed-in students can see saved departures.` Save and refresh.
-4. Look for **Recheck** in Evidence. If you're on Review, choose **Recheck my notes**. Read the new rule next to your original reason. Does it change your answer?
-5. Choose **Review my note** and record what you'd share and what remains separate. A personal note cannot approve reuse or clear a warning. Restore the test data by removing your rehearsal note and putting back the original visibility and title. Save and refresh.
+4. In **Review**, open the changed pair’s numbered **View evidence** link. Read the **Recheck** line and **Earlier note** before checking the two Story links. Does the new rule change your answer? Try the matching **Back to question** link to return to the same comparison in **Review**.
+5. Reopen the pair’s evidence. Choose **Review my note** and record what you’d share and what remains separate. The note records your reasoning. The owner’s approval and reuse plan belong in Jira. Restore the test data by removing your rehearsal note and putting back the original visibility and title. Save and refresh.
 
 **If you get a different result**, keep that moment in the recording. Tell us what you expected, what you saw and which decision was harder to make.
 
-### Current build · Development 3.64
+### Earlier rehearsal · Development 3.64
 
-The changed rule, question, earlier note and **Review my note** now come first within an affected comparison. The two linked requests follow. Below is the opening view at 390 × 844 in Chrome after selecting **Recheck my notes**, before scrolling. Jira's floating assistant can still cover part of a lower description.
+In this build the changed rule, question, earlier note and **Review my note** came first within an affected comparison. The two linked requests followed. This is the opening view at 390 × 844 in Chrome after selecting **Recheck my notes**, before scrolling. Jira’s floating assistant could cover part of a lower description.
 
 ![Changed visibility and earlier note above the edit button on a phone](recheck/open.jpg)
 
-### Optional second edit
+#### Optional second edit
 
-Want to try a different requirement? Before resetting the shuttle Story, change its summary to **Download the shuttle timetable during network outages**. Refresh. The sandbox matched the check-in and lab requests. Review and save the lab note against this new title. Then replace just the original acceptance line and refresh.
+Before resetting the shuttle Story, try changing its summary to **Download the shuttle timetable during network outages**. Refresh. The sandbox matched the check-in and lab requests. Review and save the lab note against this new title. Then replace just the original acceptance line and refresh. Open the changed lab pair’s evidence to see which requirement changed.
 
 ```text
 Acceptance criteria: Show the final departure and stop in airplane mode.
@@ -74,7 +74,7 @@ In this rehearsal we chose to investigate offline storage and keep stop data sep
 
 ![Revised note on the lab pair only](recheck/outcome.jpg)
 
-Remove your test note and restore all three fields. If Jira says **Note not updated**, refresh first and check the latest reason before trying again. We saw this once when removing a newly saved note. Refresh and a second removal succeeded. We confirmed both comparisons were empty and restored the original Story with six checks in Backlog.
+Remove your test note and restore all three fields. If Jira says **Note not updated**, refresh first and check the latest reason before trying again. In development 3.64 we saw this once when removing a newly saved note. Refresh and a second removal succeeded. We confirmed both comparisons were empty and restored the original Story with six checks in Backlog.
 
 ### Earlier rehearsal · Development 3.63
 

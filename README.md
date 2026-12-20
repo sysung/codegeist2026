@@ -1,6 +1,6 @@
 # TicketAdvisor
 
-TicketAdvisor checks new Jira backlog Stories for missing essentials, related work, and decision conflicts. The product owner decides what happens next.
+TicketAdvisor compares a saved Jira Story with related tickets and Confluence decisions. It asks about differences the product owner may want to verify. The Story stays in Backlog.
 
 [Developer handoff](docs/handoff.md) · [Judge walkthrough](docs/judge-guide.md) · [Submission package](docs/submission.md) · [Scoring and evidence](docs/rehearsal/codegeist.md)
 
@@ -8,17 +8,13 @@ TicketAdvisor checks new Jira backlog Stories for missing essentials, related wo
 
 1. Create a **Story** in the enrolled **Backlog**. Say who needs it and what it helps them do.
 2. In **Acceptance Criteria**, write one result you can check. Save the Story.
-3. Open **View app actions → TicketAdvisor**. Open **Review** for warnings and checks met.
-4. Tick findings as you read them. Open **Evidence** for the reasons and source links beside each observation.
-5. After saving an edit, choose **Refresh** at the top right. Both tabs update together.
+3. Open **View app actions → TicketAdvisor**. Read the questions in **Review**.
+4. Select **View evidence** to see the matching item first. Open a source by title or return with **Back to question**.
+5. After saving an edit, choose **Refresh**. Both tabs update together.
 
-**Example advisory**
+**Is the January 15, 2027 launch intentional?** The proposed date is 17 days before the earliest date in the linked decision. [Follow the source trail](docs/rehearsal/informational-review.md)
 
-- [ ] Demand unverified
-  - **Impact** · The Story gives no failure rate when Wi-Fi is down.
-  - **Question** · What share of check-ins failed because of Wi-Fi?
-
-Opening the panel or refreshing requests Teamwork Graph and AI. A warning icon beside Evidence means some comparisons are missing. [Try a sandbox Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12)
+Opening or refreshing the panel requests Teamwork Graph and AI. Green **All good** means the review completed without questions. A limited review explains what could not be checked.
 
 ## Install TicketAdvisor into Jira
 

@@ -1,5 +1,6 @@
 import api from '@forge/api';
 import { planningAdvice } from './planning.js';
+import { panelReview } from './review-questions.js';
 import { chat } from '@forge/llm';
 import { compareStories, issueCitation, relationsChanged, reviewIssue, storyInputs, storyQuote } from './advisor.js';
 import { comparisonConflict, comparisonFields } from './comparison-fields.js';
@@ -211,7 +212,8 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
   const confirmed = await sources.confirmPages(issue, currentPages, [
     ...refreshed.slice(0, offset), ...structured.flatMap(({ id }) => freshCandidates.get(id) ?? []),
   ]);
-  const partial = candidateChanged || !(story.need || story.title) || eligible.size < candidates.length ||
+  const partial = candidateChanged || !(story.need || story.title) ||
+    candidates.some(item => !eligible.has(item.key) && !comparisonConflict(fields, comparisonFields(item))) ||
     selected.size + proposals.length > matches.length || (linked && !linked.complete) ||
     !confirmed.complete || currentPages.length !== priorPages.length;
   const unconfirmed = freshMatches.includes(lead) && freshCandidates.get(lead.candidate.id);
@@ -242,6 +244,8 @@ export async function generateGraphReview({ cloudId, issue, evidence, sources, s
   }
   result.planning = planningAdvice(issue, review, verified, result);
   review.graph = result;
-  await annotate?.(review, [...refreshed.slice(0, offset), ...freshCandidates.values()]);
+  const visible = [...refreshed.slice(0, offset), ...freshCandidates.values()];
+  await annotate?.(review, visible);
+  review.panel = panelReview(review, refreshed[0], visible, confirmed.pages);
   return review;
 }

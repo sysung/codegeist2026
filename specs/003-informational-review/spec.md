@@ -1,5 +1,8 @@
 # Informational review for product owners
 
+> [Spec 004](../004-evidence-review/spec.md) replaces the panel wording and checklist layout for all Stories.
+
+
 **Decision, December 19** · Use one yellow question next to the relevant finding. Keep Review and Evidence as the only tabs. Omit a separate Suggestions box. This refines [the review rules](../001-ticketadvisor-backlog-review/spec.md) and [Refresh](../002-refresh-ticket-review/spec.md).
 
 ## What the owner decides

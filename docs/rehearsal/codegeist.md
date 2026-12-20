@@ -1,30 +1,30 @@
-# Codegeist judge rehearsal
+# TicketAdvisor judge rehearsal
 
-Starting with round 27, three independent AI judges use the [Codegeist 2026 judging questions](https://codegeist2026.devpost.com/#judging-criteria). These are internal practice scores. Read the [submission checklist](../submission.md) separately.
+**Round 36 onward uses the internal UI rubric below: five criteria scored 0, 1 or 2, for one total out of ten per judge.** It is separate from the [Codegeist 2026 judging questions](https://codegeist2026.devpost.com/#judging-criteria) and the [submission checklist](../submission.md). It does not predict a hackathon result.
 
-## How to score each round
+## How to score each new round
 
-**Stop at 50 rounds total.** Count each three-judge evaluation as one round. Stop earlier for the owner's [recorded walkthrough](owner-recording.md) if further scoring would reuse the same evidence. Keep the build stable during recording.
+**Stop at 50 rounds total.** The change of rubric does not reset the count: 35 rounds are already recorded. Count each three-judge evaluation as one round. Stop earlier for the owner's [recorded walkthrough](owner-recording.md) if further scoring would reuse the same evidence. Keep the build stable during recording.
 
-1. Give each judge the [independent brief](judge-brief.md), the five rubric questions below, the same commit, footage or frames, replay instructions and evidence. Keep past scores and peer feedback hidden. Send only the questions from this page.
-2. In chat and in the round report, show one row per judge with their score, change, main criticism and the evidence that could change their mind. Link all five marks and supporting examples for each judge. Ask the same judge to explain unsupported deductions before reporting. Flag any remaining gaps.
-3. Add the three totals and divide by three. Average each criterion the same way. Round only the displayed means to two decimal places.
-4. After scoring, compare each prior request with the new evidence. Mark it **resolved**, **open** or **untested**. Explain a lower mark with the changed evidence. If the same evidence received a different score, flag scoring variation. Never count variation alone as a product regression.
-5. Use Arena to choose one improvement and its observable check before building. The feedback reviewer has no vote. Keep all three scores, including outliers.
+1. Give three independent blind judges the [current brief and rubric](judge-brief.md), the same commit, live examples when provided, footage or frames, replay instructions and evidence. Keep historical scores, peer feedback and target scores hidden until all three finish. Do not send this page's historical reports to judges.
+2. Each judge scores the five criteria below with 0, 1 or 2 and sums them into one **total /10**. Each independently criticizes the exact words or interaction, cites evidence, explains the consequence and gives a concrete improvement. Distinguish observed problems, missing proof and judgment; ask the same judge to explain unsupported deductions.
+3. In chat and the round report, show one row per judge with their **total /10**, exact-word criticism and suggested improvement. Link each judge's five marks and evidence. Add the three totals and divide by three for the **average /10**, displayed to two decimal places. Keep all scores, including outliers. Report an incomplete panel if a judge is missing; do not publish a three-judge average.
+4. Review the rubric across all features. Use live examples when provided and record access limits. Include an unrelated-ticket transfer check and verify navigation from the exact finding to its supporting source location and back. Screenshots or link presence alone cannot establish working navigation.
+5. Compare prior requests with new evidence as **resolved**, **open** or **untested**. Compare score changes only within this /10 rubric. Explain changed evidence and flag variation on identical evidence without calling it a product regression. Use Arena to choose one improvement and its observable check before building; the feedback reviewer has no vote.
 
-## What counts for the hackathon?
-
-Each criterion carries 20 points. Our reviewers use 0 for missing evidence, 5 for a superficial example, 10 for a partial demonstration, 15 for a compelling example with gaps, and 20 for a complete answer. They explain intermediate scores with an observation.
-
-| Criterion | What the reviewer checks |
+| Internal UI criterion | What the reviewer checks |
 | --- | --- |
-| Implementation | Does the working app handle different requests, sources and failures beyond a scripted path? |
-| Design | Can a product owner understand the finding, check it and finish the review in Jira? |
-| Potential impact | Is the audience specific? Does the demonstration address a credible problem and show what the owner can do with the answer? |
-| Innovation | How does the Jira workflow differ from existing ways of checking earlier work? |
-| Presentation | Does the video show one complete workflow and explain the problem, audience and stakes? |
+| Story specificity | Does the explanation use this Story's actual requirements and details, and fail the copy-to-an-unrelated-ticket test? |
+| Coherence and consequence | Does it explain why this finding or difference matters to the owner's decision? |
+| Verifiable evidence | Do descriptive links connect the exact finding and supporting source location in both directions, with context preserved? |
+| Plain human language | Are explanations complete, natural sentences without AI filler, vague claims or unexplained fragments? |
+| User agency and concision | Is the wording neutral, with the owner deciding, a simple green state when clear, no generic passed-check lists and partial coverage distinguished from complete coverage? |
 
-The [earlier release rehearsal](../judging.md) asked for measured adoption and independent trials. The hackathon evaluates potential impact based on the demonstration.
+For each criterion, **0** means absent, wrong or unsupported; **1** means partial or a material evidence gap; **2** means fully demonstrated. The [judge brief](judge-brief.md) defines the inspection and reporting requirements.
+
+## Historical Codegeist practice scores: rounds 1–35
+
+The reports below retain their original rubrics, marks and wording. From round 27, judges used five Codegeist categories worth 20 points each: Implementation, Design, Potential impact, Innovation and Presentation. These historical **/100** totals are not comparable with the new internal **/10** totals. Do not convert, rescale or combine them, or report a score change between rounds 35 and 36. The [earlier release rehearsal](../judging.md) remains a separate historical reference.
 
 ## Round 35 · Ready for the owner's recording
 

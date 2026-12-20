@@ -1,6 +1,6 @@
 # Try TicketAdvisor in Campus Commons
 
-Campus Commons is a mock college app with a feed, study groups and event RSVPs. The development sandbox contains three useful Stories. [Product overview](https://one-atlas-rqpr.atlassian.net/wiki/pages/viewpage.action?pageId=9404661)
+Campus Commons is a mock college app with a feed, study groups and event RSVPs. Start with these three Stories or [compare all seven examples](rehearsal/informational-review.md). [Product overview](https://one-atlas-rqpr.atlassian.net/wiki/pages/viewpage.action?pageId=9404661)
 
 | Story | What to look for |
 | --- | --- |
@@ -11,8 +11,8 @@ Campus Commons is a mock college app with a feed, study groups and event RSVPs. 
 ## Rehearse with the LinkedIn Story
 
 1. Read the Story. Record your next action before opening the panel.
-2. Open **View app actions → TicketAdvisor**. Read **Warnings** and **Checks met**.
-3. Review each finding. Compare any cited work by user, outcome and scope.
+2. Open **View app actions → TicketAdvisor**. Read **Review**. A complete review with no questions shows **All good**.
+3. Choose **View evidence** for each question. Compare any cited work by user, outcome and scope.
 4. Record your final action, what changed your mind, and the extra review time.
 
 | Pilot question | Example answer |

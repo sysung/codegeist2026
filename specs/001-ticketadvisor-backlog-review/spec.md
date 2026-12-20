@@ -1,5 +1,8 @@
 # TicketAdvisor backlog story review
 
+> [Spec 004](../004-evidence-review/spec.md) replaces the panel wording and checklist layout for all Stories.
+
+
 A product owner opens a newly saved Jira backlog Story and sees warnings and checks supported by the saved Story. The owner can keep their original decision. The first release supports a single configured project and its chosen Story type and backlog status.
 
 ## User stories and acceptance scenarios

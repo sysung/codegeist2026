@@ -22,7 +22,7 @@ flowchart LR
 | What could change our minds? | Supporting and contrary examples | Seek one case the idea fails to help. |
 | Who has access? | Visibility rule and unresolved questions | Confirm who can see and change it. |
 
-At intake, warn about missing user intent or acceptance criteria, an explicit unresolved access question, a candidate to compare, or a decision that may apply. A stated pilot measure calls for a threshold. Explore alternatives, demand and uncertainty during refinement. A warning icon beside **Evidence** flags a limited comparison. A green check names an input the Story supplies. You still weigh demand, urgency, team capacity and evidence quality.
+A question flags a detail worth verifying. Follow **View evidence** to check the source before changing the Story. **All good** means the review completed without questions. You still weigh demand, urgency, team capacity and evidence quality. A limited review stays neutral. [See examples](rehearsal/informational-review.md)
 
 ## Example from the pilot
 

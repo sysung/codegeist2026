@@ -1,6 +1,6 @@
 # TicketAdvisor developer handoff
 
-TicketAdvisor reviews Stories in one enrolled Jira backlog. Jira users open **Review** for warnings and checks met and **Evidence** for the observations and source links. The product owner decides whether to proceed and makes any changes in Jira.
+TicketAdvisor reviews Stories in one enrolled Jira backlog. **Review** shows questions about the saved Story and related work. Each numbered **View evidence** link brings that question’s supporting facts and title links to the top of **Evidence**, with the other items still available. The numbered **Back to question** link brings the question to the top of **Review**. The product owner decides whether to proceed and makes any changes in Jira.
 
 ## Get access
 
@@ -57,17 +57,18 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | [src/failure-counts.js](../src/failure-counts.js) | [Failure rates by setting](rehearsal/failure-rates.md), including invalid counts and different units. |
 | [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |
 | [src/ComparisonNote.jsx](../src/ComparisonNote.jsx) and [src/comparison-notes.js](../src/comparison-notes.js) | Private notes on Jira pairs, changes to either ticket and stale-save checks. |
-| [src/panel.jsx](../src/panel.jsx) | Review, Evidence, Refresh, and checkbox state. |
+| [src/review-questions.js](../src/review-questions.js) | Converts review results and verified sources into questions, evidence and coverage status. |
+| [src/panel.jsx](../src/panel.jsx) | Review and Evidence, numbered links, Refresh and the **All good** state for a complete review with no questions. |
 
 ### What stays in Forge
 
 - **Enrollment** persists as project, type, status and optional field IDs.
 - **Personal notes** keep the viewer’s choice, their reason (up to 160 characters), fingerprints of Jira inputs and an expiry in Forge storage for 12 hours. A hash of the authenticated viewer and ordered issue IDs selects the entry. Use fictional, non-sensitive text in the pilot. Notes stay out of Jira, Confluence and model prompts. Save and removal refresh the panel. A changed pair or note version can reject the edit. Simultaneous saves can still race.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
-- **Refresh comparisons** use [review-changes.js](../src/review-changes.js). The mounted panel keeps one snapshot of check states, dates, source identifiers, revisions and viewer identity in memory. It compares only the same viewer and Story, then replaces the snapshot. Closing the panel or a failed review clears it. No comparison history goes to storage.
+- **Refresh** rereads the saved sources and keeps the selected view. The mounted panel remembers which launch sources were available on the previous review of the same viewer and Story. If one disappears, it marks the current review as limited. Closing the panel or a failed review clears this memory. The panel does not store a refresh history.
 - **Viewer review** reads live data. The model receives each Jira key, user need and outcome. A short title substitutes for a missing need. The app omits visibility rules, acceptance criteria and decision fields from the prompt. It does not persist AI output or copy it to Jira comments.
 
-A viewer review can read the Jira resolution and short decision notes on a related Story. In Teamwork Graph, only matching audience, scope and outcome can bring in a linked page or decision history. A weaker AI lead can appear as [one question in Evidence](rehearsal/graph-reliability.md#what-counts-as-overlap). It cannot set a recommendation on the current Story. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334).
+A viewer review can read the Jira resolution and short decision notes on a related Story. In Teamwork Graph, only matching audience, scope and outcome can bring in a linked page or decision history. Each surfaced pair lets the owner check for overlap. The owner records their own recommendation in Jira. [Try the related decision cases](rehearsal/comparison.md#replay-on-development-334)
 
 The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:project:jira`, `read:page:confluence`, and `storage:app`. Jira issue changes stay with the user. The first panel open and each refresh run a fresh viewer review. A failed Graph or model call can leave the deterministic findings available. [Forge LLM models](https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/) · [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
 
@@ -75,4 +76,4 @@ The release requests `read:jira-work`, `read:graph:issue:jira`, `read:graph:proj
 
 - **Wrong app, site, or version.** Check `app.id`, `npx forge whoami`, `npx forge install list`, and the deployment history for the target environment. Reopen Jira after deploying.
 - **Enrollment or scope error.** Verify global **Administer Jira** for enrollment and compare the issue’s project, type, and status IDs with the saved values. The Scrum backlog view can contain multiple statuses.
-- **Review or optional comparison unavailable.** Open the cited issue or page directly as the affected viewer. If the problem persists, inspect `npx forge logs --environment development` for resolver, Graph or agent failures. Hover over the warning icon by Evidence for a limited comparison. A quiet review cannot prove the absence of earlier work. [Forge logs](https://developer.atlassian.com/platform/forge/cli-reference/logs/)
+- **Review or optional comparison unavailable.** Open the cited issue or page directly as the affected viewer. The panel shows a message when some related work could not be checked, even if there are no questions. If the problem persists, inspect `npx forge logs --environment development` for resolver, Graph or agent failures. [Forge logs](https://developer.atlassian.com/platform/forge/cli-reference/logs/)

@@ -1,32 +1,38 @@
 # TicketAdvisor independent judge brief
 
-Review TicketAdvisor as an independent Codegeist rehearsal judge. Consider how a product owner decides whether to schedule a backlog Story. Use the assigned revision, evidence and rubric. Keep your score private until all three judges finish.
+From round 36, review TicketAdvisor's UI and explanations as one of three independent blind judges. This is an **internal UI rubric, not the Codegeist judging rubric**. Consider how a product owner decides whether to schedule a backlog Story. Use the assigned revision and evidence. Keep your marks private until all three judges finish; do not read peer feedback, previous scores or target scores.
 
-## What to return
+## Five criteria, one total out of ten
 
-Lead with the one problem most likely to change the owner’s decision. Name the task, the failure or uncertainty, and the consequence. Include the commit, app and film versions, what you inspected and what you could not check.
+Score each criterion **0, 1 or 2**. Give 0 when the behavior is absent, wrong or unsupported; 1 when it is partial or evidence leaves a material gap; 2 when the supplied evidence demonstrates it fully. Explain missing evidence separately from observed defects. Sum the five marks for a single total **/10**. Do not produce a /100 score or convert historical scores.
 
-| Criterion | Score /20 | What cost points and why it matters | Evidence | What would earn the next point? |
+| Criterion | What earns 2 points |
+| --- | --- |
+| Story specificity | The explanation names the current Story's actual requirement and relevant details. It would become inaccurate if copied to an unrelated ticket. |
+| Coherence and consequence | The explanation connects the finding to the requirement and explains why this difference matters to the owner's decision. |
+| Verifiable evidence | Claims have descriptive source links. Navigation works in both directions between the exact finding and its supporting source location, preserving enough context to check the claim and return. |
+| Plain human language | Explanations use complete, natural sentences without AI filler, vague claims or unexplained fragments. Short control labels remain appropriate. |
+| User agency and concision | The app describes findings neutrally and leaves the decision to the owner. Clear cases use a simple green state without generic lists of passed checks. Partial coverage stays visibly distinct from complete coverage. |
+
+## What to inspect
+
+Use live examples when provided. Review these criteria across all features, including findings, comparisons, evidence navigation, saved decisions, refreshes and clear or partial states. Include an unrelated-ticket transfer check: identify any wording or conclusion that could be copied unchanged to an unrelated Story, and check that the first Story's constraints do not apply to the second without evidence. Explain which details make each result specific.
+
+Check both navigation directions on the real surface when access is supplied. Record the finding, source destination and return destination. A link's presence alone does not prove exact navigation. If you only have screenshots, source or replay instructions, name what remains unverified. Judge the evidence that exists; do not assume a described fix worked or claim live behavior from stills.
+
+## What each judge returns
+
+Lead with the problem most likely to change the owner's decision. Identify the commit, app and film versions where relevant, what you inspected and what you could not check.
+
+| Criterion | Score /2 | Exact words or behavior criticized | Evidence and consequence | How to improve it |
 | --- | ---: | --- | --- | --- |
-| Implementation | | | | |
-| Design | | | | |
-| Potential impact | | | | |
-| Innovation | | | | |
-| Presentation | | | | |
+| Story specificity | | | | |
+| Coherence and consequence | | | | |
+| Verifiable evidence | | | | |
+| Plain human language | | | | |
+| User agency and concision | | | | |
+| **Total /10** | | | | |
 
-Give the total out of 100. For each row below 20, answer all three questions.
+For every deduction, quote the exact UI words involved, or identify the missing words or failing interaction. Cite a live replay step, screenshot, frame time or source location. Label the finding as an observed problem, missing proof or judgment. Explain why it matters and give a concrete wording change or observable behavior that would improve the score. For a full mark, cite the evidence that earned it. Do not invent a criticism to fill the table.
 
-1. **What went wrong?** Label it an observed problem, missing proof or judgment about the idea. Describe what the owner experienced or what you could not establish. If you have no basis for a deduction, say so and check the mark before submitting.
-2. **Where did you see it?** Cite a frame time, screenshot, replay step or source location. A general preference cannot establish a defect. Separate a possible failure from one that occurred.
-3. **What would change your score?** Give one observable result on a named case. Say what would still fail. Keep the target achievable in the hackathon. At 20, cite the evidence that satisfied the criterion.
-
-Finish with one priority, one thing to stop doing and any submission blockers. Call out dependencies shared by multiple scores. Explain the distinct consequence under each affected criterion.
-
-## Scoring boundaries
-
-- Grade each criterion independently using whole points. Use 0 for absent, 5 for superficial, 10 for partial, 15 for compelling with gaps and 20 for a complete demonstration. Justify intermediate marks.
-- Judge potential impact from the demonstrated problem and outcome. Real adoption, customer testimonials and measured time savings are optional. Do not claim any of them without evidence.
-- For innovation, name the familiar workflow, the extra capability and the remaining gap. A new feature alone earns no credit.
-- Judge the film that exists. Mark pacing unverified if you only saw stills. A separate screenshot can establish product behavior.
-- List installation and public-video availability separately. If a limitation prevents a specific replay, name the step it affects.
-- Do not read other judges’ cards, previous totals or target scores. Do not assume a fix worked from its description.
+Finish with one priority and any blockers. Each of the three judges must supply their own criticism and improvement explanation. After all three finish, report their individual totals /10 and their arithmetic average /10, displaying the average to two decimal places. Keep all three scores, including outliers; do not substitute a consensus score or treat missing judges as zero. Keep installation, video availability and unverified interactions separate from demonstrated defects.

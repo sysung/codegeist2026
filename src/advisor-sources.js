@@ -79,6 +79,36 @@ function pageId(value, origin) {
   } catch { return null; }
 }
 
+// Only quote the section explicitly linked by the author of this Story.
+function productContext(issue, origin, id, content) {
+  const paragraphs = (issue.fields.description?.content ?? []).filter(node =>
+    node.type === 'paragraph' && /^product context:/i.test(documentText(node).trim()));
+  if (paragraphs.length !== 1) return null;
+  const [paragraph] = paragraphs;
+  const urls = links(paragraph);
+  if (urls.length !== 1 || pageId(urls[0], origin) !== id) return null;
+  const heading = storyQuote(documentText(paragraph).split(/context:/i)[1]);
+  const blocks = content?.content ?? [];
+  const matches = blocks.filter(block => block.type === 'heading' && documentText(block).trim() === heading);
+  if (!heading || matches.length !== 1) return null;
+  const terms = comparisonTerms(documentText(issue.fields.description).replace(documentText(paragraph), ''));
+  let best = 1;
+  let context = null;
+  const start = blocks.indexOf(matches[0]) + 1;
+  for (const block of blocks.slice(start, start + 3)) {
+    if (block.type !== 'paragraph') break;
+    for (const sentence of documentText(block).split(/(?<=[.!?])\s+/)) {
+      if (!storyQuote(sentence, 185)) continue;
+      const count = [...comparisonTerms(sentence)].filter(word => terms.has(word) && !vagueWords.has(word)).length;
+      if (count > best) {
+        best = count;
+        context = { heading, sentence };
+      }
+    }
+  }
+  return context;
+}
+
 export function advisorSources({ background = false, siteUrl, acceptanceFieldId } = {}) {
   const authenticated = background ? api.asApp() : api.asUser();
   const safeRequest = async (operation) => {
@@ -168,7 +198,7 @@ export function advisorSources({ background = false, siteUrl, acceptanceFieldId 
       if (fresh?.id !== id || fresh.status !== 'current' || fresh.version?.number !== page.version.number) return null;
       const text = documentText(content);
       const citation = { label: page.title, url: `${origin}/wiki/pages/viewpage.action?pageId=${id}`, revision: `Confluence ${page.version.number}` };
-      return { id, text, version: page.version.number, citation, origins: pageOrigins.get(id) };
+      return { id, text, context: productContext(issue, origin, id, content), version: page.version.number, citation, origins: pageOrigins.get(id) };
     }));
     const pages = pageResults.filter(Boolean);
     if (pages.length !== selectedIds.length) complete = false;

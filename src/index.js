@@ -32,8 +32,9 @@ async function currentReview(context, edit) {
     sources: advisorSources({ siteUrl: context.siteUrl, acceptanceFieldId: settings?.acceptanceFieldId }), settings, store,
     enhance: (input) => generateGraphReview({ ...input, cloudId: context.cloudId,
       annotate: (result, issues) => attachNotes(result, issues, context.accountId, kvs, edit) }) });
-  if (review.snapshot) review.snapshot.viewer = context.accountId;
-  return review;
+  if (review.kind !== 'review') return review;
+  return { ...review.panel, viewer: context.accountId, issueId: review.issueId,
+    launches: review.snapshot.launches.map(page => page.url) };
 }
 const getReview = withViewer(context => currentReview(context));
 const updateComparison = withViewer(currentReview);

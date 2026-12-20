@@ -416,7 +416,7 @@ export function reviewIssue(issue, evidence = { issues: [], pages: [], complete:
       }
       linkFindings.push({ id: `jira-link-${related.id}`, title: label, label, severity: 'warning', impact, action,
         detail: impact, source: citation, citations, missing: [] });
-      observe(related.key, 'warning', record, citations, { comparison: { ...comparison, action, impact, relation: record } });
+      observe(related.key, 'warning', record, citations, { comparison: { ...comparison, action, impact, relation: record, directions: relations } });
       continue;
     }
     const match = related.match;

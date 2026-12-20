@@ -1,0 +1,31 @@
+# 004 · Questions a product owner can verify
+
+**Applies to every Story in the enrolled backlog.** This replaces the checklist, success rows and warning wording in specs 001–003. Enrollment, source permissions, advisory status, private notes and Refresh still apply.
+
+A product owner comparing a saved request with earlier work needs to know which detail differs, why it could change the plan and where to verify it. TicketAdvisor can point out that January 15 precedes a recorded February 1 boundary. Only the owner decides whether the earlier date is intentional.
+
+## Reading a review
+
+1. Open the panel. Read the question and one short explanation. Use the actual proposal, constraint, task or observation. A question must still make sense read aloud without the issue key.
+2. Choose **View evidence**. The matching numbered item appears first. Each statement ends with a link named for the Story, decision or section it came from. Other questions stay available.
+3. Follow **Back to question** to return to the same item. The number belongs to this review. The source identity ties the two views together.
+4. Edit the underlying record if appropriate, then choose **Refresh**. Both tabs update from the same saved revision, including a new Graph and AI comparison attempt.
+
+## When to interrupt the reader
+
+| What the sources establish | What to show |
+| --- | --- |
+| Two requests might share work | Quote each requirement separately. Ask whether one change would cover both. Attribute a previous decision to the right ticket. |
+| A date differs from an accepted decision for this audience and scope | Give both dates and the interval. Show the route through any earlier Story to the decision. A matching date alone does not confirm launch conditions. |
+| A measurement has no target, a field is explicitly unresolved, or a proposed fix assumes a failure | Ask about the missing detail in this task. Separate observed failures from a hypothetical risk. |
+| Nothing to ask after the available comparisons complete | Show one green **All good**. This says nothing about priority, approval or whether the idea is novel. |
+| Access, coverage or a comparison is incomplete | Show the limitation, keep supported questions and withhold green. Never use a vanished source as proof that an issue was resolved. |
+
+## Evidence boundaries
+
+- A Jira key belongs in a URL or a saved reference. Use the title to tell the reader where a link goes.
+- A Story can include a paragraph beginning with `Product context:` followed by a linked Confluence heading. For a demand question, quote a short matching sentence from that section only when the viewer can read the direct page and its version still matches. A guide cannot establish a failure rate.
+- A private comparison note records one reader's interpretation. It does not change the backlog, decide a launch or speak for another owner.
+- No suggestion box, generated verdict, automatic transition or per-field score. Keep generic passed checks off both tabs.
+
+[Live examples and limitations](../../docs/rehearsal/informational-review.md) · [Three-judge review](../../docs/rehearsal/judge-brief.md)

@@ -14,8 +14,6 @@ export function ComparisonNote({ note, label, onUpdate }) {
       {' · '}<Link href={source.url} openNewTab>{source.label}</Link>
     </Text>)}
     {editing ? <NoteForm note={note} label={label} update={update} cancel={() => setEditing(false)} /> : <>
-      {note.changes.length > 0 && <Text>{note.choice === 'reuse'
-        ? 'What can the team still reuse?' : 'Do these still need separate work?'}</Text>}
       {note.choice && <Text><Text as="span" weight="semibold">{note.changes.length ? 'Earlier note' : 'Your note'} · {choices[note.choice]} · </Text>{note.reason}</Text>}
       <Inline space="space.150" shouldWrap>
         <Button appearance="link" spacing="none" onClick={() => setEditing(true)}>
