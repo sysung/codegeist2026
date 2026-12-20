@@ -21,6 +21,8 @@ A product owner comparing a saved request with earlier work needs to know which 
 | A date differs from an accepted decision for this audience and scope | Give both dates and the interval. Show the route through any earlier Story to the decision. A matching date alone does not confirm launch conditions. |
 | A measurement has no target, a field is explicitly unresolved, or a proposed fix assumes a failure | Ask about the missing detail in this task. Separate observed failures from a hypothetical risk. |
 | Two values compete for the same date, access rule or pilot target | Quote each value. Ask which applies without selecting the last one by default. Compatible acceptance criteria can coexist. |
+| Two acceptance instructions require opposite actions | Ask one question per conflicting pair. Put both lines under that question with their field names. Keep an unrelated blank or unresolved entry separate. Changing the recipient or the object can remove the conflict. |
+| AI suggests a match without enough supporting detail | Explain that overlap remains uncertain. Do not call the tickets duplicates or show green. |
 | A requirement changed after a private comparison | Name the edited field and show its current words alongside the earlier note when safe. Keep the reason private and let the reader reconsider it. |
 | Nothing to ask after the available comparisons complete | Show one green **All good**. This says nothing about priority, approval or whether the idea is novel. |
 | Access, coverage or a comparison is incomplete | Show the limitation, keep supported questions and withhold green. Never use a vanished source as proof that an issue was resolved. |
@@ -31,6 +33,7 @@ A product owner comparing a saved request with earlier work needs to know which 
 - A Story can include a paragraph beginning with `Product context:` followed by a linked Confluence heading. For a demand question, quote a short matching sentence from that section only when the viewer can read the direct page and its version still matches. A guide cannot establish a failure rate.
 - A copied decision heading link must come from the confirmed Jira path and match the field’s unique heading. Keep the date and decision under their own headings. Fall back to the page link if the section is ambiguous.
 - A private comparison note records one reader's interpretation. It does not change the backlog, decide a launch or speak for another owner.
+- The comparison recognizes a limited set of opposing instructions. It can miss paraphrases. A green review means the checks that ran raised no question. It cannot certify that all requirements agree.
 - No suggestion box, generated verdict, automatic transition or per-field score. Keep generic passed checks off both tabs.
 
 [Panel navigation and refresh](../../docs/rehearsal/panel-replay.md) · [Live examples and limitations](../../docs/rehearsal/informational-review.md) · [Three-judge review](../../docs/rehearsal/judge-brief.md)

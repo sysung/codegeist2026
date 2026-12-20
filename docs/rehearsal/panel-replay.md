@@ -6,6 +6,24 @@ Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11
 
 The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
 
+## From a Graph match to a launch decision · development 3.80
+
+We connected the viewer resolver to the installed Forge UI Kit renderer locally. Jira search returned no candidates. Simulated Teamwork Graph supplied the timetable Story, the model selected it, and the earlier Story linked to a Confluence decision. These were simulated service responses, including the 403 below. The controls and source-selection code were the app’s own.
+
+| What we did | What the owner saw |
+| --- | --- |
+| Open the January 15 proposal | Four questions covered the target, the owner’s No-go, the 17-day difference and possible reuse. |
+| Choose **View evidence 3** | The proposal linked to `/browse/TST-11`. The earlier timetable linked to `/browse/TST-10`. Both decision excerpts linked to the supplied `/wiki/spaces/LAB/pages/9404661#Launch-conditions`. |
+| Choose **Back to question 3** | The launch question came first with the February 1 date and the registrar’s room check. |
+| Set February 1, the nine-of-ten target and reuse. Refresh. | The launch question moved to number 2 and asked for confirmation. No-go remained. |
+| Supply confirmation on the page | Only the owner’s No-go remained. Changing it to Go alone left a question about failed attempts. |
+| Save Go with the example observation in the [walkthrough](owner-recording.md) | **All good**. Evidence retained the reuse plan, earlier requirement, confirmation date and registrar. |
+| Return 403 for the page and refresh | Green disappeared. The panel questioned the February date. Neither the page link nor its text appeared. Restoring access and refreshing brought green back. |
+
+We also omitted the configured acceptance field from the Jira response for each Story in turn. Both descriptions still contained criteria. Each time, the panel named the affected Story and withheld green. Returning a readable empty field restored green. Locally, “Don't show names” and “Don’t show names” each conflicted with “Always show names”. “Always show balances” caused no conflict.
+
+These addresses are simulated destinations. The replay exercised both panel directions and inspected the outgoing links. It could not show where a signed-in browser actually lands.
+
 ## One Story with three questions · development 3.79
 
 We used the installed Forge renderer and a simulated Jira document with a four-item bullet list. The custom acceptance field contained “TBD”. The review for **Export attendance list** showed three separate questions.

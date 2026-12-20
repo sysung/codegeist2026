@@ -42,8 +42,8 @@ function Questions({ review, view, navigate, refresh }) {
         <Lozenge appearance="success">All good</Lozenge>
       </Tooltip>
     </Inline>}
-    {limited && <Text color="color.text.subtle">{review.uncertainMatch
-      ? 'A possible match lacked enough detail to confirm an overlap.'
+    {limited && <Text color="color.text.subtle">{review.gaps?.length
+      ? review.gaps.join(' ')
       : questions.length
       ? 'Some related work could not be checked.'
       : 'No questions came up, but some related work could not be checked.'}</Text>}

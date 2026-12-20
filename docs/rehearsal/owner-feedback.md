@@ -123,3 +123,15 @@ Both feedback reviewers prioritized A’s receipt example. We also took C’s wo
 | C | 2 | 1 | 1 | 2 | 2 | 8/10 | A custom field containing TBD hid two known opposing rules. Give the unresolved entry and the conflicting rules their own questions. |
 
 Both reviewers picked C. We reproduced the hidden conflict with two pairs of rules and a placeholder. A’s example is ambiguous because a display name can be a particular kind of name. We kept it a question. B’s browser check remains open.
+
+## Round 49 · 7.67/10
+
+[Development 3.79](https://github.com/sysung/codegeist2026/commit/e42f6a88558dcd6e237b40438a9637dd461ec91c) gave each opposing pair and the placeholder a distinct question with linked evidence.
+
+| Judge | Story | Coherence | Evidence | Language | Agency | Total | What would improve the review |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A | 2 | 1 | 1 | 2 | 1 | 7/10 | A description could mask an unreadable acceptance field. Withhold green and name the affected Story. Explain what the placeholder leaves open. |
+| B | 2 | 2 | 1 | 2 | 2 | 9/10 | The selected names question survived renumbering. Repeat the journey in the browser with the live linked page. |
+| C | 2 | 1 | 1 | 2 | 1 | 7/10 | “Don’t show names” and “Always show names” could pass together. Handle both apostrophe styles and keep the original rules visible. |
+
+The independent feedback reviewer favored C’s contraction. The maintainer put A’s missing field first because it affects every comparison that depends on that field. We reproduced and corrected both failures. We also combined B’s navigation steps with a Graph-only route to a launch decision in the local renderer.

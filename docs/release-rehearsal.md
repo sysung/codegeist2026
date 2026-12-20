@@ -4,7 +4,7 @@
 
 ## Current development build
 
-**Development 3.79** · [Owner recording guide](rehearsal/owner-recording.md) · [What the three judges found](rehearsal/owner-feedback.md)
+**Development 3.80** · [Owner recording guide](rehearsal/owner-recording.md) · [What the three judges found](rehearsal/owner-feedback.md)
 
 - **Jira** · We checked [seven sandbox Stories](rehearsal/informational-review.md) in development 3.66.
 - **Local Forge panel** · [The invoice replay](rehearsal/panel-replay.md) shows how a dependency and an access difference each lead to their own evidence. The owner can clear one question without losing the other.

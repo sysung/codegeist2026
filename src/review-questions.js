@@ -340,8 +340,6 @@ function storyQuestion(item, ctx) {
       return ask(title, reason, goal, ...open.flatMap(fieldFacts));
     }
     case 'validation':
-      if (item.label === 'Acceptance criteria unverified') return ask('How will the team check ' + subject + '?',
-        'The acceptance field was unavailable, so the expected result for ' + focus + ' is unverified.', goal);
       return ask('What result would show that ' + subject + ' works?',
         (outcome ? 'The goal is ' + focus + '. ' : '') + 'The ticket gives no example of a successful attempt.',
         outcome ? here('The stated outcome is ' + focus + '.') : goal,
@@ -410,7 +408,7 @@ function opposedCriteria(entries) {
   const conflicts = new Map();
   for (const entry of entries) {
     const text = entry.value.toLowerCase().replace(/^[•*-]\s*/, '').replace(/\s+/g, ' ').replace(/[.!]$/, '');
-    const modal = /^(?:(.+?) )?(must not|shall not|cannot|mustn’t|mustn't|can't|do not|never|always|must|shall|required to) (.+)$/.exec(text);
+    const modal = /^(?:(.+?) )?(must not|shall not|cannot|(?:must|ca|do|should|does)n['’]t|do not|should not|never|always|must|shall|required to) (.+)$/.exec(text);
     const [, actor = '', verb = '', action = text] = modal ?? [];
     // “No display names” can mean a particular kind of name. Ask about
     // this wording only when another rule explicitly asks to show them.
@@ -429,7 +427,7 @@ function opposedCriteria(entries) {
 
 function acceptanceQuestions(story, passages) {
   const entries = passages.flatMap(entry => {
-    const lines = entry.value.split(/\n|(?<=[.!?])\s+(?=(?:always|never|do not)\s)/i).map(line => line.trim()).filter(Boolean);
+    const lines = entry.value.split(/\n|(?<=[.!?])\s+(?=(?:always|never|do not|don['’]t)\s)/i).map(line => line.trim()).filter(Boolean);
     if (lines.length < 2) return [entry];
     return lines.map(value => ({ value, line: value, custom: entry.custom }));
   });
@@ -452,12 +450,14 @@ function acceptanceQuestions(story, passages) {
       title, why, pair.map(cite)));
   }
   if (open.length && known.length) {
-    const location = open[0].custom ? 'The Jira acceptance field' : 'An acceptance entry in the description';
+    const location = open[0].custom ? 'The Jira acceptance field' : 'One entry in the description';
+    const placeholder = open[0].value && open[0].value.length <= 40 ? ' says ' + quote(open[0].value) : ' is blank';
     const criterion = !questions.length && known.length === 1 && excerpt(known[0].value, 105);
     questions.push(question('criteria-open', criterion
       ? 'Is ' + quote(criterion) + ' the only rule for ' + quote(story.label) + '?'
       : 'What else should the team check for ' + quote(story.label) + '?',
-      location + ' is still open. The team may be missing a requirement.',
+      location + placeholder + (criterion ? '. It leaves open whether this rule is enough.'
+        : '. The listed rules may cover only part of ' + quote(story.label) + '.'),
       (criterion ? [...open, known[0]] : open).map(cite)));
   }
   return questions;
@@ -515,15 +515,22 @@ export function panelReview(review, issue, visible, pages) {
     if ((item.id === 'access' && conflicts('visibility')) ||
         (item.id === 'validation' && criteria.length) ||
         (item.id === 'pilot' && conflicts('success threshold'))) continue;
-    if (item.id === 'validation' && !('acceptance criteria' in fields) && !issue.fields.acceptanceUnavailable) continue;
+    if (item.id === 'validation' && !('acceptance criteria' in fields)) continue;
     const entry = storyQuestion(item, ctx);
     if (entry) questions.push(entry);
   }
   const receipts = [];
+  const gaps = [];
+  if (issue.fields.acceptanceUnavailable) {
+    gaps.push('TicketAdvisor could not check the Jira acceptance field for ' + quote(story.label) + '.');
+  }
   for (const row of [...review.observations, ...review.graph.matches]) {
     if (!row.comparison) continue;
     const other = issues.get(row.comparison.items[1].url);
     if (!other) continue;
+    if (other.fields.acceptanceUnavailable) {
+      gaps.push('The Jira acceptance field for ' + quote(sourceFor(other).label) + ' was unavailable for comparison.');
+    }
     const relation = active.find(item => item.id === 'jira-link-' + other.id);
     const reused = row.reused || row.severity === 'positive';
     const access = accessQuestion(row.comparison, issue, other);
@@ -547,7 +554,7 @@ export function panelReview(review, issue, visible, pages) {
       'The decision records confirmation for ' + date(fields['proposed date']) + '.'));
     if (confirmed) receipts.push(fact(pageSource(page, 'confirmed by'), 'The recorded confirmation came from ' + quote(confirmed) + '.'));
   }
-  const limited = !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
-  const uncertainMatch = Boolean(review.graph.lead);
-  return { kind: 'review', story, questions, receipts, limited, uncertainMatch, noteProblem: review.noteProblem };
+  if (review.graph.lead) gaps.push('A possible match lacked enough detail to confirm an overlap.');
+  const limited = gaps.length > 0 || !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
+  return { kind: 'review', story, questions, receipts, limited, gaps, noteProblem: review.noteProblem };
 }

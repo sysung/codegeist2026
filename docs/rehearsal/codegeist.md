@@ -17,6 +17,7 @@ Three independent model judges score each build out of ten. Each judge explains 
 | [46 · 3.76](owner-feedback.md#round-46--80010) | 7 | 9 | 8 | 8.00 | Asked whether differently named information overlaps. |
 | [47 · 3.77](owner-feedback.md#round-47--80010) | 8 | 9 | 7 | 8.00 | A reordered requirement escaped review. A weak match looked like an access problem. |
 | [48 · 3.78](owner-feedback.md#round-48--80010) | 7 | 9 | 8 | 8.00 | A placeholder hid a separate conflict on the same Story. |
+| [49 · 3.79](owner-feedback.md#round-49--76710) | 7 | 9 | 7 | 7.67 | A missing field and a contracted prohibition could each yield green. |
 
 The latest rounds use [local Forge interactions](panel-replay.md) after the seven earlier Jira checks. The [owner walkthrough](owner-recording.md) shows how to check the source and return in the host. A model score cannot establish whether the owner made a better decision.
 
