@@ -75,11 +75,11 @@ Visibility: TBD
 
 The earlier recording shows the same edits with individual green checks.
 
-## Walk through Review and Evidence
+## Follow a question to its sources
 
-Use the same project, Story type, and enrolled status for all three issues. Paste the following lines into each Story’s **Description** and save them as separate paragraphs. Open the Jira issue itself, then choose **View app actions → TicketAdvisor** and wait for **Review** and **Evidence**.
+Use the same project, Story type, and enrolled status for all three issues. Paste the following lines into each Story’s **Description** and save them as separate paragraphs. Open the Jira issue itself, then choose **View app actions → TicketAdvisor** and wait for the review.
 
-Each question has a **View evidence** link with its number. Select **View evidence 2**, for example, to bring the second question’s sources to the top of **Evidence**. The other questions’ evidence stays available below. Source links use the Jira Story or Confluence page title and open in a new tab. Select **Back to question 2** to bring that question to the top of **Review**. The numbers stay the same as you move between views.
+Each source title under a question opens the original Jira Story or Confluence page in a new tab. Return to the original tab to continue reviewing. A Jira link opens the whole issue. A Confluence link can go to a specific heading when the panel has verified its section link.
 
 ### 1. Unrelated control
 
@@ -120,14 +120,14 @@ Acceptance criteria: An event saved from its detail page appears in the student'
 Validation: Observe students finding a previously saved event.
 ```
 
-1. On the new Story, choose **Add → Linked work item** and add the existing bookmark Story as a **relates to** link. Open TicketAdvisor. **Review** should ask about the related work and what pilot result would count as success. Use the numbered evidence link for the comparison and check that **Bookmark campus events** opens the existing Story. The lab schedule control should stay out of the comparison. [Link Jira work items](https://support.atlassian.com/jira-software-cloud/docs/add-files-images-and-other-content-to-describe-an-issue/#Link-a-work-item)
-2. Use the pilot question’s evidence link to see the validation plan it cites. Edit and save the new Story with the extra line below. Choose the **Refresh review and evidence** icon in TicketAdvisor.
+1. On the new Story, choose **Add → Linked work item** and add the existing bookmark Story as a **relates to** link. Open TicketAdvisor. The panel should ask about the related work and what pilot result would count as success. Under the comparison, check that **Bookmark campus events** opens the existing Story. The lab schedule control should stay out of the comparison. [Link Jira work items](https://support.atlassian.com/jira-software-cloud/docs/add-files-images-and-other-content-to-describe-an-issue/#Link-a-work-item)
+2. Use the Story title under the pilot question to see the validation plan it cites. Edit and save the new Story with the extra line below. Choose the **Refresh review and evidence** icon in TicketAdvisor.
 
    ```text
    Success threshold: Three of five students find a saved event without help.
    ```
 
-   **Evidence** stays selected. The pilot question and its evidence clear, while the related-work question stays. Confirm the Story’s Jira status stayed unchanged during the review.
+   The pilot question and its evidence clear, while the related-work question stays. Confirm the Story’s Jira status stayed unchanged during the review.
 
 If the panel says some related work could not be checked, open the relevant Jira tickets directly before assuming the request is new.
 
@@ -147,7 +147,7 @@ Visibility: Only organizers can see the names.
 ```
 
 1. Before opening TicketAdvisor, decide whether to schedule the work and note why.
-2. Find **Did a network outage delay event check-in?** Open **View evidence** and compare the requested offline list with the check-in outcome.
+2. Find **Did a network outage delay event check-in?** Open the Story title under the question and compare the requested offline list with the check-in outcome.
 3. Ask the organizer whether anyone waited for the list to load. A line caused by slow ID checks would give you a different reason for the delay.
 4. In the sandbox, add the fictional observation `Evidence: At Friday’s event, eleven students waited five minutes while the list loaded.` Save and refresh. The question about the delay clears. The owner still decides whether the delay warrants an offline feature.
 
@@ -164,7 +164,7 @@ Visibility: Only organizers can see the names.
    Validation: Count students who find the room offline.
    ```
 
-2. Open **TicketAdvisor**. Look for questions about the owner’s hold, a 17-day conflict, a missing pilot target and possible overlap. Use the date question’s **View evidence** link to open the proposed Story, the earlier Story and the Confluence decision by title. Use its **Back to question** link to return to the date question. If Graph misses the earlier Story, link the decision directly to the proposal to check the date rule. [Direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision)
+2. Open **TicketAdvisor**. Look for questions about the owner’s hold, a 17-day conflict, a missing pilot target and possible overlap. Open the proposal, earlier Story and Confluence decision by title under the date question. Switch back to the original tab. If Graph misses the earlier Story, link the decision directly to the proposal to check the date rule. [Direct link fallback](rehearsal/mvp-cases.md#follow-a-prior-decision)
 3. Change the proposed date to `2027-02-01`. Keep the hold. Add these lines using your earlier Story’s actual key in plain text.
 
    ```text
@@ -172,7 +172,7 @@ Visibility: Only organizers can see the names.
    Reuse: RULETRACE-10 for offline timetable storage
    ```
 
-4. Save and select **Refresh** in the same open panel. The room confirmation question replaces the early-date question. The owner’s No-go still has its own question. The pilot question clears. If TicketAdvisor verifies the reuse match, the overlap question clears and **Evidence** links the earlier Story as the work named in the reuse plan.
+4. Save and select **Refresh** in the same open panel. The room confirmation question replaces the early-date question. The owner’s No-go still has its own question. The pilot question clears. If TicketAdvisor verifies the reuse match, the overlap question clears.
 5. Simulate the registrar confirming the rooms. Append these lines to the **same Confluence page** and publish the update.
 
    ```text
@@ -181,13 +181,13 @@ Visibility: Only organizers can see the names.
    Confirmed by: Campus product team
    ```
 
-6. Select **Refresh** before editing Jira. The room confirmation question clears and **Evidence** links the confirmed date to Confluence. The owner’s No-go question remains. Replace `Owner recommendation: No-go` with `Owner recommendation: Go`. Add the fictional observation below to the new Story, save and select **Refresh** again.
+6. Select **Refresh** before editing Jira. The room confirmation question clears. The owner’s No-go question remains. Replace `Owner recommendation: No-go` with `Owner recommendation: Go`. Add the fictional observation below to the new Story, save and select **Refresh** again.
 
    ```text
    Evidence: A student missed a lab after losing the room number offline.
    ```
 
-7. Check that the owner’s question clears. If the review is complete with no remaining questions, **Review** shows **All good**. Open **Evidence** to check the verified reuse plan and the current Confluence confirmation. The Story stays in Backlog.
+7. Check that the owner’s question clears. If the review is complete with no remaining questions, the panel shows **All good**. The Story stays in Backlog.
 
 TicketAdvisor compares the date and owner text on the accepted page. The team still verifies the room assignments and who confirmed them. Other questions can remain if your project contains more matches. The earlier recording shows the same decisions with the previous panel labels. [Four stages in Jira](release-rehearsal.md#which-edit-cleared-each-warning)
 
@@ -212,24 +212,22 @@ Open the earlier timetable Story from the same example. Its owner has yet to pro
 
 After creating the [shuttle](#replay-the-green-checks-demo), [lab timetable](#replay-the-launch-review) and [check-in](#check-whether-a-feature-is-worth-building) examples, temporarily change just the shuttle summary to **Download the shuttle timetable during network outages**. Save and refresh.
 
-- If the other two titles match, **Review** asks about each pair. The lab launch condition belongs to a different request.
-- Use each question’s **View evidence** link. Read both tickets’ requirements and check the linked tasks before deciding whether either covers a ride home.
+- If the other two titles match, the panel asks about each pair. The lab launch condition belongs to a different request.
+- Open the linked titles under each question. Read both tickets’ requirements and check the linked tasks before deciding whether either covers a ride home.
 - Keep these titles for the comparison below, then restore the originals. Other tickets in your project can change the matches.
 
-### Would you still make the same call?
+### Dismiss one question and undo it
 
-To try a change to a requirement instead of a title, follow the [visibility exercise](rehearsal/owner-recording.md#would-you-reuse-the-same-work). Refresh shows which explicit rule changed and asks whether your comparison still fits. Your note shows its expiry.
+1. On the shuttle Story, choose **Dismiss** under the lab question. The other question should remain visible.
+2. Choose **Refresh**. If the evidence is unchanged, **Undo** stays in place. Select it to restore the lab question.
+3. Check that the same two titles appear beneath the question. Restore the original summaries.
 
-1. On the shuttle Story, use the lab timetable question’s **View evidence** link. Choose **Record comparison → Different needs**. Enter “Riders need a public departure time. Lab rooms are private to enrolled students.” Select **Save my note**.
-2. Reopen the Story and check Evidence. The lab comparison has your reason. The check-in comparison stays independent. Only you see the note in TicketAdvisor for 12 hours.
-3. In this sandbox, rename the lab Story to **Download the weekly lab and shuttle timetable**. Refresh the shuttle Story. In **Review**, open the changed pair’s numbered evidence link. The revised title and your **Earlier note** appear before the two tickets’ evidence. A shared download might now be worth investigating.
-4. Choose **Review my note → Potential reuse** and explain what could be shared. Select **Save my note**. This records your personal assessment. Any questions about overlap, launch timing and the owner’s decision still depend on the saved Jira and Confluence records.
-5. Choose **Remove note** before restoring both original summaries. If a pair leaves the results, its note is hidden until that same readable pair returns or the note expires.
+To see the effect of a changed requirement, try the [visibility exercise](rehearsal/owner-recording.md#would-you-reuse-the-same-work).
 
 ### Compare a detail in two descriptions
 
 1. With the original lab title restored, change only the shuttle summary to **Download the last shuttle timetable**. Save and refresh.
-2. If the lab title matches, use the comparison question’s **View evidence** link. Open each Story by title and read its visibility rule. Which timetable is public? Which one is private?
+2. If the lab title matches, open each linked Story by title and read its visibility rule. Which timetable is public? Which one is private?
 3. Check the source links before deciding what the team could reuse. Restore the original shuttle title and refresh. [See the Jira result](release-rehearsal.md#can-the-same-timetable-serve-both-groups).
 
 For ordinary requests without labels, try two similar titles with different descriptions. If a comparison appears, inspect the saved wording in its evidence and open the Story to read it in full. [What a phrase match means](rehearsal/public-requests.md#does-the-earlier-request-cover-this-detail)
@@ -237,7 +235,7 @@ For ordinary requests without labels, try two similar titles with different desc
 ### Optional checks
 
 - **Dependency or duplicate?** On the two mock bookmark Stories, add an **is blocked by** link from the new request to the existing one. Refresh each panel. The new request should ask what it still needs. The earlier one should ask whether the new request still depends on it. Remove only the temporary link and refresh. The dependency should disappear even when similarity remains. [See the four directions and public examples](rehearsal/jira-links.md).
-- **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. TicketAdvisor can ask whether one of the bookmark Stories covers the same task. Use that question’s evidence link to compare both cited issues. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
+- **Teamwork Graph and AI.** Create a fourth Story with the same Description as the existing bookmark Story and the title **Revisit gatherings**. Leave Jira issue links empty. TicketAdvisor can ask whether one of the bookmark Stories covers the same task. Open both linked titles under the question. This result depends on Graph indexing and model output. The linked comparison above gives a repeatable overlap check. [Teamwork Graph API](https://developer.atlassian.com/platform/teamwork-graph/api-reference/overview/)
 - **Linked Confluence decision.** Publish a readable Confluence page on the same site with the lines below. Add a hyperlink to it in the new bookmark Story’s Description, add `Proposed date: 2027-01-15` on its own line, and save. Refresh TicketAdvisor and look for the question asking if January 15 is intentional. Its evidence links to the page by title. Change the proposed date to `2027-02-01`, save, and refresh to clear the early-date question.
 
   ```text

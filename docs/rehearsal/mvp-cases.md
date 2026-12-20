@@ -1,6 +1,6 @@
 # TicketAdvisor MVP scenarios
 
-**Current panel** · Start with the [numbered questions and evidence](panel-replay.md) or [record the launch exercise](owner-recording.md). Checkmarks, severity labels and scores below describe earlier builds. The current panel asks about specific differences and explicitly unfinished requirements. Omitting an optional heading alone does not trigger a question.
+**Current panel** · Start with the [questions and direct source links](panel-replay.md) or [record the launch exercise](owner-recording.md). Checkmarks, severity labels and scores below describe earlier builds. The current panel asks about specific differences and explicitly unfinished requirements. Omitting an optional heading alone does not trigger a question.
 
 The original 30 manual cases cover three quiet controls, eight single issues, three prior decisions, five combinations, five ambiguous answers and six checks on demand. Four [free-text cases](#review-free-text) and four [related decision cases](comparison.md#replay-on-development-334) bring the total to 38. We ran them across development builds and repeated selected cases after fixes. Edit one Story between runs so that identical copies do not create false overlap warnings. The data is fictional. Keep every Story in Backlog and choose **Refresh** after saving each edit.
 
@@ -9,7 +9,7 @@ The original 30 manual cases cover three quiet controls, eight single issues, th
 | [9 · Last shuttle](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-9) | What do I need to add before refinement? |
 | [10 · Lab timetable](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) | Is a prior decision relevant? |
 | [11 · Practical sessions](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) | Can we reuse 10 and still meet the proposed date? |
-| [12 · Offline check-in](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12) | How often did a network outage actually prevent check-in? |
+| [12 · Offline check-in](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12) | Did a network outage delay event check-in? |
 
 ## Start with a clean Story
 

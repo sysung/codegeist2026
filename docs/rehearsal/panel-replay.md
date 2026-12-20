@@ -2,9 +2,29 @@
 
 ## What the owner can check
 
-Open [the lab proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11) and select **View evidence** below the launch question. The matching entry appears first. Read the proposed date, follow the earlier timetable Story and check the date and decision from Confluence. **Back to question** puts that question first in Review.
+Open [Bookmark an event](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-7) and choose **TicketAdvisor**. Read the question, then compare the linked Story with [the shortlist](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8). If the two lists are intentionally separate, you can dismiss the question. **Undo** restores it. Neither action changes Jira.
 
-The source title opens the original record. The passage is in Evidence. Jira links open the issue. A decision link keeps a supplied section fragment when it matches a unique heading for that field. Otherwise it opens the page. The linked product guide also preserves a supplied heading link. It does not guess a fragment from the heading.
+## Live Jira review · development 3.85
+
+December 19, 2026 · [Spec 005](../../specs/005-simplify-warnings/spec.md) · [Recording guide](owner-recording.md)
+
+![Jira showing the bookmark question with links to both Stories and Dismiss at the right](questions/RULETRACE-7-desktop.png)
+
+![After dismissal and Refresh, Undo stays visible](questions/RULETRACE-7-dismiss.png)
+
+The previous yellow question and left-aligned action occupied 216 pixels of panel height at this width. The new panel uses 184. A bold heading leaves blue for the source links. Dismiss follows them in reading order and wraps underneath on a [narrow display](questions/RULETRACE-7-narrow.png).
+
+| Review step | Result in signed-in Chrome |
+| --- | --- |
+| Scope and direction | Passed. The four-part warning uses Jira’s theme, with no tabs or comparison form. |
+| Desktop and narrow layout | Passed at 1375 × 915 and 384 × 915. The panel measured 641 and 324 pixels wide respectively. Neither had horizontal overflow. The narrower capture uses desktop Chrome resized to phone width. |
+| Readability | Passed in dark mode. Heading and body contrast measured 10.56 to 1 against the Jira surface. Links measured 6 to 1. |
+| Dismiss, Refresh, Undo, Refresh | Passed. The warning became a neutral confirmation. Undo survived Refresh. Restoring the warning brought both titles back through another Refresh. The Story was left unchanged with the question visible. |
+| Focus | Both links and Dismiss accepted focus in order. Focus moved to Undo after dismissal and back to Dismiss after Undo. Physical keyboard testing remains open. |
+| Source navigation | Partial. Both links had the expected Jira addresses and new-tab targets. Opening the addresses in Chrome loaded the correct Stories. Scripted clicks did not open a tab. A physical click and a Confluence heading still need confirmation. |
+| Corrections and deployment | Passed in development. The first reload showed the old layout. After reloading again we verified a 16-pixel heading, a 32-pixel-high Dismiss button and the screenshots above. No production changes. |
+
+Light mode, a physical phone, service failures and the green empty state were outside this live walkthrough. Earlier results below describe the builds named in each section.
 
 ## Dismiss a question · development 3.82
 

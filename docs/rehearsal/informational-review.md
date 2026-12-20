@@ -1,6 +1,6 @@
 # What should the owner verify?
 
-Open a saved backlog Story in Jira and choose **View app actions → TicketAdvisor**. Choose **View evidence** under a question. Its sources move to the top of Evidence. **Back to question** brings that same question to the top of Review. Other items stay available in both tabs. A source title opens the record in a new tab.
+Open a saved backlog Story in Jira and choose **View app actions → TicketAdvisor**. Read the explanation under a question and open a linked title to check the source. **Dismiss** hides that warning for you. **Undo** brings it back. Screenshots below document earlier builds.
 
 ## Seven Stories in Jira development 3.66
 

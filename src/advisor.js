@@ -238,6 +238,10 @@ function comparableRule(field, value) {
   if (field !== 'visibility') return text;
   return text.replace(/\s+/g, ' ').replace(/\.$/, '')
     .replace(/^(only [\p{L} -]+?|everyone|anyone) (?:can )?(?:see|view) (?:the )?/u, '$1 see ')
+    // In owner-only rules the object name can differ without changing who
+    // can read it. Keep qualifiers, shared ownership and broader roles distinct.
+    .replace(/^(only the [\p{L}-]+ see their) (?:own )?(?:[\p{L}-]+ ){0,2}[\p{L}-]+$/u,
+      (rule, owner) => /\b(if|when|unless|after|before|and|or|except|until|during|with|without)\b/.test(rule) ? rule : owner)
     .replace(/\b(open|read) the /, '$1 ');
 }
 

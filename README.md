@@ -8,9 +8,9 @@ TicketAdvisor compares a saved Jira Story with related tickets and Confluence de
 
 1. Create a **Story** in the enrolled **Backlog**. Say who needs it and what it helps them do.
 2. In **Acceptance Criteria**, write one result you can check. Save the Story.
-3. Open **View app actions → TicketAdvisor**. Read the questions in **Review**.
-4. Select **View evidence** to see the matching item first. Open a source by title or return with **Back to question**.
-5. After saving an edit, choose **Refresh**. Both tabs update together.
+3. Open **View app actions → TicketAdvisor**. Read the question and why it matters.
+4. Open a linked title under the question to check the original Jira Story or Confluence page in a new tab.
+5. Return to the original tab. Choose **Dismiss** to hide the question for yourself. **Undo** brings it back. Choose **Refresh** after saving edits.
 
 **Is the January 15, 2027 launch for “Offline lab schedules” intentional?** That’s 17 days before the earliest date in the linked decision. The registrar still needs to confirm room changes. [Follow the source trail](docs/rehearsal/informational-review.md)
 

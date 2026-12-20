@@ -22,7 +22,7 @@ flowchart LR
 | What could change our minds? | Supporting and contrary examples | Seek one case the idea fails to help. |
 | Who has access? | Visibility rule and unresolved questions | Confirm who can see and change it. |
 
-A question flags a detail worth verifying. Follow **View evidence** to check the source before changing the Story. **All good** means the review completed without questions. You still weigh demand, urgency, team capacity and evidence quality. A limited review stays neutral. [See examples](rehearsal/informational-review.md)
+A question flags a detail worth verifying. Open the linked titles to check the sources. Dismiss a question that does not apply. Undo restores it. **All good** means the review completed without questions. You still weigh demand, urgency, team capacity and evidence quality. A limited review stays neutral. [See examples](rehearsal/informational-review.md)
 
 ## Example from the pilot
 

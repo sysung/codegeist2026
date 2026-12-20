@@ -24,8 +24,8 @@ function quote(value) {
   return '“' + value.replace(/[.!?]$/, '') + '”';
 }
 
-function question(id, title, why, facts, note) {
-  return { id, title, why, facts: facts.filter(Boolean), note };
+function question(id, title, why, facts) {
+  return { id, title, why, facts: facts.filter(Boolean) };
 }
 
 function requestFact(issue, item, focus) {
@@ -89,10 +89,6 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
   const target = sourceFor(other);
   const current = sourceFor(issue);
   if (!target || !current) return null;
-  const saved = row.comparison.note;
-  const note = saved && { ...saved, targetTitle: target.label, changes: saved.changes?.map(change => ({
-    ...change, source: change.source.url === current.url ? current : target,
-  })) };
   const id = 'pair-' + other.id;
   const focus = !titleOnly && !access && row.comparison.focus;
   const facts = [requestFact(issue, items[0], focus), requestFact(other, items[1], focus)];
@@ -117,40 +113,8 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       facts.push(fact({ ...target, location: 'Decision' }, history.split(' · Jira resolution · ')[0]));
     }
   }
-  if (access && !relation && !note?.changes?.some(change => change.label !== 'visibility rule')) {
-    return { ...access, note, facts: [...access.facts, ...facts] };
-  }
-  if (reused && !note?.changes?.length && !relation) return null;
-  if (note?.changes?.length && !relation) {
-    const edit = note.changes[0];
-    const title = note.choice === 'reuse' ? 'Could ' + otherTitle + ' still cover this request?'
-      : 'Does this request still need work separate from ' + otherTitle + '?';
-    const changed = edit.source.url === current.url ? 'this ticket' : 'the related ticket';
-    if (edit.label === 'Jira link') {
-      return question(id, 'How does this work now relate to ' + otherTitle + '?',
-        'The earlier dependency or duplicate link no longer appears. The two requests may still share work.', facts, note);
-    }
-    const update = 'On ' + changed + ', ' + edit.text.replace(/^The /, 'the ');
-    if (edit.label === 'pilot target' && edit.hasQuote) {
-      const targetQuestion = note.choice === 'reuse'
-        ? 'Can ' + otherTitle + ' meet the new pilot target?'
-        : 'Does the new pilot target still call for separate work from ' + otherTitle + '?';
-      const requirement = excerpt((edit.source.url === current.url ? related : fields)['acceptance criteria'], 100);
-      const consequence = requirement ? 'The other ticket requires ' + quote(requirement) + '. That alone may not establish the pilot result.'
-        : 'The earlier comparison predates this target.';
-      return question(id, targetQuestion, update + ' ' + consequence, facts, note);
-    }
-    if (edit.label === 'title') {
-      return question(id, title, 'The title of ' + changed + ' changed. The description and acceptance criteria stayed the same.', facts, note);
-    }
-    const reason = {
-      'visibility rule': 'A shared solution would need to respect who can see each result.',
-      audience: 'The two requests may now serve different people.',
-      'proposed date': 'The two requests may now need the same work at different times.',
-    }[edit.label] ?? (note.choice === 'reuse' ? 'The shared work may no longer cover both requests.'
-      : 'The difference you recorded may no longer apply.');
-    return question(id, title, update + ' ' + reason, facts, note);
-  }
+  if (access && !relation) return { ...access, facts: [...access.facts, ...facts] };
+  if (reused && !relation) return null;
   if (relation) {
     const directions = row.comparison.directions;
     const linked = directions.map(direction => 'This ticket ' + direction + ' ' + otherTitle + '.').join(' ');
@@ -168,16 +132,14 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
           : direction === 'is blocked by' ? 'A delay there could hold up ' + quote(current.label) + '.'
             : !direction ? 'The links describe different relationships.'
               : 'The two requests may cover the same work.');
-    const change = note?.changes?.find(entry => entry.label === 'Jira link');
-    if (change) change.text = linked;
-    else facts.unshift(fact({ ...current, location: 'Linked work' }, linked));
-    return question(id, title, why, facts, note);
+    facts.unshift(fact({ ...current, location: 'Linked work' }, linked));
+    return question(id, title, why, facts);
   }
   if (titleOnly && detail && excerpt(detail.phrase)) {
     const wording = 'The other description ' + (detail.found ? 'also mentions ' : 'doesn’t use the phrase ') + quote(detail.phrase) + '.';
     return question(id, 'Does ' + otherTitle + ' cover ' + quote(detail.phrase) + '?',
       'This request mentions ' + quote(detail.phrase) + '. ' + wording,
-      [fact(current, 'The title and description both mention ' + quote(detail.phrase) + '.'), fact(target, wording), ...facts], note);
+      [fact(current, 'The title and description both mention ' + quote(detail.phrase) + '.'), fact(target, wording), ...facts]);
   }
   const left = excerpt(fields['user need'], 105);
   const right = excerpt(related['user need'], 105);
@@ -186,7 +148,7 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
   if (currentRule && otherRule && ['audience', 'scope'].includes(focus)) {
     const subject = focus === 'audience' ? 'both groups' : 'both requests';
     return question(id, 'Could ' + otherTitle + ' cover ' + subject + '?',
-      'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts, note);
+      'This ticket specifies ' + quote(currentRule) + '. The other specifies ' + quote(otherRule) + '.', facts);
   }
   const title = 'Could one change also cover ' + otherTitle + '?';
   const savesEvent = text => /\b(event|events|gathering|gatherings)\b/i.test(text) &&
@@ -195,12 +157,15 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
       [fields, related].every(story => /\bstudents?\b/i.test(story.audience))) {
     const instructions = [fields, related].map(story => story['acceptance criteria'] ?? '').join(' ');
     const twoScreens = /\bfeed\b/i.test(instructions) && /\bdetail[s]? page\b/i.test(instructions);
-    return {
-      ...question(id, twoScreens ? 'Should saves from the feed and the event page go to the same list?'
-        : 'Should both ways of saving an event use the same list?',
-        'With separate lists, students could save an event in one place and look for it in the other.', facts, note),
-      next: 'Compare where each Story says students can find their saved events.',
-    };
+    const names = [left, right, current.label, target.label].join(' ');
+    const shortlist = /\bbookmarks?\b/i.test(names) && /\bshortlist\b/i.test(names);
+    if (shortlist) {
+      return question(id, 'Should bookmarked events appear on the shortlist?',
+        'Both Stories let students save events for later. With separate lists, a student could miss an event they saved.', facts);
+    }
+    return question(id, twoScreens ? 'Should saves from the feed and the event page go to the same list?'
+      : 'Should both ways of saving an event use the same list?',
+      'With separate lists, students could save an event in one place and look for it in the other.', facts);
   }
   const [first, second] = items.map(item => excerpt(item.boundary));
   if (first && second && first !== second && first.length + second.length < 155 &&
@@ -211,29 +176,29 @@ function comparisonQuestion(row, issue, other, relation, reused, access) {
     if (restrictive.test(first) || restrictive.test(second)) {
       const [limit, requirement] = restrictive.test(first) ? [first, second] : [second, first];
       const why = 'One ticket says ' + quote(limit) + '. That limit could exclude what the other asks for, ' + quote(requirement) + '.';
-      return question(id, 'Can one change meet both requirements for ' + otherTitle + '?', why, facts, note);
+      return question(id, 'Can one change meet both requirements for ' + otherTitle + '?', why, facts);
     }
     const combine = actions[0] && actions[1] && actions[0][1].toLowerCase() === actions[1][1].toLowerCase()
       && !/\b(if|when)\b/i.test(first + ' ' + second);
     const why = combine
       ? 'To cover both requests, one change would need to ' + task(first) + ' as well as ' + actions[1][2] + '.'
       : 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.';
-    return question(id, title, why, facts, note);
+    return question(id, title, why, facts);
   }
   if (left && right && left !== right && /^to /i.test(left) && /^to /i.test(right)) {
-    return question(id, title, 'This ticket asks to ' + task(left) + '. The other asks to ' + task(right) + '.', facts, note);
+    return question(id, title, 'This ticket asks to ' + task(left) + '. The other asks to ' + task(right) + '.', facts);
   }
   if (shared) {
     const goal = 'Both tickets name the same goal, ' + quote(outcome) + '.';
     facts[0].text = 'The stated goal is ' + quote(outcome) + '. ' + facts[0].text;
     facts[1].text = 'The same goal appears here. ' + facts[1].text;
-    return question(id, title, goal, facts, note);
+    return question(id, title, goal, facts);
   }
   const reason = left && right
     ? 'This ticket says ' + quote(left) + '. The other says ' + quote(right) + '.'
     : titleOnly ? 'The title resembles ' + quote(current.label) + '. Similar wording alone can’t establish a duplicate.'
       : 'The available detail is too limited to tell whether ' + quote(left || current.label) + ' is already covered.';
-  return question(id, title, reason, facts, note);
+  return question(id, title, reason, facts);
 }
 
 function task(text) {
@@ -402,19 +367,13 @@ function storyQuestion(item, ctx) {
         const checkIn = /\b(?:wi[‑-]?fi|network|internet)\b/i.test(item.premise) &&
           /\b(?:rsvp|guest) list\b/i.test(request) && /\bcheck[ -](?:\w+ )?in\b/i.test(outcome ?? '');
         if (checkIn) {
-          return {
-            ...ask('Did a network outage delay event check-in?',
-              'An offline list could shorten the line if organizers had to wait for the guest list to load.', ...facts),
-            next: 'Ask the last event’s organizer if anyone waited for the list to load and for how long.',
-          };
+          return ask('Did a network outage delay event check-in?',
+            'An offline list could shorten the line if organizers had to wait for the guest list to load.', ...facts);
         }
         const why = item.evidenceKind === 'simulation'
           ? 'The drill shows what could happen. It leaves open whether anyone struggled with ' + focus + ' in practice.'
           : 'The goal is ' + focus + '. The Story leaves open whether this situation gets in the way.';
-        return {
-          ...ask('What happens when ' + item.premise + '?', why, ...facts),
-          next: 'Ask someone who tried it what they couldn’t do or how much time they lost.',
-        };
+        return ask('What happens when ' + item.premise + '?', why, ...facts);
       }
       return ask(item.action, item.feedback ? 'The ticket also reports ' + quote(item.impact) + '.' : item.impact, ...facts);
     }
@@ -564,7 +523,6 @@ export function panelReview(review, issue, visible, pages) {
     const entry = storyQuestion(item, ctx);
     if (entry) questions.push(entry);
   }
-  const receipts = [];
   const gaps = [];
   if (issue.fields.acceptanceUnavailable) {
     gaps.push('TicketAdvisor could not check the Jira acceptance field for ' + quote(story.label) + '.');
@@ -580,26 +538,10 @@ export function panelReview(review, issue, visible, pages) {
     const reused = row.reused || row.severity === 'positive';
     const access = accessQuestion(row.comparison, issue, other);
     const entry = comparisonQuestion(row, issue, other, relation, reused, access);
-    // A dependency and an access difference have separate evidence and return
-    // destinations. Keep one note editor for the pair.
     if (entry) questions.push(entry);
     if (access && entry?.id !== access.id) questions.push(access);
-    if (reused) {
-      const purpose = excerpt(fields.reuse?.replace(/^\S+ for /, ''), 100);
-      const target = sourceFor(other);
-      receipts.push(fact({ ...story, location: 'Reuse' }, 'This ticket names ' + quote(target.label) +
-        (purpose ? ' for ' + task(purpose) : ' in its reuse plan') + '.'));
-      if (!entry) receipts.push(requestFact(other, row.comparison.items[1]));
-    }
-  }
-  for (const item of review.findings.filter(item => item.id.startsWith('launch-confirmed-'))) {
-    const page = pages.find(p => p.citation.url === item.source.url);
-    const confirmed = page && excerpt(namedFields(page.text)['confirmed by'], 60);
-    receipts.push(fact(page ? pageSource(page, 'launch conditions confirmed for') : item.source,
-      'The decision records confirmation for ' + date(fields['proposed date']) + '.'));
-    if (confirmed) receipts.push(fact(pageSource(page, 'confirmed by'), 'The recorded confirmation came from ' + quote(confirmed) + '.'));
   }
   if (review.graph.lead) gaps.push('A possible match lacked enough detail to confirm an overlap.');
   const limited = gaps.length > 0 || !review.coverageComplete || review.graph.status !== 'complete' || !review.graph.compared;
-  return { kind: 'review', story, questions, receipts, limited, gaps, noteProblem: review.noteProblem };
+  return { kind: 'review', story, questions, limited, gaps };
 }

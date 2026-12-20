@@ -5,14 +5,14 @@ Campus Commons is a mock college app with a feed, study groups and event RSVPs. 
 | Story | What to look for |
 | --- | --- |
 | [LinkedIn profile URL](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-6) | Distinguish a working link from a benefit to classmates. |
-| [Bookmark an event](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-7) | Inspect acceptance criteria and the saved review. |
-| [Revisit gatherings](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8) | Open Evidence on the first review and compare the linked Stories. |
+| [Bookmark an event](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-7) | Check the bookmark question. Try Dismiss, Refresh and Undo. |
+| [Revisit gatherings](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-8) | Compare the linked Stories under the question. |
 
 ## Rehearse with the LinkedIn Story
 
 1. Read the Story. Record your next action before opening the panel.
-2. Open **View app actions → TicketAdvisor**. Read **Review**. A complete review with no questions shows **All good**.
-3. Choose **View evidence** for each question. Compare any cited work by user, outcome and scope.
+2. Open **View app actions → TicketAdvisor**. Read each question and its explanation. A complete review with no questions shows **All good**.
+3. Open the linked titles below each explanation. Compare any cited work by user, outcome and scope.
 4. Record your final action, what changed your mind, and the extra review time.
 
 | Pilot question | Example answer |

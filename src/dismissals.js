@@ -7,11 +7,10 @@ function digest(value) {
 // Only the viewer's freshly authorized questions are eligible for a write.
 // Keep separate keys so dismissing one question cannot overwrite another.
 export async function attachDismissals(panel, viewer, issueId, storage, edit) {
-  if (edit) panel.dismissalProblem = 'The question changed. Review the latest evidence before dismissing or restoring it.';
+  if (edit) panel.dismissalProblem = 'The question changed. Review the latest evidence before trying again.';
   await Promise.all(panel.questions.map(async item => {
-    const token = digest([viewer, issueId, item.id, item.title, item.why, item.next, item.facts,
-      item.note?.token, item.note?.version]);
-    const key = 'ticketadvisor-dismiss-v1-' + token;
+    const token = digest([viewer, issueId, item.id, item.title, item.why, item.facts]);
+    const key = 'ticketadvisor-dismiss-v2-' + token;
     const selected = edit?.token === token && typeof edit.dismissed === 'boolean';
     try {
       if (selected) {

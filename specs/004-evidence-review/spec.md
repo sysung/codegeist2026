@@ -1,6 +1,6 @@
 # 004 · Questions a product owner can verify
 
-**Applies to every Story in the enrolled backlog.** This replaces the checklist, success rows and warning wording in specs 001–003. Enrollment, source permissions, advisory status, private notes and Refresh still apply.
+**Historical panel design.** [Spec 005](../005-simplify-warnings/spec.md) replaces the tabs, private notes and dismissal controls below. The evidence rules still apply to every Story in the enrolled backlog. This replaces the checklist, success rows and warning wording in specs 001–003. Enrollment, source permissions, advisory status, private notes and Refresh still apply.
 
 A product owner comparing a saved request with earlier work needs to know which detail differs, why it could change the plan and where to verify it. TicketAdvisor can point out that January 15 precedes a recorded February 1 boundary. Only the owner decides whether the earlier date is intentional.
 

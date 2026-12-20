@@ -17,7 +17,7 @@
 
 A product owner is about to schedule offline timetables for January 15. Students need to find their next lab when Wi-Fi drops. If the app saves the wrong room, a student can miss class. The new Story has no link to the earlier request or the decision about room changes.
 
-TicketAdvisor finds the other Story through Teamwork Graph and follows its link to an accepted Confluence decision. The audience and scope match. The launch is 17 days early. The numbered evidence link opens the supporting facts and links to all three records. The owner moves the date, sets a pilot target and records which work to reuse. Two questions remain. Has the registrar confirmed the rooms? Does the owner still recommend a hold? The team records confirmation in Confluence. The owner adds an example of a student missing a lab, changes their recommendation in Jira and refreshes the review. A complete review with no questions shows **All good**. The Story stays in Backlog.
+TicketAdvisor finds the other Story through Teamwork Graph and follows its link to an accepted Confluence decision. The audience and scope match. The launch is 17 days early. The launch question links directly to both Stories and the decision. The owner moves the date, sets a pilot target and records which work to reuse. Two questions remain. Has the registrar confirmed the rooms? Does the owner still recommend a hold? The team records confirmation in Confluence. The owner adds an example of a student missing a lab, changes their recommendation in Jira and refreshes the review. A complete review with no questions shows **All good**. The Story stays in Backlog.
 
 Two tickets can use similar words and still have different launch rules. In our Jira sandbox, a shuttle request matched both a lab timetable and an event check-in list. TicketAdvisor showed why each matched and kept the lab deadline out of the shuttle review. The lab owner still saw the 17-day conflict.
 
@@ -27,11 +27,11 @@ We also replayed eight public Jira requests with their duplicate links hidden. S
 
 ### How it meets the Forge requirement
 
-TicketAdvisor runs on Atlassian Forge. It uses a native Jira issue panel, a Jira admin page for enrollment, an issue-created trigger for an initial review, and Forge storage for enrollment, the initial review and private comparison notes. Jira is required. Confluence is optional and provides evidence from readable, linked pages.
+TicketAdvisor runs on Atlassian Forge. It uses a native Jira issue panel, a Jira admin page for enrollment, an issue-created trigger for an initial review, and Forge storage for enrollment, the initial review and private dismissals. Jira is required. Confluence is optional and provides evidence from readable, linked pages.
 
 ### Teamwork Graph bonus write-up
 
-On first open and refresh, TicketAdvisor uses Forge’s `asUser().requestTeamworkGraph` to call the Teamwork Graph API’s `jiraSpaceWorkItems` query for up to 12 work items in the enrolled project. It rereads additional candidates through Jira as the viewer. The app compares explicit audience, scope and outcome fields. A Forge-hosted model also looks for the same goal in different words. Evidence quotes the saved requirements and links each Story by title. A verified field match can survive a model omission. If all three fields are usable and all three differ, TicketAdvisor withholds the AI suggestion. Only a verified field match can supply decision history through Graph. When that Story links to an accessible Confluence page, TicketAdvisor checks the decision against the Story’s audience, scope and proposed date. In a sandbox trial, a request for offline access led to a timetable Story and a decision to wait until February 1. The panel flagged the proposed January 15 launch as 17 days early and linked all three records. The app compares dates in code. Graph indexing and model output affect which suggestions appear.
+On first open and refresh, TicketAdvisor uses Forge’s `asUser().requestTeamworkGraph` to call the Teamwork Graph API’s `jiraSpaceWorkItems` query for up to 12 work items in the enrolled project. It rereads additional candidates through Jira as the viewer. The app compares explicit audience, scope and outcome fields. A Forge-hosted model also looks for the same goal in different words. Each warning links to the saved requirements by Story title. A verified field match can survive a model omission. If all three fields are usable and all three differ, TicketAdvisor withholds the AI suggestion. Only a verified field match can supply decision history through Graph. When that Story links to an accessible Confluence page, TicketAdvisor checks the decision against the Story’s audience, scope and proposed date. In a sandbox trial, a request for offline access led to a timetable Story and a decision to wait until February 1. The panel flagged the proposed January 15 launch as 17 days early and linked all three records. The app compares dates in code. Graph indexing and model output affect which suggestions appear.
 
 ### Testing instructions field
 
@@ -72,7 +72,7 @@ Proposed date: 2027-01-15
 Owner recommendation: No-go
 Validation: Count students who find the room offline.
 
-6. Open View app actions → TicketAdvisor. Review asks about the hold, 17-day conflict, missing target and overlap. Choose the date question’s numbered View evidence link. The date evidence moves to the top and links both Stories and the page by title. Choose Back to question with the same number to return to the date question. If Graph misses the earlier Story, link the page directly to check the date rule.
+6. Open View app actions → TicketAdvisor. The panel asks about the hold, 17-day conflict, missing target and overlap. Open the three source titles under the date question. Switch back to the original Jira tab after checking each one. If Graph misses the earlier Story, link the page directly to check the date rule.
 
 7. Change Proposed date to 2027-02-01. Add these lines using the actual key from step 3 in plain text. Save and Refresh. Check the questions about the owner’s hold and room confirmation.
 
@@ -89,7 +89,7 @@ Confirmed by: Campus product team
 
 Evidence: A student missed a lab after losing the room number offline.
 
-10. If the review is complete and no questions remain, Review shows All good. Check the verified reuse plan and Confluence confirmation in Evidence. The panel says when some related work could not be checked. The owner decides. Status stays unchanged.
+10. If the review is complete and no questions remain, the panel shows All good. The panel says when some related work could not be checked. The owner decides. Status stays unchanged.
 
 11. For the comparison at 1:44, create “Check attendees in during network outages” in the same backlog.
 
@@ -117,9 +117,9 @@ Evidence: Sandbox rider missed the last bus after a late library session.
 Counterevidence: Daytime riders already use the route map.
 Uncertainty: Transport staff must confirm holiday exceptions.
 
-13. Open TicketAdvisor on the shuttle Story. Once indexed, the check-in and lab titles can both match. Use each question’s View evidence link to compare the requests, and return by its matching Back to question link. The shuttle should receive no lab launch date. Results can vary with other work in your project.
+13. Open TicketAdvisor on the shuttle Story. Once indexed, the check-in and lab titles can both match. Use the linked titles under each question to compare the requests. Switch back to the original tab. The shuttle should receive no lab launch date. Results can vary with other work in your project.
 
-14. Open the lab pair’s evidence and choose Record comparison → Different needs. Enter “Public shuttle times versus private lab rooms.” Choose Save my note. Rename the earlier lab Story to “Download the weekly lab and shuttle timetable”. Refresh the shuttle review. In Review, open the changed pair’s evidence to see the new title and your earlier reason. Choose Review my note if your answer has changed. Remove the note and restore the lab title.
+14. Under the lab question, choose Dismiss. Check that the check-in question stays visible. Refresh and choose Undo to bring back the lab question without editing either Story.
 ```
 
 For a Jira-only site, use the shuttle walkthrough to answer three review questions by editing the Story. [Shuttle walkthrough](judge-guide.md#replay-the-green-checks-demo)

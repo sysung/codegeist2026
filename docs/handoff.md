@@ -1,6 +1,6 @@
 # TicketAdvisor developer handoff
 
-TicketAdvisor reviews Stories in one enrolled Jira backlog. **Review** shows questions about the saved Story and related work. Each numbered **View evidence** link brings that question’s supporting facts and title links to the top of **Evidence**, with the other items still available. The numbered **Back to question** link brings the question to the top of **Review**. The product owner decides whether to proceed and makes any changes in Jira.
+TicketAdvisor reviews Stories in one enrolled Jira backlog. Each question has direct links to the Jira Stories or Confluence pages behind it. A source opens in a new tab. Return to the original Story to dismiss the question or undo a dismissal. The product owner decides whether to proceed and makes any changes in Jira.
 
 ## Get access
 
@@ -56,15 +56,15 @@ For an authorized CI deployment, [delivery.yml](../.github/workflows/delivery.ym
 | [src/graph-review.js](../src/graph-review.js) | Teamwork Graph, exact field matches and AI comparison. The app [rechecks the source and link](rehearsal/graph-reliability.md) before displaying a decision. |
 | [src/failure-counts.js](../src/failure-counts.js) | [Failure rates by setting](rehearsal/failure-rates.md), including invalid counts and different units. |
 | [src/planning.js](../src/planning.js) | Demand questions, earlier work and saved alternatives using the saved Story and readable sources. |
-| [src/ComparisonNote.jsx](../src/ComparisonNote.jsx) and [src/comparison-notes.js](../src/comparison-notes.js) | Private notes on Jira pairs, changes to either ticket and stale-save checks. |
+| [src/dismissals.js](../src/dismissals.js) | Matches Dismiss and Undo to the current viewer, Story, question and evidence. |
 | [src/review-questions.js](../src/review-questions.js) | Converts review results and verified sources into questions, evidence and coverage status. |
-| [src/panel.jsx](../src/panel.jsx) | Review and Evidence, numbered links, Refresh and the **All good** state for a complete review with no questions. |
+| [src/panel.jsx](../src/panel.jsx) | Inline sources, private dismissals, Refresh and the **All good** state for a complete review with no questions. |
 
 ### What stays in Forge
 
 - **Enrollment** persists as project, type, status and optional field IDs.
-- **Dismissals** are private to one reviewer on one Story. Forge stores a hashed key and expiry for up to 12 hours. The key depends on the question, evidence and comparison note. Dismiss and Restore recheck access and rebuild the review. An outdated click cannot hide a changed question. A storage failure leaves the question visible.
-- **Personal notes** keep the viewer’s choice, their reason (up to 160 characters), fingerprints of Jira inputs and an expiry in Forge storage for 12 hours. A hash of the authenticated viewer and ordered issue IDs selects the entry. Use fictional, non-sensitive text in the pilot. Notes stay out of Jira, Confluence and model prompts. Save and removal refresh the panel. A changed pair or note version can reject the edit. Simultaneous saves can still race.
+- **Dismissals** are private to one reviewer on one Story. Forge stores a hashed key and expiry for up to 12 hours. The key depends on the question and its linked evidence. Dismiss and Undo recheck access and rebuild the review. An outdated click cannot hide a changed question. A storage failure leaves the question visible.
+- **Upgrade to 3.84** · The panel no longer reads or writes private comparison notes. Older entries expire on their original schedule. Dismissals from earlier builds may reappear because the warning format changed.
 - **New automatic reviews** store a revision, finding IDs and severities under the issue ID with a 12-hour expiry. No Story text is written by this path. Expiry does not retroactively remove records from earlier development builds.
 - **Refresh** rereads the saved sources and keeps the selected view. The mounted panel remembers which launch sources were available on earlier reviews of the same viewer and Story. If one disappears, it marks the current review as limited. Closing the panel clears this memory. The panel does not store a refresh history.
 - **Viewer review** reads live data. The model receives each Jira key, user need and outcome. A short title substitutes for a missing need. The app omits visibility rules, acceptance criteria and decision fields from the prompt. It does not persist AI output or copy it to Jira comments.
