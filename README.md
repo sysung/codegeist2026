@@ -12,19 +12,19 @@ TicketAdvisor compares a saved Jira Story with related tickets and Confluence de
 4. Select **View evidence** to see the matching item first. Open a source by title or return with **Back to question**.
 5. After saving an edit, choose **Refresh**. Both tabs update together.
 
-**Is the January 15, 2027 launch intentional?** The proposed date is 17 days before the earliest date in the linked decision. [Follow the source trail](docs/rehearsal/informational-review.md)
+**Is the January 15, 2027 launch for “Offline lab schedules” intentional?** That’s 17 days before the earliest date in the linked decision. The registrar still needs to confirm room changes. [Follow the source trail](docs/rehearsal/informational-review.md)
 
 Opening or refreshing the panel requests Teamwork Graph and AI. Green **All good** means the review completed without questions. A limited review explains what could not be checked.
 
 ## Install TicketAdvisor into Jira
 
-### Judges: use the production installation link
+### Install with a production link if supplied
 
-1. Open the installation link in the Devpost submission as an **Atlassian organization admin**. A site admin alone cannot approve the [Teamwork Graph scopes](https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/#teamwork-graph-api).
+1. Open the installation link supplied with the submission as an **Atlassian organization admin**. A site admin alone cannot approve the [Teamwork Graph scopes](https://developer.atlassian.com/platform/teamwork-graph/limitations-and-considerations/#teamwork-graph-api).
 2. A Jira admin with the global **Administer Jira** permission enrolls the backlog in **Jira settings → Marketplace apps → TicketAdvisor**. Then open an enrolled Story and choose **View app actions → TicketAdvisor**.
-3. If the panel is missing, verify TicketAdvisor is installed on the selected Jira site and that the Story matches the enrolled project, issue type, and status. The submission link installs **production**; the `development` commands below apply only to installing from source.
+3. If the panel is missing, verify TicketAdvisor is installed on the selected Jira site and that the Story matches the enrolled project, issue type, and status. A distribution link installs **production**. For the development build, use the source instructions below.
 
-**Before submitting:** Test the exact production link on a fresh Jira site, then open the public YouTube demo while signed out. Use a site with Confluence connected for the linked-page example.
+Before submitting, test the exact production link on a fresh Jira site, then open the public YouTube demo while signed out. Use a site with Confluence connected for the linked-page example.
 
 ### Install from source for development
 

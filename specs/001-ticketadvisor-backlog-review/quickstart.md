@@ -66,4 +66,4 @@ Scope: Profile links
 Not before: 2027-02-01
 ```
 
-Set the same **Audience** and **Scope** in the Story. Add **Proposed date: 2027-01-15** and rerun. The earlier date should yield a critical warning. With **2027-02-01**, this date conflict clears.
+Set the same **Audience** and **Scope** in the Story. Add **Proposed date: 2027-01-15** and rerun. The earlier date should raise a question about a 17-day difference. With **2027-02-01**, the date question clears. The team may still need to confirm the launch conditions.

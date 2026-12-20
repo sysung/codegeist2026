@@ -4,6 +4,13 @@ Use the development sandbox. Keep unrelated tickets, account details and notific
 
 **For candid feedback** · Start with the [shuttle exercise](#would-you-reuse-the-same-work) below. Stop before the example screenshots. Say what you expect each button to do and where you hesitate. Keeping your original decision is a useful result too.
 
+## Can the evidence explain a failed check-in?
+
+1. Open [the check-in Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-12). Say what would make an offline list worth building.
+2. In **TicketAdvisor**, select the numbered **View evidence** link. Read the cancellation detail and open **Who sees a guest list?**. Note whether it lands on the right heading.
+3. Return to Jira and choose **Back to question**. Check whether it brings the original question to the top.
+4. Explain what the guide tells you and which count you still need. Keep the Story unchanged for this read-only walkthrough.
+
 ## Can we launch on January 15?
 
 Open [the proposal](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-11). Save a copy of the original Story and page text for a retake. Start at step 2 of the [launch walkthrough](../judge-guide.md#replay-the-launch-review). Leave the [earlier timetable Story](https://one-atlas-rqpr.atlassian.net/browse/RULETRACE-10) linked to the decision.

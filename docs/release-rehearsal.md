@@ -4,7 +4,11 @@
 
 ## Current development build
 
-**Development 3.64** · [Phone view and two-pair replay](rehearsal/owner-recording.md#current-build--development-364). At 390 × 844 the edit button moved from y=784 to y=636. The question, earlier reason and edit action appeared above Jira’s floating assistant before scrolling. It could still obscure the lower description. A separate desktop edit changed acceptance criteria on the shuttle Story and prompted a recheck only on the lab pair with a saved note.
+**Development 3.68** · [Questions and evidence](rehearsal/informational-review.md). We checked seven Jira Stories in development 3.66. The 3.67 and 3.68 changes to passage selection and comparison wording ran locally with simulated inputs. The app deployed to development. Live confirmation of the latest heading link and return path remains open.
+
+## Earlier builds
+
+**Development 3.64** · [Phone view and two-pair replay](rehearsal/owner-recording.md#earlier-rehearsal--development-364). At 390 × 844 the edit button moved from y=784 to y=636. The question, earlier reason and edit action appeared above Jira’s floating assistant before scrolling. It could still obscure the lower description. A separate desktop edit changed acceptance criteria on the shuttle Story and prompted a recheck only on the lab pair with a saved note.
 
 ### Would you still make the same call?
 

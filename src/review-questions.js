@@ -85,7 +85,13 @@ function comparisonQuestion(row, issue, other, relation, reused) {
   if (first && second && first !== second && first.length + second.length < 155 &&
       first !== fields.visibility && first !== fields.audience &&
       !first.endsWith('…') && !second.endsWith('…')) {
-    return question(id, title, 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.', facts, note);
+    const actions = [first, second].map(text => /^(include|show|display|list|save|send|export|record) ([^.!?]+)\.?$/i.exec(text));
+    const combine = actions[0] && actions[1] && actions[0][1].toLowerCase() === actions[1][1].toLowerCase()
+      && !/\b(only|unless|without|except|not|never|instead|exclude|if|when)\b/i.test(first + ' ' + second);
+    const why = combine
+      ? 'To cover both requests, one change would need to ' + task(first) + ' as well as ' + actions[1][2] + '.'
+      : 'This ticket says ' + quote(first) + '. The other says ' + quote(second) + '.';
+    return question(id, title, why, facts, note);
   }
   if (left && right && left !== right && /^to /i.test(left) && /^to /i.test(right)) {
     return question(id, title, 'This ticket asks to ' + task(left) + '. The other asks to ' + task(right) + '.', facts, note);
@@ -115,6 +121,7 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const earliest = finding.earliest && date(finding.earliest);
   const proposed = fields['proposed date'];
   const subject = excerpt(fields.scope, 80) || story.label;
+  const condition = decision && earliest ? ' The decision says ' + quote(decision) + '.' : '';
   const source = page?.citation;
   const via = sources.get(page?.via?.url);
   const current = finding.id === 'decision' && earliest
@@ -124,20 +131,20 @@ function decisionQuestion(finding, fields, story, sources, pages) {
   const facts = [fact(story, current),
     via && fact(via, 'The related ticket links to the launch decision for ' + quote(subject) + '.'),
     fact(source, earliest
-      ? 'The earliest agreed date is ' + earliest + '.' + (decision ? ' The decision says ' + quote(decision) + '.' : '')
+      ? 'The earliest agreed date is ' + earliest + '.' + condition
       : 'The page does not establish a current launch date for this ticket.')];
   if (finding.id === 'decision') {
     return earliest
       ? question(finding.id, 'When should ' + quote(subject) + ' launch?',
-        'Confluence sets ' + earliest + ' as the earliest launch. The proposed date is missing or unclear.', facts)
+        'The ticket has no clear launch date. Confluence sets ' + earliest + ' as the earliest date.' + condition, facts)
       : question(finding.id, 'Which launch decision applies to ' + quote(subject) + '?',
         'The linked page and the ticket do not establish one current launch date.', facts);
   }
   const days = (Date.parse(finding.earliest) - Date.parse(proposed)) / 86400000;
-  if (days > 0) return question(finding.id, 'Is the ' + date(proposed) + ' launch intentional?',
-    'That is ' + days + (days === 1 ? ' day' : ' days') + ' before the earliest date in Confluence, ' + earliest + '.', facts);
-  return question(finding.id, 'Are the launch conditions confirmed for ' + date(proposed) + '?',
-    'The date fits the plan for ' + quote(subject) + ', but the decision does not confirm the conditions for that date.', facts);
+  if (days > 0) return question(finding.id, 'Is the ' + date(proposed) + ' launch for ' + quote(subject) + ' intentional?',
+    'That’s ' + days + (days === 1 ? ' day' : ' days') + ' before the earliest launch in Confluence, ' + earliest + '.' + condition, facts);
+  return question(finding.id, 'Are the launch conditions confirmed for ' + quote(subject) + ' on ' + date(proposed) + '?',
+    'The date fits the plan. The page has no matching confirmation for that date.' + condition, facts);
 }
 
 function storyQuestion(item, ctx) {

@@ -48,7 +48,7 @@ We wrote original descriptions for Campus Commons. Its dates, users, owner decis
 
 ## Follow-up in development
 
-The revised app compares individual sentences in the Jira background and an explicitly linked Confluence section. It uses shared terms relative to the length of each sentence. Two words in common are the minimum. This can still pick the wrong passage. The linked page supplies context for an owner to check.
+Development 3.67 compares individual sentences in the Jira background and an explicitly linked Confluence section. It uses shared terms relative to the length of each sentence. Two words in common are the minimum. This can still pick the wrong passage. The linked page supplies context for an owner to check.
 
 ### What the local replay returned
 
@@ -70,3 +70,21 @@ To use this on another Story, write the background in an ordinary paragraph. In 
 | Shuttle Story with three TBD entries | Separate questions covered outcome, acceptance and visibility. |
 
 The replay used local inputs and simulated permissions. It did not open Jira or exercise Teamwork Graph. In the next live walkthrough, use **View evidence** on the check-in question, open the guide, check the cancellation sentence and return with **Back to question**. A copied heading link is preferable because punctuation or a renamed heading can affect scrolling.
+
+## When do the differences matter?
+
+These are local outputs from development 3.68. Two invented launch scenarios use identical dates and different decision owners. They exercise the same code as the deployed panel. This replay used direct decision pages and did not repeat the live Graph traversal.
+
+**Is the January 15, 2027 launch for “Offline lab schedules” intentional?**
+
+That’s 17 days before the earliest launch in Confluence, February 1, 2027. The decision says “Wait for the registrar to confirm lab room changes before offering offline schedules”.
+
+**Is the January 15, 2027 launch for “Invoice export” intentional?**
+
+That’s 17 days before the earliest launch in Confluence, February 1, 2027. The decision says “Wait until finance approves export access”.
+
+**Could one change also cover “Download outstanding balances”?**
+
+To cover both requests, one change would need to include invoice number and due date in the CSV as well as a row for each account and its total.
+
+The two original requirements stay separate in Evidence. Adding “only” to the second requirement kept the quotes separate in Review too. The app could no longer safely describe one combined output. No Jira fields changed.

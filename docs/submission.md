@@ -126,6 +126,8 @@ For a Jira-only site, use the shuttle walkthrough to answer three review questio
 
 ## Video description
 
+The timestamps below describe the earlier film. For a new recording, use the [current walkthrough](rehearsal/owner-recording.md). A completed review now shows a single green **All good** when the last question clears.
+
 **TicketAdvisor | Can we launch offline schedules on January 15?**
 
 A saved timetable with an outdated room number could send a student to the wrong lab. Follow a product owner from four warnings to six green checks in Jira. Then see why a shuttle timetable can share the same words without inheriting the same deadline.
