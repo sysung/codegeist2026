@@ -1,0 +1,8 @@
+{
+  "name": "TicketAdvisor",
+  "image": "node:22-bookworm",
+  "mounts": [
+    "source=ticketadvisor-node-modules-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "postCreateCommand": "npm ci"
+}

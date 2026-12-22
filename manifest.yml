@@ -1,0 +1,53 @@
+modules:
+  llm:
+    - key: ticketadvisor-model
+      model:
+        - claude
+  jira:issuePanel:
+    - key: ticketadvisor-panel
+      title: TicketAdvisor
+      resource: issue-panel
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resolver:
+        function: resolver
+      render: native
+  jira:adminPage:
+    - key: ticketadvisor-enrollment
+      title: TicketAdvisor
+      resource: enrollment
+      resolver:
+        function: resolver
+      render: native
+      displayConditions:
+        isAdmin: true
+  trigger:
+    - key: ticketadvisor-created
+      function: issue-created
+      events:
+        - avi:jira:created:issue
+  function:
+    - key: issue-created
+      handler: index.issueCreated
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: issue-panel
+    path: src/panel.jsx
+  - key: enrollment
+    path: src/enrollment.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:graph:issue:jira
+    - read:graph:project:jira
+    - read:page:confluence
+    - storage:app
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false

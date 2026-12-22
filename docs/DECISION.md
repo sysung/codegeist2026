@@ -1,26 +1,44 @@
-# Decision log
+# How to decide on a backlog Story
 
-## Agreed product decisions
+Before opening TicketAdvisor, write down your next action and why. After reviewing the evidence, record whether your decision changed.
 
-### Build a standalone Forge app
+```mermaid
+flowchart LR
+  Story[Saved Story] --> Review[Read the findings]
+  Review --> Choice{Owner decision}
+  Choice -->|Go| Trial[Refine or run a small trial]
+  Choice -->|Clarify| Ask[Answer the open question]
+  Choice -->|No-go| Defer[Record when to revisit]
+```
 
-Build Decision Relay from scratch for the Codegeist 2026 Apps for Software Teams category. Carry forward Piarre’s approach to traceable evidence and human review. Jira is where engineers see the result. Confluence is the source for accepted architecture decisions.
+## Six questions to ask
 
-### Check at the start of implementation
+| Question | Evidence to look for | Owner action |
+| --- | --- | --- |
+| Who benefits? | Audience, current problem, intended outcome | Check the problem with one user. |
+| What already exists? | Prior Jira work and linked decisions | Compare audience, outcome and scope. |
+| Is it worth the tradeoff? | Alternatives, risks and cost of delay | Compare with the current workaround. |
+| How will we know? | Acceptance criteria, pilot measure and threshold | Agree what result warrants continuing. |
+| What could change our minds? | Supporting and contrary examples | Seek one case the idea fails to help. |
+| Who has access? | Visibility rule and unresolved questions | Confirm who can see and change it. |
 
-The first user is an engineer opening a Jira issue before writing code. The app compares issue acceptance criteria with current, explicitly accepted architecture decisions that apply to one component. An accepted decision records what should govern the work. The ticket and its source excerpts supply the evidence for any finding.
+A question flags a detail worth verifying. Open the linked titles to check the sources. Dismiss a question that does not apply. Undo restores it. **All good** means the review completed without questions. You still weigh demand, urgency, team capacity and evidence quality. A limited review stays neutral. [See examples](rehearsal/informational-review.md)
 
-### Keep the first submission narrow and measure its impact
+## Example from the pilot
 
-Use one component, one real Jira–Confluence case, and a small engineer comparison. Compare the normal workflow with the app using comparable tickets. Observe whether engineers find the applicable decision, choose the right next step, and how long they take. Include aligned work to observe unnecessary alerts. Treat reduced rework and avoided incidents as potential benefits until there is evidence to measure them.
+The owner kept **Go** for an optional LinkedIn URL. The warning prompted a clearer rule: anyone who can already see the student’s profile can follow its link. Only the profile owner adds or removes it. Profile photo imports were outside this Story. [Trial record](../.specify/assessments/ticketadvisor/trial-linkedin.md)
 
-## Proposed interaction
+## Does offline access solve the problem?
 
-Show the relevant Jira and Confluence excerpts side by side, with links to their sources. Flag an explicit conflict and offer a review path. Ask a focused question when the acceptance criteria omit information needed to tell. Show applicable decisions on aligned work without an alert. An engineer can clarify the ticket, and an authorized reviewer can reaffirm or revise the accepted decision. Recheck the result after either change. A compact relationship diagram and a read-only agent lookup can present the same evidence.
+1. **Check frequency.** [Four failures at each gate](rehearsal/failure-rates.md) could mean 20% or 2%. Ask how many involved connectivity.
+2. **Check the explanation.** A host might want a faster line and worry about late cancellations. [Read both observations](rehearsal/mvp-cases.md#what-jira-showed) before comparing options.
+3. **Check the remaining gap.** A timed mock list can reveal missed updates. It cannot tell you how often outages disrupt real events. The owner can narrow the trial, defer the idea or proceed.
 
-## Open implementation choices
+## When to expand
 
-- How the app identifies accepted Confluence decisions, their revisions, and the Jira components they govern.
-- How it detects conflicts, routes material findings to the decision owner, and handles inaccessible evidence.
-- How Forge stores or indexes versioned records and links. Start with scoped lookup. Add caching if measured latency warrants it. The graph is a candidate for navigation and impact analysis.
-- Which real case and comparable tickets to use in the engineer comparison.
+1. **Sandbox.** Verify automatic review, source permissions and the owner’s ability to proceed.
+2. **One team.** Compare ordinary triage with the advisory on real requests. Include quiet cases.
+3. **Wider pilot.** Expand when owners can cite a consequential miss and accept the extra effort.
+4. **New sources.** Compare each change on the same cases and count irrelevant warnings.
+
+The mock trial shows how the review works. Time saved and avoided rework still need real-team observations. [Assessment decision](../.specify/assessments/ticketadvisor/decision.md)
