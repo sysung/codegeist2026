@@ -16,6 +16,30 @@ TicketAdvisor compares a saved Jira Story with related tickets and Confluence de
 
 Opening or refreshing the panel requests Teamwork Graph and AI. Green **All good** means the review completed without questions. A limited review explains what could not be checked.
 
+## How it works
+
+TicketAdvisor runs entirely on Atlassian Forge. It has no server of its own.
+
+![TicketAdvisor architecture. The Jira panel, admin page and new-ticket trigger call Forge functions, which use Forge storage and Forge LLM and read from Jira, Teamwork Graph and Confluence.](docs/architecture.png)
+
+When someone opens or refreshes the panel:
+
+1. **Read the ticket.** The app reads the open Jira ticket and searches for tickets with similar titles. It also checks Confluence pages the ticket links to.
+2. **Find unlinked work.** Teamwork Graph lists up to 12 work items in the project. Code looks for the same audience, scope and outcome. Claude looks for the same goal in different words.
+3. **Follow the decision.** If the audience, scope and outcome match, the app follows that ticket's link to a Confluence decision. Code compares the dates, not AI.
+4. **Check again.** The app rereads the Jira and Confluence sources before it shows a question.
+5. **Ask the owner.** The panel shows each question with links to its sources. If some work could not be checked, it says so and does not show **All good**.
+
+| Forge feature | What it does here |
+| --- | --- |
+| `jira:issuePanel` | Shows questions and sources on the ticket |
+| `jira:adminPage` | Lets a Jira admin choose the project, ticket type and status |
+| `trigger` | Prepares a first review when a ticket is created |
+| `llm` | Runs the Claude model hosted by Forge |
+| Forge storage | Keeps settings. First reviews and private dismissals expire after 12 hours. |
+
+Panel reviews use the signed-in person's own access. The new-ticket trigger runs as the app and reads only that ticket. TicketAdvisor's Jira, Confluence and Teamwork Graph permissions are read-only, so it cannot edit a ticket or change its status.
+
 ## Install TicketAdvisor into Jira
 
 ### Install with a production link if supplied
